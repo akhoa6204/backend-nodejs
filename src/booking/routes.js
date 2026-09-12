@@ -1,0 +1,42 @@
+import { Router } from "express";
+import { auth, requirePermission, requireRoles } from "../middleware/auth.js";
+import { registerBookingReviewRoutes } from "../review/routes.js";
+import {
+  getCustomerBookingById,
+  getStaffBookingById,
+  listCustomerBookings,
+  listStaffBookings,
+  createCustomerBooking,
+  createStaffBooking,
+  confirmStaffBooking,
+  checkInStaffBooking,
+  checkOutStaffBooking,
+  cancelCustomerBooking,
+  cancelStaffBooking,
+  reassignStaffBooking,
+  markStaffBookingNoShow,
+} from "./controller.js";
+
+export const bookingsRouter = Router();
+bookingsRouter.get("/", auth(true), listCustomerBookings);
+bookingsRouter.post("/", auth(), createCustomerBooking);
+registerBookingReviewRoutes(bookingsRouter);
+bookingsRouter.get("/:id", auth(true), getCustomerBookingById);
+bookingsRouter.patch("/:id/cancel", auth(true), cancelCustomerBooking);
+
+export const adminBookingsRouter = Router();
+adminBookingsRouter.get("/", auth(true), requirePermission("BOOKING_READ"), listStaffBookings);
+adminBookingsRouter.post("/", auth(true), requirePermission("BOOKING_CREATE"), createStaffBooking);
+adminBookingsRouter.patch("/:id/confirm", auth(true), requirePermission("BOOKING_UPDATE"), confirmStaffBooking);
+adminBookingsRouter.patch("/:id/check-in", auth(true), requirePermission("BOOKING_UPDATE"), checkInStaffBooking);
+adminBookingsRouter.patch("/:id/check-out", auth(true), requirePermission("BOOKING_UPDATE"), checkOutStaffBooking);
+adminBookingsRouter.patch("/:id/cancel", auth(true), requirePermission("BOOKING_UPDATE"), cancelStaffBooking);
+adminBookingsRouter.patch(
+  "/:id/no-show",
+  auth(true),
+  requirePermission("BOOKING_UPDATE"),
+  requireRoles(["ADMIN", "MANAGER", "RECEPTIONIST"]),
+  markStaffBookingNoShow,
+);
+adminBookingsRouter.patch("/:id", auth(true), requirePermission("BOOKING_UPDATE"), reassignStaffBooking);
+adminBookingsRouter.get("/:id", auth(true), requirePermission("BOOKING_READ"), getStaffBookingById);
