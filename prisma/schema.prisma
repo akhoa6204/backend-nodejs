@@ -1,0 +1,548 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model RoomType {
+  id          Int               @id @default(autoincrement())
+  name        String
+  capacity    Int
+  description String?           @db.Text
+  isActive    Boolean           @default(true) @map("is_active")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+  basePrice   Decimal           @db.Decimal(10, 2)
+  rooms       Room[]
+  amenities   RoomTypeAmenity[]
+  images      RoomTypeImage[]
+
+  @@index([name])
+}
+
+model RoomTypeImage {
+  id         Int      @id @default(autoincrement())
+  roomTypeId Int      @map("room_type_id")
+  url        String
+  publicId   String?  @map("public_id")
+  alt        String?
+  isPrimary  Boolean  @default(false) @map("is_primary")
+  roomType   RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@index([roomTypeId])
+}
+
+model Amenity {
+  id                Int               @id @default(autoincrement())
+  code              String            @unique
+  label             String
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  roomTypeAmenities RoomTypeAmenity[]
+}
+
+model RoomTypeAmenity {
+  id         Int      @id @default(autoincrement())
+  roomTypeId Int      @map("room_type_id")
+  amenityId  Int      @map("amenity_id")
+  amenity    Amenity  @relation(fields: [amenityId], references: [id])
+  roomType   RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([roomTypeId, amenityId])
+  @@index([roomTypeId])
+  @@index([amenityId])
+}
+
+model Room {
+  id                Int                @id @default(autoincrement())
+  name              String?
+  roomTypeId        Int                @map("room_type_id")
+  status            Room_status        @default(VACANT_CLEAN)
+  isActive          Boolean            @default(true) @map("is_active")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  bookings          Booking[]
+  roomType          RoomType           @relation(fields: [roomTypeId], references: [id])
+  housekeepingTasks HousekeepingTask[]
+
+  @@index([roomTypeId])
+  @@index([status])
+}
+
+model Promotion {
+  id                Int           @id @default(autoincrement())
+  name              String
+  description       String        @db.Text
+  code              String?
+  discountType      DiscountType  @map("type")
+  discountValue     Decimal       @map("value") @db.Decimal(10, 2)
+  startDate         DateTime      @map("start_at") @db.Date
+  endDate           DateTime      @map("end_at") @db.Date
+  active            Boolean       @default(true) @map("is_active")
+  autoApplied       Boolean       @default(false) @map("auto_apply")
+  priority          Int           @default(100)
+  stackable         Boolean       @default(false) @map("is_stackable")
+  quotaUsed         Int           @default(0) @map("quota_used")
+  quotaTotal        Int           @map("quota_total")
+  scope             DiscountScope
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+  maxDiscountAmount Decimal?      @db.Decimal(10, 2)
+  minTotal          Decimal?      @db.Decimal(10, 2)
+  InvoiceItem       InvoiceItem[]
+
+  @@index([code])
+  @@index([scope])
+  @@index([startDate, endDate])
+}
+
+model User {
+  id              Int                  @id @default(autoincrement())
+  fullName        String               @map("full_name")
+  email           String               @unique
+  phone           String?
+  dob             DateTime?            @db.Date
+  passwordHash    String               @map("password_hash")
+  type            UserType             @default(CUSTOMER)
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+  isActive        Boolean              @default(true) @map("is_active")
+  customer        Customer?
+  resetTokens     PasswordResetToken[]
+  staff           Staff?
+  cancellations   CancelReason[]
+  createdPayments Payment[]            @relation("PaymentCreatedBy")
+}
+
+model InvalidatedToken {
+  id         String   @id
+  expiryTime DateTime @map("expiry_time")
+
+  @@index([expiryTime])
+}
+
+model Staff {
+  id                Int                    @id @default(autoincrement())
+  userId            Int                    @unique @map("user_id")
+  position          StaffPosition
+  isAdmin           Boolean                @default(false) @map("is_admin")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+  bookings          Booking[]
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shiftAssignments  StaffShiftAssignment[]
+  housekeepingTasks HousekeepingTask[]
+}
+
+model Customer {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @unique @map("user_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  bookings  Booking[]
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Booking {
+  id          Int                @id @default(autoincrement())
+  bookingCode String             @unique @map("booking_code")
+  customerId  Int?               @map("customer_id")
+  staffId     Int?               @map("staff_id")
+  roomId      Int                @map("room_id")
+  checkIn     DateTime           @map("check_in")
+  checkOut    DateTime           @map("check_out")
+  fullName    String             @map("full_name")
+  phone       String
+  email       String?
+  guestType   GuestType          @default(OTHER) @map("guest_type")
+  arrivalTime String?            @map("arrival_time")
+  emailLocale BookingEmailLocale @default(VI) @map("email_locale")
+  refundable  Boolean            @default(false)
+
+  status            BookingStatus      @default(PENDING)
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  customer          Customer?          @relation(fields: [customerId], references: [id])
+  room              Room               @relation(fields: [roomId], references: [id])
+  staff             Staff?             @relation(fields: [staffId], references: [id])
+  cancelReason      CancelReason?
+  review            Review?
+  invoice           Invoice?
+  housekeepingTasks HousekeepingTask[]
+
+  @@index([roomId, checkIn, checkOut])
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([staffId])
+  @@index([status, checkIn])
+  @@index([status, checkOut])
+}
+
+model Review {
+  id            Int          @id @default(autoincrement())
+  bookingId     Int          @unique @map("booking_id")
+  overall       Int
+  amenities     Int?
+  cleanliness   Int?
+  comfort       Int?
+  locationScore Int?         @map("location_score")
+  valueForMoney Int?         @map("value_for_money")
+  hygiene       Int?
+  comment       String?      @db.Text
+  isActive      Boolean      @default(true) @map("is_active")
+  status        ReviewStatus @default(PUBLISHED)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  booking       Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+model CancelReason {
+  id          Int      @id @default(autoincrement())
+  bookingId   Int      @unique @map("booking_id")
+  userId      Int      @map("user_id")
+  content     String   @db.Text
+  staffCancel Boolean  @default(false) @map("staff_cancel")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  cancelledBy User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+}
+
+model Payment {
+  id        Int @id @default(autoincrement())
+  invoiceId Int @map("invoice_id")
+
+  originalPaymentId Int? @map("original_payment_id")
+  createdByUserId   Int? @map("created_by_user_id")
+
+  type PaymentType @default(ROOM_PAYMENT)
+
+  amount       Decimal       @db.Decimal(10, 2)
+  method       PaymentMethod
+  paidAt       DateTime?     @map("paid_at")
+  expiredAt    DateTime?     @map("expired_at")
+  refundReason String?       @map("refund_reason") @db.Text
+
+  status                 PaymentStatus           @default(PENDING)
+  refundProcessingStatus RefundProcessingStatus? @map("refund_processing_status")
+  refundClaimedUntil     DateTime?               @map("refund_claimed_until")
+  refundAttemptCount     Int                     @default(0) @map("refund_attempt_count")
+  refundNextAttemptAt    DateTime?               @map("refund_next_attempt_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  invoice         Invoice        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  originalPayment Payment?       @relation("PaymentRefunds", fields: [originalPaymentId], references: [id], onDelete: Restrict)
+  refunds         Payment[]      @relation("PaymentRefunds")
+  createdBy       User?          @relation("PaymentCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  providerEvent   ProviderEvent?
+
+  @@index([invoiceId])
+  @@index([originalPaymentId, status])
+  @@index([createdByUserId])
+  @@index([status, createdAt])
+  @@index([status, expiredAt])
+  @@index([type, refundProcessingStatus, refundNextAttemptAt])
+}
+
+enum RefundProcessingStatus {
+  QUEUED
+  PROCESSING
+  RETRYABLE
+  AWAITING_CONFIRMATION
+  MANUAL_REVIEW
+  COMPLETED
+}
+
+model ProviderEvent {
+  id                    Int                    @id @default(autoincrement())
+  provider              String                 @db.VarChar(32)
+  accountScope          String                 @map("account_scope") @db.VarChar(64)
+  direction             ProviderEventDirection
+  providerTransactionId String                 @map("provider_transaction_id") @db.VarChar(191)
+  paymentId             Int                    @unique @map("payment_id")
+  receivedAt            DateTime               @default(now()) @map("received_at")
+  payment               Payment                @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, accountScope, direction, providerTransactionId], map: "ProviderEvent_provider_account_direction_transaction_key")
+}
+
+model Invoice {
+  id          Int           @id @default(autoincrement())
+  invoiceCode String        @unique @map("invoice_code")
+  bookingId   Int           @unique @map("booking_id")
+  status      InvoiceStatus @default(PENDING)
+
+  subtotal        Decimal   @default(0.00) @db.Decimal(10, 2)
+  discountAmount  Decimal   @default(0.00) @map("discount_amount") @db.Decimal(10, 2)
+  remainingAmount Decimal   @default(0.00) @map("remaining_amount") @db.Decimal(10, 2)
+  issuedAt        DateTime  @default(now()) @map("issued_at")
+  paidAt          DateTime? @map("paid_at")
+
+  discount   Decimal @default(0.00) @db.Decimal(10, 2)
+  tax        Decimal @default(0.00) @db.Decimal(10, 2)
+  paidAmount Decimal @default(0.00) @map("paid_amount") @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  booking           Booking            @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  items             InvoiceItem[]
+  payments          Payment[]
+  invoicePromotions InvoicePromotion[]
+
+  @@index([bookingId])
+}
+
+model InvoicePromotion {
+  id             Int          @id @default(autoincrement())
+  invoiceId      Int          @map("invoice_id")
+  promotionId    Int          @map("promotion_id")
+  promotionCode  String?      @map("promotion_code")
+  promotionName  String       @map("promotion_name")
+  discountType   DiscountType @map("discount_type")
+  discountValue  Decimal      @map("discount_value") @db.Decimal(10, 2)
+  discountAmount Decimal      @map("discount_amount") @db.Decimal(10, 2)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  invoice        Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@index([promotionId])
+}
+
+model InvoiceItem {
+  id          Int             @id @default(autoincrement())
+  invoiceId   Int             @map("invoice_id")
+  type        InvoiceItemType
+  description String?
+  quantity    Int             @default(1)
+
+  unitPrice  Decimal @map("unit_price") @db.Decimal(10, 2)
+  totalPrice Decimal @map("total_price") @db.Decimal(10, 2)
+
+  serviceId   Int? @map("service_id")
+  promotionId Int? @map("promotion_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  invoice   Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  service   Service?   @relation(fields: [serviceId], references: [id])
+  promotion Promotion? @relation(fields: [promotionId], references: [id])
+
+  @@index([invoiceId])
+  @@index([serviceId])
+}
+
+model Service {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String? @db.Text
+  price       Decimal @db.Decimal(10, 2)
+
+  type ServiceType @default(SERVICE)
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  invoiceItems InvoiceItem[]
+
+  @@index([name])
+  @@index([type])
+}
+
+model Shift {
+  id          Int                    @id @default(autoincrement())
+  code        String                 @unique
+  name        String
+  startTime   DateTime               @map("start_time") @db.Time(0)
+  endTime     DateTime               @map("end_time") @db.Time(0)
+  createdAt   DateTime               @default(now()) @map("created_at")
+  updatedAt   DateTime               @updatedAt @map("updated_at")
+  assignments StaffShiftAssignment[]
+}
+
+model StaffShiftAssignment {
+  id        Int           @id @default(autoincrement())
+  staffId   Int           @map("staff_id")
+  shiftId   Int           @map("shift_id")
+  workDate  DateTime      @map("work_date") @db.Date
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+  position  StaffPosition @map("position_at_that_time")
+  shift     Shift         @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  staff     Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, shiftId, workDate])
+  @@index([workDate])
+  @@index([staffId])
+  @@index([shiftId])
+}
+
+model HousekeepingTask {
+  id          Int                  @id @default(autoincrement())
+  roomId      Int                  @map("room_id")
+  bookingId   Int?                 @map("booking_id")
+  staffId     Int?                 @map("staff_id")
+  workDate    DateTime             @map("work_date")
+  type        HousekeepingTaskType @default(CLEANING)
+  status      TaskStatus           @default(PENDING)
+  note        String?              @db.Text
+  startedAt   DateTime?            @map("started_at")
+  completedAt DateTime?            @map("completed_at")
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+
+  room    Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  booking Booking? @relation(fields: [bookingId], references: [id])
+  staff   Staff?   @relation(fields: [staffId], references: [id])
+
+  @@index([roomId, workDate, type])
+  @@index([roomId])
+  @@index([bookingId])
+  @@index([staffId])
+  @@index([workDate])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  CHECKED_IN
+  CHECKED_OUT
+  NO_SHOW
+  OVERDUE
+}
+
+enum BookingEmailLocale {
+  VI
+  EN
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  MOMO
+  ZALOPAY
+  VNPAY
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum ProviderEventDirection {
+  IN
+  OUT
+}
+
+enum InvoiceStatus {
+  PENDING
+  ACTIVE
+  DONE
+  CANCELLED
+}
+
+enum InvoiceItemType {
+  ROOM
+  SERVICE
+  FEE
+  TAX
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum DiscountScope {
+  ROOM
+  SERVICE
+  INVOICE
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+enum GuestType {
+  SELF
+  OTHER
+}
+
+enum StaffPosition {
+  MANAGER
+  RECEPTION
+  HOUSEKEEPING
+}
+
+enum UserType {
+  STAFF
+  CUSTOMER
+}
+
+enum CustomerType {
+  REGISTERED_MEMBER
+  GUEST
+  ALL
+}
+
+enum Room_status {
+  VACANT_CLEAN
+  VACANT_DIRTY
+  OCCUPIED_CLEAN
+  OCCUPIED_DIRTY
+  OUT_OF_SERVICE
+}
+
+enum HousekeepingTaskType {
+  INSPECTION
+  CLEANING
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
+enum ServiceType {
+  SERVICE
+  EXTRA_FEE
+}
+
+enum PaymentType {
+  DEPOSIT
+  ROOM_PAYMENT
+  SERVICE_PAYMENT
+  REFUND
+}
