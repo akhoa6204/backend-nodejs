@@ -247,7 +247,8 @@ test("Promotion owns its contract and pricing capability without pass-through la
   const service = readFileSync(join(sourceRoot, "services/promotion.service.js"), "utf8");
 
   assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
-  assert.match(controller, /contracts\/promotion\.contract\.js/);
+  assert.doesNotMatch(controller, /prisma/);
+  assert.match(service, /contracts\/promotion\.contract\.js/);
   assert.match(contract, /validatePromotion/);
   assert.match(contract, /promotionDataFrom/);
   assert.match(contract, /promotionResponse/);

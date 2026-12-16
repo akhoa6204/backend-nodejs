@@ -19,8 +19,11 @@ export function apiNotFound(req, res, next) {
   return next();
 }
 
-export function globalErrorHandler(error, req, res, next) {
-  if (res.headersSent) return next(error);
+/**
+ * Render any thrown error as the standard error body.
+ * AppError (4xx) -> its own message/status; everything else -> logged generic 500.
+ */
+export function sendError(req, res, error) {
   if (isMalformedJsonError(error)) {
     return bad(res, "Invalid JSON body", 400);
   }
@@ -29,10 +32,17 @@ export function globalErrorHandler(error, req, res, next) {
   }
 
   logger.error({
+    err: error,
     errorType: error?.name || "Error",
     errorCode: typeof error?.code === "string" ? error.code : undefined,
-    method: req.method,
-    path: req.originalUrl,
+    method: req?.method,
+    path: req?.originalUrl,
+    userId: req?.user?.id,
   }, "Unhandled application error");
   return bad(res, "Internal server error", 500);
+}
+
+export function globalErrorHandler(error, req, res, next) {
+  if (res.headersSent) return next(error);
+  return sendError(req, res, error);
 }

@@ -1,4 +1,11 @@
 import { prisma } from "../config/prisma.js";
+import {
+  promotionDataFrom,
+  promotionResponse,
+  validatePromotion,
+} from "../contracts/promotion.contract.js";
+import { AppError } from "../utils/app-error.js";
+import { buildOffsetMeta } from "../utils/pagination.js";
 
 const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 export function calculatePromotionDiscount(promotion, subtotal, { roomTypeDisplay = false } = {}) {
@@ -114,4 +121,98 @@ export async function calculateRoomTypeAutoDiscount({
     discountAmount: roundMoney(Math.min(total, discountAmount)),
     promotions,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Admin CRUD
+// ---------------------------------------------------------------------------
+
+function parsePromotionId(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1) {
+    throw new AppError("INVALID_PROMOTION_ID", "Invalid promotion id", 400);
+  }
+  return id;
+}
+
+async function findActivePromotionOrThrow(id) {
+  const promotion = await prisma.promotion.findFirst({ where: { id, active: true } });
+  if (!promotion) throw new AppError("PROMOTION_NOT_FOUND", "Promotion not found", 404);
+  return promotion;
+}
+
+async function assertCodeAvailable(code, excludeId) {
+  const normalized = String(code ?? "").trim();
+  if (!normalized) return;
+  const duplicate = await prisma.promotion.findFirst({
+    where: {
+      code: { equals: normalized },
+      active: true,
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
+    select: { id: true },
+  });
+  if (duplicate) throw new AppError("PROMOTION_EXISTS", "Promotion already exists", 409);
+}
+
+function assertValid(checked) {
+  if (checked.errors.length) {
+    throw new AppError("VALIDATION_FAILED", "Validation failed", 400, { details: checked.errors });
+  }
+}
+
+export async function listPromotions({ page, limit, skip, q = "" }) {
+  const search = String(q || "").trim();
+  const where = {
+    active: true,
+    ...(search
+      ? { OR: [{ code: { contains: search } }, { name: { contains: search } }] }
+      : {}),
+  };
+  const [items, total] = await Promise.all([
+    prisma.promotion.findMany({ where, orderBy: [{ id: "desc" }], skip, take: limit }),
+    prisma.promotion.count({ where }),
+  ]);
+  return {
+    items: items.map(promotionResponse),
+    pagination: buildOffsetMeta({ page, limit, total }),
+  };
+}
+
+export async function getPromotion(rawId) {
+  const id = parsePromotionId(rawId);
+  return promotionResponse(await findActivePromotionOrThrow(id));
+}
+
+export async function createPromotion(body = {}) {
+  const checked = validatePromotion(body);
+  assertValid(checked);
+  await assertCodeAvailable(body.code);
+  const promotion = await prisma.promotion.create({
+    data: { ...promotionDataFrom(body, checked), active: true, quotaUsed: 0 },
+  });
+  return promotionResponse(promotion);
+}
+
+export async function updatePromotion(rawId, body = {}) {
+  const id = parsePromotionId(rawId);
+  const existing = await findActivePromotionOrThrow(id);
+  const merged = { ...promotionResponse(existing), ...body };
+  const checked = validatePromotion(merged);
+  assertValid(checked);
+  if (Number(merged.quotaTotal) < existing.quotaUsed) {
+    throw new AppError("QUOTA_BELOW_USED", "quotaTotal cannot be lower than quotaUsed", 400);
+  }
+  await assertCodeAvailable(merged.code, id);
+  const promotion = await prisma.promotion.update({
+    where: { id },
+    data: promotionDataFrom(merged, checked),
+  });
+  return promotionResponse(promotion);
+}
+
+export async function deactivatePromotion(rawId) {
+  const id = parsePromotionId(rawId);
+  await findActivePromotionOrThrow(id);
+  await prisma.promotion.update({ where: { id }, data: { active: false } });
 }
