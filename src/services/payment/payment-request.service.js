@@ -83,15 +83,15 @@ export async function createSePayCheckoutLink(rawPaymentId) {
 
 // ---- Staff --------------------------------------------------------------------
 
-/** Staff records a CASH/TRANSFER payment against an invoice. */
+/** Staff records a CASH/TRANSFER/CARD payment against an invoice. CARD is confirmed by staff like cash. */
 export async function createStaffPayment(body = {}) {
   const { invoiceId, method, amount, type } = body;
   if (!invoiceId) throw invalid("invoiceId là trường bắt buộc");
   if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
     throw invalid("Số tiền cần thanh toán không hợp lệ");
   }
-  if (!["CASH", "TRANSFER"].includes(method)) {
-    throw invalid("Phương thức thanh toán không hợp lệ (chỉ hỗ trợ CASH hoặc TRANSFER)");
+  if (!["CASH", "TRANSFER", "CARD"].includes(method)) {
+    throw invalid("Phương thức thanh toán không hợp lệ (chỉ hỗ trợ CASH, TRANSFER hoặc CARD)");
   }
   if (type && !["DEPOSIT", "ROOM_PAYMENT", "SERVICE_PAYMENT"].includes(type)) {
     throw invalid("Loại thanh toán không hợp lệ.");
