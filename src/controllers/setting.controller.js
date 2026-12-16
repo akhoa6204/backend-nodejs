@@ -1,3 +1,4 @@
+import { capabilityMatrix } from "../constants/permissions.js";
 import * as settingService from "../services/setting.service.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { success } from "../utils/response.js";
@@ -19,4 +20,8 @@ export const updateGroup = asyncHandler(async function updateGroup(req, res) {
 
 export const getPublic = asyncHandler(async function getPublic(req, res) {
   return success(res, await settingService.getPublicSettings(), "OK", 200);
+});
+
+export const roles = asyncHandler(async function roles(req, res) {
+  return success(res, { roles: ["MANAGER", "RECEPTIONIST", "HOUSEKEEPING"], capabilities: capabilityMatrix() }, "OK", 200);
 });
