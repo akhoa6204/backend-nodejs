@@ -209,7 +209,7 @@ test("checkout controller delegates direct QR construction without SDK secrets",
   assert.doesNotMatch(source, /console\.log/);
 
   const controllerSource = await readFile(
-    new URL("../src/controllers/payment.controller.js", import.meta.url),
+    new URL("../src/services/payment/payment-request.service.js", import.meta.url),
     "utf8",
   );
   assert.match(controllerSource, /buildSePayBankTransferCheckout/);

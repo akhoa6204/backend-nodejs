@@ -152,10 +152,9 @@ test("checkout accepts only unexpired PENDING and rejects expired/SUCCESS/FAILED
 });
 
 test("creation paths persist expiredAt and server owns scheduler startup", async () => {
-  const common = await readFile(new URL("../src/controllers/payment.controller.js", import.meta.url), "utf8");
-  const admin = await readFile(new URL("../src/controllers/payment-admin.controller.js", import.meta.url), "utf8");
+  const requests = await readFile(new URL("../src/services/payment/payment-request.service.js", import.meta.url), "utf8");
   const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
-  assert.match(common, /expiredAt:\s*paymentExpiresAt/);
-  assert.match(admin, /expiredAt:\s*paymentExpiresAt/);
+  // customer deposit + staff payment creation
+  assert.equal(requests.match(/expiredAt:\s*paymentExpiresAt/g)?.length, 2);
   assert.match(server, /startPaymentExpirationScheduler\(\)/);
 });
