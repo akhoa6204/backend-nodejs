@@ -14,6 +14,7 @@ import { cashierRouter } from "./cashier.routes.js";
 import { pricingRouter } from "./pricing.routes.js";
 import { auditRouter } from "./audit.routes.js";
 import { attendanceRouter } from "./attendance.routes.js";
+import { reportRouter } from "./report.routes.js";
 import {
   adminSettingsRouter,
   publicSettingsRouter,
@@ -73,6 +74,7 @@ export const apiRouteMounts = Object.freeze([
   ["/api/staff/pricing", pricingRouter],
   ["/api/staff/audit-logs", auditRouter],
   ["/api/staff/attendance", attendanceRouter],
+  ["/api/staff/reports", reportRouter],
   ["/api/admin/room-types", roomTypeAdminRoute],
   ["/api/admin/rooms", adminRoomsRouter],
   ["/api/admin/promotions", adminPromotionsRouter],
