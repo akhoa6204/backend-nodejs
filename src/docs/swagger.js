@@ -15,6 +15,7 @@ import { servicePaths, serviceSchemas } from "./services.docs.js";
 import { amenityPaths, amenitySchemas } from "./amenities.docs.js";
 import { settingPaths, settingSchemas } from "./settings.docs.js";
 import { maintenancePaths, maintenanceSchemas } from "./maintenance.docs.js";
+import { guestPaths, guestSchemas } from "./guest.docs.js";
 import { dashboardPaths, dashboardSchemas } from "./dashboard.docs.js";
 import { webhookPaths, webhookSchemas } from "./webhooks.docs.js";
 
@@ -116,7 +117,7 @@ export const swaggerSpec = swaggerJsdoc({
         ...commonSchemas, ...authSchemas, ...roomSchemas, ...promotionSchemas,
         ...pricingSchemas, ...bookingSchemas, ...reviewSchemas, ...paymentSchemas,
         ...invoiceSchemas, ...employeeSchemas, ...housekeepingSchemas,
-        ...shiftSchemas, ...serviceSchemas, ...amenitySchemas, ...settingSchemas, ...maintenanceSchemas, ...dashboardSchemas,
+        ...shiftSchemas, ...serviceSchemas, ...amenitySchemas, ...settingSchemas, ...maintenanceSchemas, ...guestSchemas, ...dashboardSchemas,
         ...webhookSchemas,
       },
     },
@@ -144,7 +145,7 @@ export const swaggerSpec = swaggerJsdoc({
       ...authPaths, ...roomPaths, ...promotionPaths, ...pricingPaths,
       ...bookingPaths, ...reviewPaths, ...paymentPaths, ...invoicePaths,
       ...employeePaths, ...housekeepingPaths, ...shiftPaths, ...servicePaths,
-      ...amenityPaths, ...settingPaths, ...maintenancePaths, ...dashboardPaths, ...webhookPaths,
+      ...amenityPaths, ...settingPaths, ...maintenancePaths, ...guestPaths, ...dashboardPaths, ...webhookPaths,
     },
   },
   apis: [],
