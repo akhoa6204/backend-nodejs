@@ -5,7 +5,11 @@ import {
   EMPLOYEE_READ_SELECT,
   EmployeeReadError,
   employeeRolePersistence,
+  employeeWhere,
+  presentEmployee,
 } from "../contracts/employee.contract.js";
+import { AppError } from "../utils/app-error.js";
+import { buildOffsetMeta } from "../utils/pagination.js";
 
 const employeeIdentityWhere = (id) => ({
   id,
@@ -90,4 +94,44 @@ export async function createEmployee(input, db = prisma) {
     });
     return { ...user, staff };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Reads
+// ---------------------------------------------------------------------------
+
+const EMPLOYEE_POSITIONS = ["MANAGER", "RECEPTION", "HOUSEKEEPING"];
+
+export async function listEmployees({ page, limit, skip, q, role }) {
+  const where = employeeWhere({ q, role });
+  if (!where) return { items: [], pagination: buildOffsetMeta({ page, limit, total: 0 }) };
+
+  const [employees, total] = await Promise.all([
+    prisma.user.findMany({ where, select: EMPLOYEE_READ_SELECT, skip, take: limit, orderBy: { id: "desc" } }),
+    prisma.user.count({ where }),
+  ]);
+  return { items: employees.map(presentEmployee), pagination: buildOffsetMeta({ page, limit, total }) };
+}
+
+export async function getEmployee(id) {
+  const employee = await prisma.user.findFirst({
+    where: {
+      id,
+      type: "STAFF",
+      staff: { is: { OR: [
+        { isAdmin: true },
+        { isAdmin: false, position: { in: EMPLOYEE_POSITIONS } },
+      ] } },
+    },
+    select: EMPLOYEE_READ_SELECT,
+  });
+  if (!employee) throw new AppError("EMPLOYEE_NOT_FOUND", "Employee not found", 404);
+  return presentEmployee(employee);
+}
+
+/** Prisma unique/not-found errors raised by employee writes. */
+export function mapEmployeeWriteError(error) {
+  if (error?.code === "P2002") return { status: 409, message: "Email already exists" };
+  if (error?.code === "P2025") return { status: 404, message: "Employee not found" };
+  return { status: 500, message: "Internal server error" };
 }

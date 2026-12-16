@@ -1,3 +1,4 @@
+import { AppError } from "../utils/app-error.js";
 import { canonicalUserRole } from "./auth.contract.js";
 import { parsePageLimitQuery } from "../utils/pagination.js";
 
@@ -30,10 +31,10 @@ export const EMPLOYEE_WRITE_ROLES = Object.freeze([
   "HOUSEKEEPING",
 ]);
 
-export class EmployeeReadError extends Error {
+export class EmployeeReadError extends AppError {
   constructor(message, status = 400) {
-    super(message);
-    this.status = status;
+    super("EMPLOYEE_REQUEST_INVALID", message, status);
+    this.name = "EmployeeReadError";
   }
 }
 
