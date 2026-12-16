@@ -130,10 +130,13 @@ test("Room Booking and Staff validation uses Node relations without leaking iden
 
 test("controllers consistently select/present responses and use centralized response helpers", async () => {
   const source = await readFile(new URL("../src/controllers/housekeeping.controller.js", import.meta.url), "utf8");
+  const service = await readFile(new URL("../src/services/housekeeping.service.js", import.meta.url), "utf8");
   for (const operation of ["list", "listMine", "getById", "create", "update"])
-    assert.match(source, new RegExp(`export (?:async )?function ${operation}\\(`));
-  assert.match(source, /select: HOUSEKEEPING_TASK_SELECT/g);
+    assert.match(source, new RegExp(`export const ${operation} = `));
+  assert.match(service, /select: HOUSEKEEPING_TASK_SELECT/g);
+  assert.match(service, /presentHousekeepingTask/g);
   assert.match(source, /presentHousekeepingTask/g);
+  assert.doesNotMatch(source, /prisma\.housekeepingTask/);
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json/);
   assert.doesNotMatch(source, /error\.message/);
 });

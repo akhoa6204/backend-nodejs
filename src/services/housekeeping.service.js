@@ -1,8 +1,13 @@
 import {
   HOUSEKEEPING_TASK_SELECT,
   HousekeepingDomainError,
+  buildHousekeepingListWhere,
   housekeepingTransitionData,
+  normalizeHousekeepingStatus,
+  parseHousekeepingId,
+  presentHousekeepingTask,
 } from "../contracts/housekeeping.contract.js";
+import { buildOffsetMeta } from "../utils/pagination.js";
 
 export const HOUSEKEEPING_TIME_ZONE = "Asia/Ho_Chi_Minh";
 
@@ -344,4 +349,36 @@ export function ensureBookingRoomCompatibility({ booking, roomId, type }) {
   // may legitimately describe the previous Room after checked-in reassignment.
   if (booking && type === "INSPECTION" && booking.roomId !== roomId)
     throw new HousekeepingDomainError("BOOKING_ROOM_MISMATCH", "Inspection Room must match Booking Room");
+}
+
+// ---------------------------------------------------------------------------
+// Reads
+// ---------------------------------------------------------------------------
+
+export async function listHousekeepingTasks(client, { page, limit, skip, query = {}, mineForUserId } = {}) {
+  const { q = "", bookingId: bookingIdValue } = query;
+  const status = query.status === undefined ? undefined : normalizeHousekeepingStatus(query.status);
+  const bookingId = parseHousekeepingId(bookingIdValue, "bookingId", { optional: true });
+  const staffId = mineForUserId === undefined
+    ? undefined
+    : await resolveCurrentHousekeepingStaffId(client, mineForUserId);
+  const where = buildHousekeepingListWhere({ status, bookingId, q, staffId });
+  const [tasks, total] = await client.$transaction([
+    client.housekeepingTask.findMany({
+      where,
+      skip,
+      take: limit,
+      orderBy: { workDate: "desc" },
+      select: HOUSEKEEPING_TASK_SELECT,
+    }),
+    client.housekeepingTask.count({ where }),
+  ]);
+  return { items: tasks.map(presentHousekeepingTask), pagination: buildOffsetMeta({ page, limit, total }) };
+}
+
+export async function getHousekeepingTask(client, rawId) {
+  const id = parseHousekeepingId(rawId, "id");
+  const task = await client.housekeepingTask.findUnique({ where: { id }, select: HOUSEKEEPING_TASK_SELECT });
+  if (!task) throw new HousekeepingDomainError("TASK_NOT_FOUND", "Housekeeping task not found");
+  return presentHousekeepingTask(task);
 }
