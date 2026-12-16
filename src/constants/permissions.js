@@ -102,3 +102,41 @@ export function scopeForRole(role) {
   if (!canonicalRole) return "";
   return [`ROLE_${canonicalRole}`, ...ROLE_PERMISSIONS[canonicalRole]].join(" ");
 }
+
+/**
+ * Plain-language capabilities shown on the "Tài khoản & phân quyền" screen.
+ * full: permission (or roles) that grants the capability; read: permission
+ * that gives view-only access.
+ */
+export const CAPABILITIES = Object.freeze([
+  { key: "FRONT_OFFICE", full: "BOOKING_READ" },
+  { key: "STAY_ACTIONS", full: "BOOKING_UPDATE" },
+  { key: "COLLECT_PAYMENT", full: "PAYMENT_CREATE" },
+  { key: "REFUND", full: "REFUND_CREATE" },
+  { key: "GUESTS", full: "GUEST_UPDATE", read: "GUEST_READ" },
+  { key: "HOUSEKEEPING", full: "HOUSEKEEPING_TASK_UPDATE" },
+  { key: "MAINTENANCE", full: "MAINTENANCE_UPDATE", read: "MAINTENANCE_CREATE" },
+  { key: "SERVICES", full: "EXTRA_SERVICE_UPDATE", read: "EXTRA_SERVICE_READ" },
+  { key: "PRICING", full: "PRICING_UPDATE", read: "PRICING_READ" },
+  { key: "PROMOTIONS", full: "PROMOTION_UPDATE", read: "PROMOTION_READ" },
+  { key: "REPORTS", roles: ["ADMIN", "MANAGER"] },
+  { key: "STAFF_AND_SETTINGS", full: "SETTING_UPDATE", read: "SETTING_READ" },
+  { key: "AUDIT_LOG", full: "AUDIT_LOG_READ" },
+  { key: "OWN_SHIFTS", full: "SHIFT_READ" },
+]);
+
+const STAFF_ROLES = ["MANAGER", "RECEPTIONIST", "HOUSEKEEPING"];
+
+/** FULL, READ or NONE for each staff role and capability. */
+export function capabilityMatrix() {
+  return CAPABILITIES.map((capability) => ({
+    key: capability.key,
+    access: Object.fromEntries(STAFF_ROLES.map((role) => {
+      const permissions = ROLE_PERMISSIONS[role];
+      if (capability.roles) return [role, capability.roles.includes(role) ? "FULL" : "NONE"];
+      if (permissions.includes(capability.full)) return [role, "FULL"];
+      if (capability.read && permissions.includes(capability.read)) return [role, "READ"];
+      return [role, "NONE"];
+    })),
+  }));
+}

@@ -168,5 +168,17 @@ export const settingPaths = {
       responses: { 200: successResponse(ref("AllSettings")), ...protectedErrors },
     },
   },
+  "/api/staff/settings/roles": {
+    get: {
+      tags: ["Staff - Settings"],
+      summary: "What each staff role can do",
+      security: bearerSecurity,
+      description: "ADMIN or MANAGER. Capabilities (bookings, payments, refunds, pricing, reports, …) with FULL, READ or NONE per role, derived from the role permissions in code.",
+      responses: {
+        200: successResponse({ type: "object", properties: { roles: { type: "array", items: { type: "string" } }, capabilities: { type: "array", items: { type: "object", properties: { key: { type: "string" }, access: { type: "object", additionalProperties: { type: "string", enum: ["FULL", "READ", "NONE"] } } } } } } }),
+        ...protectedErrors,
+      },
+    },
+  },
   ...groupPaths,
 };
