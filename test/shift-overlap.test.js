@@ -6,7 +6,7 @@ import {
   shiftIntervalsOverlap,
   ShiftAssignmentError,
   validateShiftAssignmentOverlap,
-} from "../src/shift/service.js";
+} from "../src/services/shift.service.js";
 
 const date = (value) => new Date(`${value}T00:00:00.000Z`);
 const time = (value) => new Date(`1970-01-01T${value}.000Z`);

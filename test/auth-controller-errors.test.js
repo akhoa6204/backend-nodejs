@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import bcrypt from "bcryptjs";
 
-import { login, refresh } from "../src/auth/controller.js";
-import { prisma } from "../src/lib/prisma.js";
-import { createAccessToken } from "../src/auth/token.js";
+import { login, refresh } from "../src/controllers/auth.controller.js";
+import { prisma } from "../src/config/prisma.js";
+import { createAccessToken } from "../src/services/auth-token.service.js";
 
 const originalEnv = { ...process.env };
 const original = {};

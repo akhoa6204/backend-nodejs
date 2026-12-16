@@ -3,15 +3,15 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 
-import { prisma } from "../src/lib/prisma.js";
-import * as customerController from "../src/payment/customer-controller.js";
-import * as staffController from "../src/payment/admin-controller.js";
+import { prisma } from "../src/config/prisma.js";
+import * as customerController from "../src/controllers/payment.controller.js";
+import * as staffController from "../src/controllers/payment-admin.controller.js";
 import {
   adminPaymentRouter,
   paymentRouter,
   staffPaymentRouter,
-} from "../src/payment/routes.js";
-import { PAYMENT_DETAIL_SELECT, presentPayment } from "../src/payment/contract.js";
+} from "../src/routes/payment.routes.js";
+import { PAYMENT_DETAIL_SELECT, presentPayment } from "../src/presenters/payment.presenter.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const payment = {
@@ -163,8 +163,8 @@ test("OpenAPI documents customer and primary staff detail contracts only", () =>
 
 test("Payment controllers retain centralized response helpers and no direct terminators", async () => {
   for (const relative of [
-    "../src/payment/customer-controller.js",
-    "../src/payment/admin-controller.js",
+    "../src/controllers/payment.controller.js",
+    "../src/controllers/payment-admin.controller.js",
   ]) {
     const source = await readFile(new URL(relative, import.meta.url), "utf8");
     assert.match(source, /utils\/response\.js/);

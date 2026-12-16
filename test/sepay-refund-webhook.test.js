@@ -3,11 +3,11 @@ import test from "node:test";
 import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Prisma } from "@prisma/client";
-import { parseSePayRefundWebhook, SePayPayloadError } from "../src/integrations/sepay/payload.js";
-import { reconcileSePayRefund } from "../src/payment/refund.js";
-import { authenticateSePayRefundWebhook } from "../src/middleware/sepayWebhookAuth.js";
-import { webhookRouter } from "../src/routes/webhooks.routes.js";
-import { receiveSePayRefundWebhook } from "../src/controllers/webhook/sepayRefund.controller.js";
+import { parseSePayRefundWebhook, SePayPayloadError } from "../src/integrations/sepay.js";
+import { reconcileSePayRefund } from "../src/services/payment/refund.service.js";
+import { authenticateSePayRefundWebhook } from "../src/middlewares/sepay-webhook.middleware.js";
+import { webhookRouter } from "../src/routes/webhook.routes.js";
+import { receiveSePayRefundWebhook } from "../src/controllers/sepay-refund-webhook.controller.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const payload = (overrides = {}) => ({
@@ -80,7 +80,7 @@ test("outbound route is raw-body, provider-authenticated, JWT-free and documente
 });
 
 test("outbound controller source uses centralized response helpers and sanitized logging", async () => {
-  const source = await readFile(new URL("../src/controllers/webhook/sepayRefund.controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/sepay-refund-webhook.controller.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /res\.(?:json|send)|res\.status\([^)]*\)\.json/);
   assert.match(source, /webhookAck\(res\)/);
   assert.doesNotMatch(source, /accountNumber|\.content|description|signature|secret|rawBody/);

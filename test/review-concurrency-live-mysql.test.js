@@ -4,12 +4,12 @@ import test from "node:test";
 import express from "express";
 import { PrismaClient } from "@prisma/client";
 
-import { createReviewWriteHandlers } from "../src/review/controller.js";
+import { createReviewWriteHandlers } from "../src/controllers/review.controller.js";
 import {
   createOwnedReview,
   createOwnedReviewInTransaction,
   parseReviewCreateBody,
-} from "../src/review/service.js";
+} from "../src/services/review.service.js";
 
 const LIVE = process.env.RUN_LIVE_MYSQL_REVIEW === "1";
 const liveTest = (name, fn) => test(name, { skip: !LIVE }, fn);

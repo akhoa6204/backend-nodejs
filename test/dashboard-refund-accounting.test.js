@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getDashboardOverview } from "../src/dashboard/query.js";
+import { getDashboardOverview } from "../src/services/dashboard.service.js";
 
 test("Dashboard revenue follows Java DONE Invoice accounting and never queries Payment", async () => {
   let invoiceQuery;

@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prisma } from "../src/lib/prisma.js";
-import * as controller from "../src/promotion/controller.js";
-import { promotionResponse } from "../src/promotion/contract.js";
+import { prisma } from "../src/config/prisma.js";
+import * as controller from "../src/controllers/promotion.controller.js";
+import { promotionResponse } from "../src/presenters/promotion.presenter.js";
 import {
   calculatePromotionDiscount,
   calculateRoomTypeAutoDiscount,
   findBookingAutoPromotion,
   findManualPromotion,
   resolvePromotionForBooking,
-} from "../src/promotion/service.js";
-import { adminPromotionsRouter, staffPromotionsRouter } from "../src/promotion/routes.js";
+} from "../src/services/promotion.service.js";
+import { adminPromotionsRouter, staffPromotionsRouter } from "../src/routes/promotion.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const methods = ["findFirst", "findMany", "count", "create", "update"];

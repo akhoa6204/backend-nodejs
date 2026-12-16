@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
-import { paymentRouter } from "../src/payment/routes.js";
-import { updatePaymentStatus } from "../src/payment/service.js";
+import { paymentRouter } from "../src/routes/payment.routes.js";
+import { updatePaymentStatus } from "../src/services/payment/payment.service.js";
 
 function clientFor({
   bookingStatus = "PENDING",

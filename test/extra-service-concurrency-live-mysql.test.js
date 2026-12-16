@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma, PrismaClient } from "@prisma/client";
 
-import { createExtraService, updateExtraService } from "../src/extra-service/service.js";
-import { createInvoiceItem } from "../src/invoice/item-service.js";
+import { createExtraService, updateExtraService } from "../src/services/extra-service.service.js";
+import { createInvoiceItem } from "../src/services/invoice-item.service.js";
 
 const LIVE = process.env.RUN_LIVE_EXTRA_SERVICE_CONCURRENCY_TESTS === "1";
 const prefix = `PHASE124_${Date.now()}`;

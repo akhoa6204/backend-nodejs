@@ -8,9 +8,9 @@ import {
   getUserRoles,
   verifyAccessToken,
   verifyRefreshableToken,
-} from "../src/auth/token.js";
-import { isEmail, isPhone, parseOptionalDob } from "../src/auth/contract.js";
-import { createPasswordResetToken } from "../src/auth/service.js";
+} from "../src/services/auth-token.service.js";
+import { isEmail, isPhone, parseOptionalDob } from "../src/validators/auth.validator.js";
+import { createPasswordResetToken } from "../src/services/auth.service.js";
 
 const originalEnv = { ...process.env };
 

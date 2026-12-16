@@ -7,14 +7,14 @@ import {
   listOwnedReviews, listPublicReviews, listStaffReviews,
   parseReviewId, parseReviewPagination, presentOwnedReview,
   presentPublicReview, presentStaffReview, publicReviewWhere,
-} from "../src/review/service.js";
+} from "../src/services/review.service.js";
 import {
   createReviewReadHandlers, getMine, listMine, listPublic,
   listStaff, publicOverview, staffStats,
-} from "../src/review/controller.js";
-import { reviewsRouter, staffReviewsRouter } from "../src/review/routes.js";
-import { meRouter } from "../src/auth/routes.js";
-import { roomTypeRoute } from "../src/room-type/routes.js";
+} from "../src/controllers/review.controller.js";
+import { reviewsRouter, staffReviewsRouter } from "../src/routes/review.routes.js";
+import { meRouter } from "../src/routes/auth.routes.js";
+import { roomTypeRoute } from "../src/routes/room-type.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const now = new Date("2026-09-05T10:00:00.000Z");
@@ -209,6 +209,6 @@ test("Swagger exposes canonical Review reads and omits deprecated aliases", () =
 });
 
 test("obsolete RoomType controller no longer references removed Review relations", async () => {
-  const source = await readFile("src/room-type/public-controller.js", "utf8");
+  const source = await readFile("src/controllers/room-type.controller.js", "utf8");
   assert.doesNotMatch(source, /prisma\.review|Review\.room|Review\.user|Review\.customer/);
 });

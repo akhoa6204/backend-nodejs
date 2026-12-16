@@ -7,7 +7,7 @@ import {
   lockRefundCreationRows,
   RefundDomainError,
   validateRefundCreation,
-} from "../src/payment/refund.js";
+} from "../src/services/payment/refund.service.js";
 
 const schema = await readFile(new URL("../prisma/schema.prisma", import.meta.url), "utf8");
 const migration = await readFile(
@@ -175,7 +175,7 @@ test("lock helper preserves Booking, Invoice, original Payment, linked refunds o
 });
 
 test("foundation introduces no lifecycle or controller integration", async () => {
-  const refundSource = await readFile(new URL("../src/payment/refund.js", import.meta.url), "utf8");
+  const refundSource = await readFile(new URL("../src/services/payment/refund.service.js", import.meta.url), "utf8");
   assert.doesNotMatch(refundSource, /booking\.(update|create)|invoice\.(update|create)/);
   assert.doesNotMatch(refundSource, /res\.(json|send|status)/);
 });

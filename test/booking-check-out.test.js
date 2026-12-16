@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
-import { adminBookingsRouter } from "../src/booking/routes.js";
+import { adminBookingsRouter } from "../src/routes/booking.routes.js";
 import {
   calculateCheckOutFinancials,
   checkOutBooking,
   checkOutBookingInTransaction,
   mapBookingCheckOutError,
-} from "../src/booking/stay-service.js";
-import { selectAvailableHousekeepingStaff } from "../src/housekeeping/service.js";
-import { mapBookingReassignmentRequest } from "../src/booking/reassignment-service.js";
+} from "../src/services/booking/stay.service.js";
+import { selectAvailableHousekeepingStaff } from "../src/services/housekeeping.service.js";
+import { mapBookingReassignmentRequest } from "../src/services/booking/reassign.service.js";
 
 const money = (value) => new Prisma.Decimal(value);
 

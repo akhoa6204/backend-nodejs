@@ -5,12 +5,12 @@ import {
   setCloudinaryClientForTests,
   uploadRoomTypeImage,
   uploadRoomTypeImages,
-} from "../src/integrations/cloudinary/client.js";
+} from "../src/integrations/cloudinary.js";
 import {
   handleUploadError,
   isAllowedImage,
   MAX_IMAGE_SIZE_BYTES,
-} from "../src/room-type/upload.js";
+} from "../src/middlewares/room-type-upload.middleware.js";
 
 const credentials = {
   CLOUDINARY_CLOUD_NAME: "test-cloud",

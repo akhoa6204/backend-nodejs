@@ -6,14 +6,14 @@ import {
   getPaymentExpirationMinutes,
   paymentExpiresAt,
   transitionExpiredPendingPayment,
-} from "../src/payment/expiration.js";
+} from "../src/services/payment/expiration.service.js";
 import {
   PAYMENT_EXPIRATION_CRON,
   resetPaymentExpirationSchedulerForTests,
   runPaymentExpirationSweep,
   startPaymentExpirationScheduler,
-} from "../src/jobs/paymentExpiration.job.js";
-import { assertSePayTransferCheckoutEligible, PaymentInitiationError } from "../src/payment/initiation.js";
+} from "../src/jobs/payment-expiration.job.js";
+import { assertSePayTransferCheckoutEligible, PaymentInitiationError } from "../src/services/payment/initiation.service.js";
 
 const NOW = new Date("2026-09-03T08:00:00.000Z");
 
@@ -152,10 +152,9 @@ test("checkout accepts only unexpired PENDING and rejects expired/SUCCESS/FAILED
 });
 
 test("creation paths persist expiredAt and server owns scheduler startup", async () => {
-  const common = await readFile(new URL("../src/payment/customer-controller.js", import.meta.url), "utf8");
-  const admin = await readFile(new URL("../src/payment/admin-controller.js", import.meta.url), "utf8");
+  const requests = await readFile(new URL("../src/services/payment/payment-request.service.js", import.meta.url), "utf8");
   const server = await readFile(new URL("../src/server.js", import.meta.url), "utf8");
-  assert.match(common, /expiredAt:\s*paymentExpiresAt/);
-  assert.match(admin, /expiredAt:\s*paymentExpiresAt/);
+  // customer deposit + staff payment creation
+  assert.equal(requests.match(/expiredAt:\s*paymentExpiresAt/g)?.length, 2);
   assert.match(server, /startPaymentExpirationScheduler\(\)/);
 });

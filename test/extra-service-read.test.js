@@ -2,16 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 
-import { list, getById } from "../src/extra-service/controller.js";
-import { prisma } from "../src/lib/prisma.js";
-import { permissionsForRole } from "../src/utils/permissions.js";
-import {
-  buildExtraServiceWhere,
-  parseExtraServiceId,
-  parseExtraServiceListQuery,
-  presentExtraService,
-} from "../src/extra-service/contract.js";
-import { staffExtraServicesRouter } from "../src/extra-service/routes.js";
+import { list, getById } from "../src/controllers/extra-service.controller.js";
+import { prisma } from "../src/config/prisma.js";
+import { permissionsForRole } from "../src/constants/permissions.js";
+import { presentExtraService } from "../src/presenters/extra-service.presenter.js";
+import { buildExtraServiceWhere, parseExtraServiceId, parseExtraServiceListQuery } from "../src/validators/extra-service.validator.js";
+import { staffExtraServicesRouter } from "../src/routes/extra-service.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const response = () => {

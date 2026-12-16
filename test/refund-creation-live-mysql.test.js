@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
-import { completeCashRefund, createRefundPayment } from "../src/payment/refund.js";
-import { calculateRefundBalances } from "../src/payment/refund.js";
-import { recalculateInvoice } from "../src/invoice/service.js";
+import { prisma } from "../src/config/prisma.js";
+import { completeCashRefund, createRefundPayment } from "../src/services/payment/refund.service.js";
+import { calculateRefundBalances } from "../src/services/payment/refund.service.js";
+import { recalculateInvoice } from "../src/services/invoice.service.js";
 
 const live = process.env.RUN_LIVE_MYSQL_REFUND === "1";
 const liveTest = (name, fn) => test(name, { skip: !live }, fn);

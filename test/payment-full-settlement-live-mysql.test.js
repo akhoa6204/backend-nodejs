@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
-import { reconcileSePayPayment } from "../src/payment/reconciliation.js";
-import { updatePaymentStatus } from "../src/payment/service.js";
+import { prisma } from "../src/config/prisma.js";
+import { reconcileSePayPayment } from "../src/services/payment/reconciliation.service.js";
+import { updatePaymentStatus } from "../src/services/payment/payment.service.js";
 
 const live = process.env.RUN_LIVE_MYSQL_PAYMENT_SETTLEMENT === "1";
 const liveTest = (name, fn) => test(name, { skip: !live }, fn);

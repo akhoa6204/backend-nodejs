@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { swaggerSpec } from "../src/docs/swagger.js";
-import { apiRouteMounts, webhookRouteMounts } from "../src/routes.js";
+import { apiRouteMounts, webhookRouteMounts } from "../src/routes/index.js";
 
 const mounts = [...webhookRouteMounts, ...apiRouteMounts];
 const methods = ["get", "post", "put", "patch", "delete"];

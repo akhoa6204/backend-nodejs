@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { prisma } from "../src/lib/prisma.js";
-import { createShiftAssignment, deleteShiftAssignment } from "../src/shift/service.js";
-import { confirmShiftImport } from "../src/shift/import-service.js";
+import { prisma } from "../src/config/prisma.js";
+import { createShiftAssignment, deleteShiftAssignment } from "../src/services/shift.service.js";
+import { confirmShiftImport } from "../src/services/shift-import.service.js";
 
 const live = process.env.RUN_LIVE_SHIFT_TESTS === "1" ? test : test.skip;
 const at = (value) => new Date(`1970-01-01T${value}.000Z`);

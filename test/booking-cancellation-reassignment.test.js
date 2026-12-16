@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adminBookingsRouter, bookingsRouter } from "../src/booking/routes.js";
+import { adminBookingsRouter, bookingsRouter } from "../src/routes/booking.routes.js";
 import {
   cancelBooking,
   cancelBookingInTransaction,
   mapBookingCancellationError,
   mapBookingCancellationRequest,
-} from "../src/booking/cancellation-service.js";
+} from "../src/services/booking/cancel.service.js";
 import {
   mapBookingReassignmentError,
   mapBookingReassignmentRequest,
   reassignBookingRoom,
   reassignBookingRoomInTransaction,
-} from "../src/booking/reassignment-service.js";
+} from "../src/services/booking/reassign.service.js";
 
 function cancellationTx({
   status = "PENDING",

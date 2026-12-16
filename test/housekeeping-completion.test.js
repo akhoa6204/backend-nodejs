@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { presentHousekeepingTask } from "../src/housekeeping/contract.js";
+import { presentHousekeepingTask } from "../src/presenters/housekeeping.presenter.js";
 import {
   updateHousekeepingTask,
   updateHousekeepingTaskInTransaction,
-} from "../src/housekeeping/service.js";
+} from "../src/services/housekeeping.service.js";
 
 const now = new Date("2026-09-05T04:00:00.000Z");
 
@@ -189,7 +189,7 @@ test("post-lock task state is authoritative and scope changes fail closed", asyn
 });
 
 test("controller emits inspection only after awaited transaction and keeps socket failure best-effort", async () => {
-  const source = await readFile(new URL("../src/housekeeping/controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/housekeeping.controller.js", import.meta.url), "utf8");
   const transactionIndex = source.indexOf("await updateHousekeepingTask");
   const publishIndex = source.indexOf("publishRoomInspected({");
   assert.ok(transactionIndex >= 0 && publishIndex > transactionIndex);

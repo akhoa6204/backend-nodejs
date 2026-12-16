@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 
-import { prisma } from "../src/lib/prisma.js";
-import { getById } from "../src/invoice/admin-controller.js";
-import { PAYMENT_DETAIL_SELECT } from "../src/payment/contract.js";
+import { prisma } from "../src/config/prisma.js";
+import { getById } from "../src/controllers/invoice-admin.controller.js";
+import { PAYMENT_DETAIL_SELECT } from "../src/presenters/payment.presenter.js";
 
 function response() {
   const state = {};

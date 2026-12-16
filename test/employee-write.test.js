@@ -3,16 +3,16 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import bcrypt from "bcryptjs";
 
-import { prisma } from "../src/lib/prisma.js";
-import * as controller from "../src/employee/controller.js";
-import { staffEmployeesRouter } from "../src/employee/routes.js";
+import { prisma } from "../src/config/prisma.js";
+import * as controller from "../src/controllers/employee.controller.js";
+import { staffEmployeesRouter } from "../src/routes/employee.routes.js";
+import { EMPLOYEE_READ_SELECT } from "../src/presenters/employee.presenter.js";
 import {
-  EMPLOYEE_READ_SELECT,
   employeeRolePersistence,
   parseEmployeeCreateBody,
   parseEmployeePasswordBody,
   parseEmployeeUpdateBody,
-} from "../src/employee/contract.js";
+} from "../src/validators/employee.validator.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const existing = {
@@ -245,8 +245,8 @@ test("Swagger exposes only canonical employee write fields and no admin aliases"
 });
 
 test("employee writes use centralized responses and never log or return passwords", async () => {
-  const source = await readFile(new URL("../src/employee/controller.js", import.meta.url), "utf8");
-  const service = await readFile(new URL("../src/employee/service.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/employee.controller.js", import.meta.url), "utf8");
+  const service = await readFile(new URL("../src/services/employee.service.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   assert.doesNotMatch(source, /logger\.(?:error|warn|info|debug)\([^\n]*(?:password|passwordHash|req\.body)/i);
   assert.doesNotMatch(source, /Math\.random\(\)|defaultPassword|["']123["']/);

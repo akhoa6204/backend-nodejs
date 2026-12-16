@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { list } from "../src/amenity/controller.js";
+import { list } from "../src/controllers/amenity.controller.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
-import { prisma } from "../src/lib/prisma.js";
-import { amenitiesRouter } from "../src/amenity/routes.js";
-import { permissionsForRole } from "../src/utils/permissions.js";
+import { prisma } from "../src/config/prisma.js";
+import { amenitiesRouter } from "../src/routes/amenity.routes.js";
+import { permissionsForRole } from "../src/constants/permissions.js";
 
 const response = () => {
   const state = { status: null, body: null };

@@ -9,14 +9,14 @@ import {
   parseReviewActiveBody,
   parseReviewCreateBody,
   updateReviewActive,
-} from "../src/review/service.js";
+} from "../src/services/review.service.js";
 import {
   create,
   createReviewWriteHandlers,
   updateActive,
-} from "../src/review/controller.js";
-import { bookingsRouter } from "../src/booking/routes.js";
-import { reviewsRouter, staffReviewsRouter } from "../src/review/routes.js";
+} from "../src/controllers/review.controller.js";
+import { bookingsRouter } from "../src/routes/booking.routes.js";
+import { reviewsRouter, staffReviewsRouter } from "../src/routes/review.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const ratingFields = [

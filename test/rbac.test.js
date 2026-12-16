@@ -5,26 +5,26 @@ import {
   normalizeRole,
   permissionsForRole,
   scopeForRole,
-} from "../src/utils/permissions.js";
+} from "../src/constants/permissions.js";
 import {
   requireAnyPermission,
   requirePermission,
   requireRole,
-} from "../src/middleware/auth.js";
-import { createAccessToken, getUserRoles, verifyAccessToken } from "../src/auth/token.js";
-import { adminBookingsRouter, bookingsRouter } from "../src/booking/routes.js";
-import { adminRoomsRouter } from "../src/room/routes.js";
-import { roomTypeAdminRoute } from "../src/room-type/routes.js";
-import { adminPromotionsRouter } from "../src/promotion/routes.js";
-import { staffEmployeesRouter } from "../src/employee/routes.js";
-import { staffExtraServicesRouter } from "../src/extra-service/routes.js";
-import { houseKeepingRoutes } from "../src/housekeeping/routes.js";
-import { invoiceRoutes } from "../src/invoice/routes.js";
-import { adminPaymentRouter, staffPaymentRouter } from "../src/payment/routes.js";
-import { reviewsRouter, staffReviewsRouter } from "../src/review/routes.js";
-import { amenitiesRouter } from "../src/amenity/routes.js";
-import { staffShiftsRouter } from "../src/shift/routes.js";
-import { staffStatsRoutes } from "../src/dashboard/routes.js";
+} from "../src/middlewares/auth.middleware.js";
+import { createAccessToken, getUserRoles, verifyAccessToken } from "../src/services/auth-token.service.js";
+import { adminBookingsRouter, bookingsRouter } from "../src/routes/booking.routes.js";
+import { adminRoomsRouter } from "../src/routes/room.routes.js";
+import { roomTypeAdminRoute } from "../src/routes/room-type.routes.js";
+import { adminPromotionsRouter } from "../src/routes/promotion.routes.js";
+import { staffEmployeesRouter } from "../src/routes/employee.routes.js";
+import { staffExtraServicesRouter } from "../src/routes/extra-service.routes.js";
+import { houseKeepingRoutes } from "../src/routes/housekeeping.routes.js";
+import { invoiceRoutes } from "../src/routes/invoice.routes.js";
+import { adminPaymentRouter, staffPaymentRouter } from "../src/routes/payment.routes.js";
+import { reviewsRouter, staffReviewsRouter } from "../src/routes/review.routes.js";
+import { amenitiesRouter } from "../src/routes/amenity.routes.js";
+import { staffShiftsRouter } from "../src/routes/shift.routes.js";
+import { staffStatsRoutes } from "../src/routes/dashboard.routes.js";
 
 const originalEnv = { ...process.env };
 test.beforeEach(() => {

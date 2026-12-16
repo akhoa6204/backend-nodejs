@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prisma } from "../src/lib/prisma.js";
-import * as adminRooms from "../src/room/admin-controller.js";
-import * as publicRooms from "../src/room/public-controller.js";
-import { adminRoomsRouter, staffRoomsRouter } from "../src/room/routes.js";
-import { parseAvailabilityDates } from "../src/room/contract.js";
+import { prisma } from "../src/config/prisma.js";
+import * as adminRooms from "../src/controllers/room-admin.controller.js";
+import * as publicRooms from "../src/controllers/room.controller.js";
+import { adminRoomsRouter, staffRoomsRouter } from "../src/routes/room.routes.js";
+import { parseAvailabilityDates } from "../src/validators/room.validator.js";
 
 const originals = {};
 const methods = [
@@ -157,7 +157,7 @@ test("Room admin and staff REST routes have separate responsibilities", () => {
 
 test("Room feature controllers retain centralized response ownership", async () => {
   const { readFile } = await import("node:fs/promises");
-  for (const path of ["../src/room/admin-controller.js", "../src/room/public-controller.js"]) {
+  for (const path of ["../src/controllers/room-admin.controller.js", "../src/controllers/room.controller.js"]) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
     assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   }

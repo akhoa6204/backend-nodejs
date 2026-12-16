@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
-import { runBookingNoShowSweep } from "../src/jobs/bookingNoShow.job.js";
-import { runPaymentExpirationSweep } from "../src/jobs/paymentExpiration.job.js";
-import { reconcileSePayPayment } from "../src/payment/reconciliation.js";
-import { updatePaymentStatus } from "../src/payment/service.js";
-import { assertSePayTransferCheckoutEligible } from "../src/payment/initiation.js";
+import { prisma } from "../src/config/prisma.js";
+import { runBookingNoShowSweep } from "../src/jobs/booking-no-show.job.js";
+import { runPaymentExpirationSweep } from "../src/jobs/payment-expiration.job.js";
+import { reconcileSePayPayment } from "../src/services/payment/reconciliation.service.js";
+import { updatePaymentStatus } from "../src/services/payment/payment.service.js";
+import { assertSePayTransferCheckoutEligible } from "../src/services/payment/initiation.service.js";
 
 const live = process.env.RUN_LIVE_MYSQL_PAYMENT_EXPIRATION === "1";
 const liveTest = (name, fn) => test(name, { skip: !live }, fn);

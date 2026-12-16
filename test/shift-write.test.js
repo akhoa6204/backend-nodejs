@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { staffShiftsRouter } from "../src/shift/routes.js";
+import { staffShiftsRouter } from "../src/routes/shift.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 import {
   createShiftAssignment,
@@ -9,7 +9,7 @@ import {
   parseShiftAssignmentCreate,
   parseShiftAssignmentId,
   ShiftAssignmentError,
-} from "../src/shift/service.js";
+} from "../src/services/shift.service.js";
 
 const route = (router, method, path) => router.stack.find((layer) => layer.route?.path === path && layer.route.methods[method]);
 const shiftSummary = { id: 2, code: "AFTERNOON", name: "Afternoon", startTime: new Date("1970-01-01T14:00:00Z"), endTime: new Date("1970-01-01T22:00:00Z") };
@@ -120,7 +120,7 @@ test("Swagger exposes canonical writes, no admin aliases, and no definition muta
 });
 
 test("Shift list responses use top-level pagination and controllers stay centralized", async () => {
-  const source = await readFile(new URL("../src/shift/controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/shift.controller.js", import.meta.url), "utf8");
   assert.match(source, /buildOffsetMeta\(\{ page: input\.page, limit: input\.limit, total, pageBase: 0 \}\)/);
   assert.doesNotMatch(source, /success\(res,\s*\{\s*items:/s);
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json/);

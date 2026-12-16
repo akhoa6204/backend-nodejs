@@ -1,17 +1,15 @@
+import "./config/env.js";
 import express from "express";
 import morgan from "morgan";
 import cors from "cors";
-import dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./docs/swagger.js";
-import { getCorsOptions } from "./utils/cors.js";
-import { apiNotFound, globalErrorHandler } from "./middleware/error.js";
+import { getCorsOptions } from "./config/cors.js";
+import { apiNotFound, globalErrorHandler } from "./middlewares/error.middleware.js";
 import {
   registerApiRoutes,
   registerWebhookRoutes,
-} from "./routes.js";
-
-dotenv.config();
+} from "./routes/index.js";
 
 export const app = express();
 

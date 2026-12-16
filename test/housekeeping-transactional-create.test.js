@@ -5,7 +5,7 @@ import {
   createHousekeepingTask,
   createHousekeepingTaskInTransaction,
   lockHousekeepingStaffRows,
-} from "../src/housekeeping/service.js";
+} from "../src/services/housekeeping.service.js";
 
 const now = new Date("2026-09-04T03:00:00.000Z");
 const shift = { startTime: new Date("1970-01-01T06:00:00.000Z"), endTime: new Date("1970-01-01T14:00:00.000Z") };

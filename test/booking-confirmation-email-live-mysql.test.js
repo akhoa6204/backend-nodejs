@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
+import { prisma } from "../src/config/prisma.js";
 import {
   confirmBooking,
   confirmBookingInTransaction,
-} from "../src/booking/confirmation-service.js";
+} from "../src/services/booking/confirm.service.js";
 import {
   dispatchBookingConfirmationEmailIfNeeded,
   loadBookingConfirmationEmailData,
   sendBookingConfirmationEmail,
-} from "../src/booking/confirmation-email.js";
-import { reconcileSePayPayment } from "../src/payment/reconciliation.js";
-import { updatePaymentStatus } from "../src/payment/service.js";
+} from "../src/integrations/mail/booking-confirmation-email.js";
+import { reconcileSePayPayment } from "../src/services/payment/reconciliation.service.js";
+import { updatePaymentStatus } from "../src/services/payment/payment.service.js";
 
 const LIVE = process.env.RUN_LIVE_MYSQL_BOOKING_EMAIL === "1";
 const liveTest = (name, fn) => test(name, { skip: !LIVE }, fn);

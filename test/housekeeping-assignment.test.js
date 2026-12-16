@@ -8,8 +8,8 @@ import {
   requireEligibleHousekeepingStaff,
   resolveCurrentHousekeepingStaffId,
   selectAvailableHousekeepingStaff,
-} from "../src/housekeeping/service.js";
-import { selectAvailableHousekeepingStaff as bookingAssignment } from "../src/housekeeping/service.js";
+} from "../src/services/housekeeping.service.js";
+import { selectAvailableHousekeepingStaff as bookingAssignment } from "../src/services/housekeeping.service.js";
 
 const atTime = (value) => new Date(`1970-01-01T${value}.000Z`);
 const shift = (start = "06:00:00", end = "14:00:00") => ({

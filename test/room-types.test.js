@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prisma } from "../src/lib/prisma.js";
-import * as adminRoomTypes from "../src/room-type/admin-controller.js";
-import * as publicRoomTypes from "../src/room-type/public-controller.js";
-import { roomTypeAdminRoute, roomTypeRoute, roomTypeStaffRoute } from "../src/room-type/routes.js";
-import { setCloudinaryClientForTests } from "../src/integrations/cloudinary/client.js";
+import { prisma } from "../src/config/prisma.js";
+import * as adminRoomTypes from "../src/controllers/room-type-admin.controller.js";
+import * as publicRoomTypes from "../src/controllers/room-type.controller.js";
+import { roomTypeAdminRoute, roomTypeRoute, roomTypeStaffRoute } from "../src/routes/room-type.routes.js";
+import { setCloudinaryClientForTests } from "../src/integrations/cloudinary.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const targets = [

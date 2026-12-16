@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lockShiftStaffIds } from "../src/shift/service.js";
+import { lockShiftStaffIds } from "../src/services/shift.service.js";
 
 test("Staff locking deduplicates and sorts IDs before parameterized FOR UPDATE", async () => {
   const calls = [];

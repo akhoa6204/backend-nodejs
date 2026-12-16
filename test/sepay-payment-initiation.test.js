@@ -5,8 +5,8 @@ import {
   assertSePayTransferCheckoutEligible,
   buildSePayBankTransferCheckout,
   PaymentInitiationError,
-} from "../src/payment/initiation.js";
-import { parseSePayWebhook } from "../src/integrations/sepay/payload.js";
+} from "../src/services/payment/initiation.service.js";
+import { parseSePayWebhook } from "../src/integrations/sepay.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const env = {
@@ -141,7 +141,7 @@ test("webhook parser matches the generated transfer reference", () => {
 test("SDK dependency and obsolete private checkout config are removed", async () => {
   const [packageSource, helperSource, envExample] = await Promise.all([
     readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readFile(new URL("../src/payment/initiation.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/services/payment/initiation.service.js", import.meta.url), "utf8"),
     readFile(new URL("../.env.example", import.meta.url), "utf8"),
   ]);
 
