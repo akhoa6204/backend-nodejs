@@ -32,9 +32,10 @@ test("final Booking route inventory contains no duplicate or generic status muta
   ]);
   assert.deepEqual(operations(adminBookingsRouter), [
     "GET /", "POST /", "PATCH /:id/confirm", "PATCH /:id/check-in",
-    "PATCH /:id/check-out", "PATCH /:id/cancel", "PATCH /:id/no-show", "PATCH /:id", "GET /:id",
+    "PATCH /:id/check-out", "GET /:id/extension", "PATCH /:id/extend", "PATCH /:id/cancel",
+    "PATCH /:id/no-show", "PATCH /:id", "GET /:id",
   ]);
-  assert.equal(new Set(operations(adminBookingsRouter)).size, 9);
+  assert.equal(new Set(operations(adminBookingsRouter)).size, 11);
   assert.equal(operations(adminBookingsRouter).some((item) => item.includes("/:id/status")), false);
 });
 
@@ -42,7 +43,8 @@ test("staff Booking routes enforce the final permission catalog", () => {
   assert.equal(route(adminBookingsRouter, "post", "/").route.stack[1].handle.requiredPermission, "BOOKING_CREATE");
   assert.equal(route(adminBookingsRouter, "get", "/").route.stack[1].handle.requiredPermission, "BOOKING_READ");
   assert.equal(route(adminBookingsRouter, "get", "/:id").route.stack[1].handle.requiredPermission, "BOOKING_READ");
-  for (const path of ["/:id", "/:id/confirm", "/:id/check-in", "/:id/check-out", "/:id/cancel", "/:id/no-show"])
+  assert.equal(route(adminBookingsRouter, "get", "/:id/extension").route.stack[1].handle.requiredPermission, "BOOKING_READ");
+  for (const path of ["/:id", "/:id/confirm", "/:id/check-in", "/:id/check-out", "/:id/extend", "/:id/cancel", "/:id/no-show"])
     assert.equal(route(adminBookingsRouter, "patch", path).route.stack[1].handle.requiredPermission, "BOOKING_UPDATE");
 });
 
