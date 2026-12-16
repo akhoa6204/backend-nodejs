@@ -3,6 +3,7 @@ import { auth, requirePermission } from "../middlewares/auth.middleware.js";
 import * as invoiceController from "../controllers/invoice-admin.controller.js";
 import * as customerInvoiceController from "../controllers/invoice.controller.js";
 import * as invoiceItemController from "../controllers/invoice-item.controller.js";
+import * as invoicePrintController from "../controllers/invoice-print.controller.js";
 export const invoiceRoutes = Router();
 
 invoiceRoutes.get(
@@ -17,6 +18,14 @@ export const customerInvoiceRoutes = Router();
 customerInvoiceRoutes.get("/:id", auth(true), customerInvoiceController.getById);
 
 export const staffInvoiceRoutes = Router();
+
+/** Print-ready invoice: hotel header, guest, stay, lines and totals. */
+staffInvoiceRoutes.get(
+  "/:invoiceId/print",
+  auth(true),
+  requirePermission("INVOICE_READ"),
+  invoicePrintController.print,
+);
 
 staffInvoiceRoutes.post(
   "/:invoiceId/invoice-items",
