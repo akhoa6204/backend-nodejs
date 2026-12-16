@@ -1,11 +1,11 @@
+import { presentEmployee } from "../presenters/employee.presenter.js";
 import {
   parseEmployeeCreateBody,
   parseEmployeeListQuery,
   parseEmployeePasswordBody,
   parseEmployeeUpdateBody,
   parseEmployeeUserId,
-  presentEmployee,
-} from "../contracts/employee.contract.js";
+} from "../validators/employee.validator.js";
 import {
   changeEmployeePassword,
   createEmployee,

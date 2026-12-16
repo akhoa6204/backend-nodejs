@@ -1,13 +1,9 @@
 import { prisma } from "../config/prisma.js";
-import { promotionResponse } from "../contracts/promotion.contract.js";
+import { promotionResponse } from "../presenters/promotion.presenter.js";
 import { resolvePromotionForBooking } from "./promotion.service.js";
 import * as DateUtils from "../utils/date.js";
-import {
-  CURRENT_BLOCKING_BOOKING_STATUSES,
-  ROOM_STATUSES,
-  presentRoom,
-  roomInclude,
-} from "../contracts/room.contract.js";
+import { CURRENT_BLOCKING_BOOKING_STATUSES, ROOM_STATUSES } from "../constants/room.constants.js";
+import { presentRoom, roomInclude } from "../presenters/room.presenter.js";
 import { AppError } from "../utils/app-error.js";
 import { buildOffsetMeta } from "../utils/pagination.js";
 

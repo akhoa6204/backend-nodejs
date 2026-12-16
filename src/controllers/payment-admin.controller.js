@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma.js";
-import { mapPaymentError, presentPayment } from "../contracts/payment.contract.js";
+import { presentPayment } from "../presenters/payment.presenter.js";
+import { mapPaymentError } from "../validators/payment.validator.js";
 import { updatePaymentStatus } from "../services/payment/payment.service.js";
 import * as paymentRequests from "../services/payment/payment-request.service.js";
 import { completeCashRefund, createRefundPayment, mapRefundError } from "../services/payment/refund.service.js";

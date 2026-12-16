@@ -1,13 +1,12 @@
 import { prisma } from "../../config/prisma.js";
+import { bookingReadInclude, presentBooking } from "../../presenters/booking.presenter.js";
 import {
   bookingPagination,
   bookingPaginationMeta,
-  bookingReadInclude,
   bookingSearchWhere,
   parseBookingId,
   parseBookingStatusFilter,
-  presentBooking,
-} from "../../contracts/booking.contract.js";
+} from "../../validators/booking.validator.js";
 import { AppError } from "../../utils/app-error.js";
 
 const LIST_ORDER = [{ createdAt: "desc" }, { id: "desc" }];

@@ -4,7 +4,7 @@ import {
   parseExtraServiceId,
   validateExtraServiceCreate,
   validateExtraServiceUpdate,
-} from "../contracts/extra-service.contract.js";
+} from "../validators/extra-service.validator.js";
 
 export async function listExtraServices(client, { skip, limit, q, type }) {
   const where = buildExtraServiceWhere({ q, type });

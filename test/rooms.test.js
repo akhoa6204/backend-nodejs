@@ -4,7 +4,7 @@ import { prisma } from "../src/config/prisma.js";
 import * as adminRooms from "../src/controllers/room-admin.controller.js";
 import * as publicRooms from "../src/controllers/room.controller.js";
 import { adminRoomsRouter, staffRoomsRouter } from "../src/routes/room.routes.js";
-import { parseAvailabilityDates } from "../src/contracts/room.contract.js";
+import { parseAvailabilityDates } from "../src/validators/room.validator.js";
 
 const originals = {};
 const methods = [

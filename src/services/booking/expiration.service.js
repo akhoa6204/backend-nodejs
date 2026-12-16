@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { COLLECTION_PAYMENT_TYPES } from "../../contracts/payment.contract.js";
+import { COLLECTION_PAYMENT_TYPES } from "../../constants/payment.constants.js";
 
 export const BOOKING_EXPIRATION_TIME_ZONE = "Asia/Ho_Chi_Minh";
 

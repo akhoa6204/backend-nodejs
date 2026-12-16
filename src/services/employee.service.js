@@ -1,13 +1,8 @@
 import bcrypt from "bcryptjs";
 
 import { prisma } from "../config/prisma.js";
-import {
-  EMPLOYEE_READ_SELECT,
-  EmployeeReadError,
-  employeeRolePersistence,
-  employeeWhere,
-  presentEmployee,
-} from "../contracts/employee.contract.js";
+import { EMPLOYEE_READ_SELECT, presentEmployee } from "../presenters/employee.presenter.js";
+import { EmployeeReadError, employeeRolePersistence, employeeWhere } from "../validators/employee.validator.js";
 import { AppError } from "../utils/app-error.js";
 import { buildOffsetMeta } from "../utils/pagination.js";
 

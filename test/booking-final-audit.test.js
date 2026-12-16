@@ -4,7 +4,7 @@ import test from "node:test";
 import { adminBookingsRouter, bookingsRouter } from "../src/routes/booking.routes.js";
 import { paymentRouter } from "../src/routes/payment.routes.js";
 import { mapBookingReassignmentRequest } from "../src/services/booking/reassign.service.js";
-import { BLOCKING_BOOKING_STATUSES } from "../src/contracts/booking.contract.js";
+import { BLOCKING_BOOKING_STATUSES } from "../src/constants/booking.constants.js";
 import { mapBookingCreateRequest } from "../src/services/booking/create.service.js";
 
 const route = (router, method, path) => router.stack.find(

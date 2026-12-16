@@ -11,7 +11,7 @@ import {
   paymentRouter,
   staffPaymentRouter,
 } from "../src/routes/payment.routes.js";
-import { PAYMENT_DETAIL_SELECT, presentPayment } from "../src/contracts/payment.contract.js";
+import { PAYMENT_DETAIL_SELECT, presentPayment } from "../src/presenters/payment.presenter.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const payment = {

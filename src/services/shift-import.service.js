@@ -1,7 +1,8 @@
 import { AppError } from "../utils/app-error.js";
 import ExcelJS from "exceljs";
 import { prisma } from "../config/prisma.js";
-import { formatShiftDate, presentShiftDefinition, canonicalStaffPosition } from "../contracts/shift.contract.js";
+import { canonicalStaffPosition } from "../constants/shift.constants.js";
+import { formatShiftDate, presentShiftDefinition } from "../presenters/shift.presenter.js";
 import { lockShiftStaffIds, validateResolvedShiftAssignment } from "./shift.service.js";
 
 const MAX_ROWS = 5000;

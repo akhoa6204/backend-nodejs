@@ -1,11 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import {
-  COLLECTION_PAYMENT_TYPES,
-  isCollectionPaymentType,
-} from "../contracts/payment.contract.js";
+import { COLLECTION_PAYMENT_TYPES, isCollectionPaymentType } from "../constants/payment.constants.js";
 import { prisma } from "../config/prisma.js";
-import { INVOICE_DETAIL_SELECT, presentInvoice } from "../contracts/invoice.contract.js";
+import { INVOICE_DETAIL_SELECT, presentInvoice } from "../presenters/invoice.presenter.js";
 import { AppError } from "../utils/app-error.js";
 
 const MONEY_SCALE = 2;

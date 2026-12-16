@@ -6,13 +6,13 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../src/config/prisma.js";
 import * as controller from "../src/controllers/employee.controller.js";
 import { staffEmployeesRouter } from "../src/routes/employee.routes.js";
+import { EMPLOYEE_READ_SELECT } from "../src/presenters/employee.presenter.js";
 import {
-  EMPLOYEE_READ_SELECT,
   employeeRolePersistence,
   parseEmployeeCreateBody,
   parseEmployeePasswordBody,
   parseEmployeeUpdateBody,
-} from "../src/contracts/employee.contract.js";
+} from "../src/validators/employee.validator.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const existing = {

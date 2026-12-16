@@ -1,28 +1,8 @@
 const EXTERNAL_STATUSES = new Set(["PENDING", "IN_PROGRESS", "COMPLETED"]);
-const TASK_TYPES = new Set(["CLEANING", "INSPECTION"]);
-const UPDATE_FIELDS = new Set(["status", "note", "staffId"]);
 
-export const HOUSEKEEPING_TASK_SELECT = Object.freeze({
-  id: true,
-  bookingId: true,
-  roomId: true,
-  type: true,
-  status: true,
-  note: true,
-  staffId: true,
-  createdAt: true,
-  startedAt: true,
-  completedAt: true,
-  updatedAt: true,
-  room: { select: { id: true, name: true } },
-  staff: {
-    select: {
-      id: true,
-      position: true,
-      user: { select: { fullName: true } },
-    },
-  },
-});
+const TASK_TYPES = new Set(["CLEANING", "INSPECTION"]);
+
+const UPDATE_FIELDS = new Set(["status", "note", "staffId"]);
 
 export class HousekeepingDomainError extends Error {
   constructor(code, message) {
@@ -97,27 +77,6 @@ export function housekeepingTransitionData(task, nextInternalStatus, now = new D
   if (nextInternalStatus === "IN_PROGRESS" && !task.startedAt) data.startedAt = now;
   if (nextInternalStatus === "DONE" && !task.completedAt) data.completedAt = now;
   return data;
-}
-
-export function presentHousekeepingTask(task) {
-  if (!task) return null;
-  return {
-    id: task.id,
-    bookingId: task.bookingId ?? null,
-    roomId: task.roomId,
-    type: task.type,
-    status: task.status === "DONE" ? "COMPLETED" : task.status,
-    note: task.note ?? null,
-    staffId: task.staffId ?? null,
-    createdAt: task.createdAt,
-    startedAt: task.startedAt ?? null,
-    completedAt: task.completedAt ?? null,
-    updatedAt: task.updatedAt,
-    room: task.room ? { id: task.room.id, name: task.room.name } : null,
-    staff: task.staff
-      ? { id: task.staff.id, fullName: task.staff.user?.fullName ?? null, position: task.staff.position }
-      : null,
-  };
 }
 
 export function buildHousekeepingListWhere({ status, bookingId, q = "", staffId } = {}) {

@@ -13,11 +13,9 @@ import {
   mapBookingCreateRequest,
   reservePromotionQuota,
 } from "../src/services/booking/create.service.js";
-import {
-  BLOCKING_BOOKING_STATUSES,
-  BookingDomainError,
-  presentCreatedBooking,
-} from "../src/contracts/booking.contract.js";
+import { BLOCKING_BOOKING_STATUSES } from "../src/constants/booking.constants.js";
+import { presentCreatedBooking } from "../src/presenters/booking.presenter.js";
+import { BookingDomainError } from "../src/validators/booking.validator.js";
 
 const customerController = { create: createCustomerBooking };
 const staffController = { create: createStaffBooking };

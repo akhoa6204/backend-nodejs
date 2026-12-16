@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { INVOICE_DETAIL_SELECT } from "../contracts/invoice.contract.js";
+import { INVOICE_DETAIL_SELECT } from "../presenters/invoice.presenter.js";
 import { recalculateInvoice, toMoney } from "./invoice.service.js";
 
 const MUTABLE_ITEM_TYPES = new Set(["SERVICE", "FEE"]);

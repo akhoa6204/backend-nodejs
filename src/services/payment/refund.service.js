@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { calculatePaymentAccounting, toMoney } from "../invoice.service.js";
-import { COLLECTION_PAYMENT_TYPES } from "../../contracts/payment.contract.js";
+import { COLLECTION_PAYMENT_TYPES } from "../../constants/payment.constants.js";
 import {
   bindProviderEvent,
   findProviderEventByIdentity,
@@ -8,7 +8,7 @@ import {
   ProviderEventConflictError,
 } from "./provider-event.service.js";
 
-export { COLLECTION_PAYMENT_TYPES } from "../../contracts/payment.contract.js";
+export { COLLECTION_PAYMENT_TYPES } from "../../constants/payment.constants.js";
 
 export class RefundDomainError extends Error {
   constructor(code, message) {

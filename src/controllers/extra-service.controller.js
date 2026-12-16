@@ -2,12 +2,8 @@ import { prisma } from "../config/prisma.js";
 import { buildOffsetMeta } from "../utils/pagination.js";
 import { bad, success } from "../utils/response.js";
 import baseLogger from "../utils/logger.js";
-import {
-  mapExtraServiceReadError,
-  parseExtraServiceId,
-  parseExtraServiceListQuery,
-  presentExtraService,
-} from "../contracts/extra-service.contract.js";
+import { presentExtraService } from "../presenters/extra-service.presenter.js";
+import { mapExtraServiceReadError, parseExtraServiceId, parseExtraServiceListQuery } from "../validators/extra-service.validator.js";
 import {
   createExtraService,
   deleteExtraService,

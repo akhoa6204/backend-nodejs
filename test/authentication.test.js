@@ -9,7 +9,7 @@ import {
   verifyAccessToken,
   verifyRefreshableToken,
 } from "../src/services/auth-token.service.js";
-import { isEmail, isPhone, parseOptionalDob } from "../src/contracts/auth.contract.js";
+import { isEmail, isPhone, parseOptionalDob } from "../src/validators/auth.validator.js";
 import { createPasswordResetToken } from "../src/services/auth.service.js";
 
 const originalEnv = { ...process.env };

@@ -1,5 +1,5 @@
 import { AppError } from "../utils/app-error.js";
-import { presentBooking } from "../contracts/booking.contract.js";
+import { presentBooking } from "../presenters/booking.presenter.js";
 import { Prisma } from "@prisma/client";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";

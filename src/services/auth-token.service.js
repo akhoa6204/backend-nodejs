@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { scopeForRole } from "../constants/permissions.js";
-import { canonicalUserRole } from "../contracts/auth.contract.js";
+import { canonicalUserRole } from "../validators/auth.validator.js";
 
 const DEFAULT_VALID_DURATION = 604800;
 const DEFAULT_REFRESHABLE_DURATION = 604800;

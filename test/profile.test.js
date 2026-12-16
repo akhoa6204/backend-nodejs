@@ -10,12 +10,8 @@ import {
   updateAccount,
 } from "../src/controllers/auth.controller.js";
 import { authRouter, meRouter } from "../src/routes/auth.routes.js";
-import {
-  canonicalUserRole,
-  parseDateOnly,
-  presentUser,
-  SAFE_USER_SELECT,
-} from "../src/contracts/auth.contract.js";
+import { presentUser, SAFE_USER_SELECT } from "../src/presenters/auth.presenter.js";
+import { canonicalUserRole, parseDateOnly } from "../src/validators/auth.validator.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const customer = {

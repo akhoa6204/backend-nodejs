@@ -1,5 +1,5 @@
 import { prisma } from "../config/prisma.js";
-import { presentBooking } from "../contracts/booking.contract.js";
+import { presentBooking } from "../presenters/booking.presenter.js";
 import { cancelBooking, mapBookingCancellationError } from "../services/booking/cancel.service.js";
 import { confirmBooking, mapBookingConfirmationError } from "../services/booking/confirm.service.js";
 import { createAtomicBooking, mapBookingCreationError } from "../services/booking/create.service.js";

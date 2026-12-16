@@ -1,12 +1,11 @@
+import { HOUSEKEEPING_TASK_SELECT, presentHousekeepingTask } from "../presenters/housekeeping.presenter.js";
 import {
-  HOUSEKEEPING_TASK_SELECT,
   HousekeepingDomainError,
   buildHousekeepingListWhere,
   housekeepingTransitionData,
   normalizeHousekeepingStatus,
   parseHousekeepingId,
-  presentHousekeepingTask,
-} from "../contracts/housekeeping.contract.js";
+} from "../validators/housekeeping.validator.js";
 import { buildOffsetMeta } from "../utils/pagination.js";
 
 export const HOUSEKEEPING_TIME_ZONE = "Asia/Ho_Chi_Minh";

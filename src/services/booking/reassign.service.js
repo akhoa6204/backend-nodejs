@@ -1,10 +1,7 @@
 import { housekeepingHotelClock, selectAvailableHousekeepingStaff } from "../housekeeping.service.js";
-import {
-  BLOCKING_BOOKING_STATUSES,
-  BookingDomainError,
-  bookingReadInclude,
-  parseBookingId,
-} from "../../contracts/booking.contract.js";
+import { BLOCKING_BOOKING_STATUSES } from "../../constants/booking.constants.js";
+import { bookingReadInclude } from "../../presenters/booking.presenter.js";
+import { BookingDomainError, parseBookingId } from "../../validators/booking.validator.js";
 
 function positiveId(value, field) {
   const id = Number(value);

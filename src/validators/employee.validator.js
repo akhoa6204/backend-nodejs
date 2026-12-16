@@ -1,35 +1,6 @@
+import { EMPLOYEE_ROLES, EMPLOYEE_WRITE_ROLES } from "../constants/employee.constants.js";
 import { AppError } from "../utils/app-error.js";
-import { canonicalUserRole } from "./auth.contract.js";
 import { parsePageLimitQuery } from "../utils/pagination.js";
-
-export const EMPLOYEE_READ_SELECT = Object.freeze({
-  id: true,
-  fullName: true,
-  email: true,
-  phone: true,
-  isActive: true,
-  type: true,
-  staff: {
-    select: {
-      position: true,
-      isAdmin: true,
-    },
-  },
-});
-
-export const EMPLOYEE_ROLES = Object.freeze([
-  "ADMIN",
-  "MANAGER",
-  "RECEPTIONIST",
-  "HOUSEKEEPING",
-  "USER",
-]);
-export const EMPLOYEE_WRITE_ROLES = Object.freeze([
-  "ADMIN",
-  "MANAGER",
-  "RECEPTIONIST",
-  "HOUSEKEEPING",
-]);
 
 export class EmployeeReadError extends AppError {
   constructor(message, status = 400) {
@@ -120,21 +91,6 @@ export function parseEmployeeUserId(value) {
     throw new EmployeeReadError("Employee id must be a positive integer");
   }
   return id;
-}
-
-export function presentEmployee(user) {
-  const roleName = canonicalUserRole(user);
-  if (!roleName || roleName === "USER") {
-    throw new EmployeeReadError("Employee not found", 404);
-  }
-  return {
-    id: user.id,
-    fullName: user.fullName,
-    email: user.email,
-    phone: user.phone ?? null,
-    roleName,
-    active: user.isActive,
-  };
 }
 
 export function employeeRolePersistence(role) {

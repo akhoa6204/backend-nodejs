@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
-import { bookingReadInclude, parseBookingId } from "../../contracts/booking.contract.js";
+import { bookingReadInclude } from "../../presenters/booking.presenter.js";
+import { parseBookingId } from "../../validators/booking.validator.js";
 
 export class BookingNoShowResolutionError extends Error {
   constructor(code, message) {

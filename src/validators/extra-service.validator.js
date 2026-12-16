@@ -2,8 +2,11 @@ import { Prisma } from "@prisma/client";
 import { parsePageLimitQuery } from "../utils/pagination.js";
 
 const EXTRA_SERVICE_TYPES = new Set(["SERVICE", "EXTRA_FEE"]);
+
 const CREATE_FIELDS = new Set(["name", "description", "basePrice", "type"]);
+
 const UPDATE_FIELDS = CREATE_FIELDS;
+
 const MAX_EXTRA_SERVICE_PRICE = new Prisma.Decimal("99999999.99");
 
 export class ExtraServiceReadError extends Error {
@@ -56,16 +59,6 @@ export function buildExtraServiceWhere({ q = "", type } = {}) {
     isActive: true,
     ...(type ? { type } : {}),
     ...(q ? { name: { contains: q } } : {}),
-  };
-}
-
-export function presentExtraService(service) {
-  return {
-    id: service.id,
-    name: service.name,
-    description: service.description ?? null,
-    basePrice: Number(service.price),
-    type: service.type,
   };
 }
 

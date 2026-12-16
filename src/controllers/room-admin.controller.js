@@ -1,4 +1,4 @@
-import { parseAvailabilityDates } from "../contracts/room.contract.js";
+import { parseAvailabilityDates } from "../validators/room.validator.js";
 import * as roomService from "../services/room.service.js";
 import { AppError } from "../utils/app-error.js";
 import { asyncHandler } from "../utils/async-handler.js";

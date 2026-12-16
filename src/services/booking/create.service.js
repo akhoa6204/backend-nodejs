@@ -7,11 +7,9 @@ import {
 } from "../invoice.service.js";
 import { resolvePromotionForBooking } from "../promotion.service.js";
 import { normalizeRole } from "../../constants/permissions.js";
-import {
-  BLOCKING_BOOKING_STATUSES,
-  BookingDomainError,
-  presentCreatedBooking,
-} from "../../contracts/booking.contract.js";
+import { BLOCKING_BOOKING_STATUSES } from "../../constants/booking.constants.js";
+import { presentCreatedBooking } from "../../presenters/booking.presenter.js";
+import { BookingDomainError } from "../../validators/booking.validator.js";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[0-9]{10}$/;
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?$/;

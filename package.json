@@ -6,14 +6,15 @@
   "imports": {
     "#config/*": "./src/config/*",
     "#constants/*": "./src/constants/*",
-    "#contracts/*": "./src/contracts/*",
     "#controllers/*": "./src/controllers/*",
     "#integrations/*": "./src/integrations/*",
     "#jobs/*": "./src/jobs/*",
     "#middlewares/*": "./src/middlewares/*",
+    "#presenters/*": "./src/presenters/*",
     "#routes/*": "./src/routes/*",
     "#services/*": "./src/services/*",
-    "#utils/*": "./src/utils/*"
+    "#utils/*": "./src/utils/*",
+    "#validators/*": "./src/validators/*"
   },
   "scripts": {
     "dev": "nodemon src/server.js",

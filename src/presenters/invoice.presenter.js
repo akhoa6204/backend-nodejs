@@ -1,7 +1,4 @@
-import {
-  PAYMENT_DETAIL_SELECT,
-  presentPayment,
-} from "./payment.contract.js";
+import { PAYMENT_DETAIL_SELECT, presentPayment } from "./payment.presenter.js";
 
 export const INVOICE_ITEM_DETAIL_SELECT = Object.freeze({
   id: true,

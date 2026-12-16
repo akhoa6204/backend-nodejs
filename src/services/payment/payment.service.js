@@ -1,11 +1,8 @@
 import { confirmBookingInTransaction } from "../booking/confirm.service.js";
 import { dispatchBookingConfirmationEmailIfNeeded } from "../../integrations/mail/booking-confirmation-email.js";
 import { recalculateInvoice, toMoney } from "../invoice.service.js";
-import {
-  COLLECTION_PAYMENT_TYPES,
-  PaymentDomainError,
-  positivePaymentId,
-} from "../../contracts/payment.contract.js";
+import { COLLECTION_PAYMENT_TYPES } from "../../constants/payment.constants.js";
+import { PaymentDomainError, positivePaymentId } from "../../validators/payment.validator.js";
 
 export async function invalidateCompetingPendingCollectionPayments(
   tx,

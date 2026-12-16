@@ -1,32 +1,3 @@
-export const SAFE_USER_SELECT = Object.freeze({
-  id: true,
-  fullName: true,
-  email: true,
-  phone: true,
-  dob: true,
-  isActive: true,
-  type: true,
-  staff: {
-    select: {
-      position: true,
-      isAdmin: true,
-    },
-  },
-});
-
-export const AUTH_USER_STATE_SELECT = Object.freeze({
-  id: true,
-  email: true,
-  isActive: true,
-  type: true,
-  staff: {
-    select: {
-      position: true,
-      isAdmin: true,
-    },
-  },
-});
-
 export class AuthDomainError extends Error {
   constructor(message, status = 400, code = "AUTH_ERROR") {
     super(message);
@@ -34,14 +5,6 @@ export class AuthDomainError extends Error {
     this.status = status;
     this.code = code;
   }
-}
-
-export async function loadCurrentAuthUser(client, userId) {
-  if (!Number.isSafeInteger(userId) || userId <= 0) return null;
-  return client.user.findUnique({
-    where: { id: userId },
-    select: AUTH_USER_STATE_SELECT,
-  });
 }
 
 export function canonicalUserRole(user) {
@@ -54,21 +17,6 @@ export function canonicalUserRole(user) {
     RECEPTION: "RECEPTIONIST",
     HOUSEKEEPING: "HOUSEKEEPING",
   }[user.staff.position] ?? null;
-}
-
-export function presentUser(user) {
-  const roleName = canonicalUserRole(user);
-  if (!roleName) throw new Error("INVALID_USER_ROLE_STATE");
-
-  return {
-    id: user.id,
-    fullName: user.fullName,
-    email: user.email,
-    phone: user.phone ?? null,
-    dob: user.dob ? user.dob.toISOString().slice(0, 10) : null,
-    roleName,
-    active: user.isActive,
-  };
 }
 
 export function parseDateOnly(value) {

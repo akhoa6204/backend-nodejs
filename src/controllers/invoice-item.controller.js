@@ -1,5 +1,5 @@
 import { prisma } from "../config/prisma.js";
-import { presentInvoice } from "../contracts/invoice.contract.js";
+import { presentInvoice } from "../presenters/invoice.presenter.js";
 import {
   createInvoiceItem,
   deleteInvoiceItem,

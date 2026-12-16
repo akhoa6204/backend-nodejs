@@ -5,18 +5,17 @@ import test from "node:test";
 import { swaggerSpec } from "../src/docs/swagger.js";
 import { houseKeepingRoutes } from "../src/routes/housekeeping.routes.js";
 import { parsePageLimit } from "../src/utils/pagination.js";
+import { HOUSEKEEPING_TASK_SELECT, presentHousekeepingTask } from "../src/presenters/housekeeping.presenter.js";
 import {
-  HOUSEKEEPING_TASK_SELECT,
   HousekeepingDomainError,
   buildHousekeepingListWhere,
   housekeepingTransitionData,
   mapHousekeepingError,
   normalizeHousekeepingStatus,
   parseHousekeepingId,
-  presentHousekeepingTask,
   validateHousekeepingCreate,
   validateHousekeepingUpdate,
-} from "../src/contracts/housekeeping.contract.js";
+} from "../src/validators/housekeeping.validator.js";
 import {
   ensureBookingRoomCompatibility,
   requireEligibleHousekeepingStaff,

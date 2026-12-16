@@ -7,11 +7,9 @@ import {
   resolveOverdueBookingNoShow,
   resolveOverdueBookingNoShowInTransaction,
 } from "../src/services/booking/no-show.service.js";
-import {
-  BLOCKING_BOOKING_STATUSES,
-  parseBookingStatusFilter,
-} from "../src/contracts/booking.contract.js";
-import { CURRENT_BLOCKING_BOOKING_STATUSES } from "../src/contracts/room.contract.js";
+import { BLOCKING_BOOKING_STATUSES } from "../src/constants/booking.constants.js";
+import { parseBookingStatusFilter } from "../src/validators/booking.validator.js";
+import { CURRENT_BLOCKING_BOOKING_STATUSES } from "../src/constants/room.constants.js";
 import {
   BOOKING_OVERDUE_CRON,
   BOOKING_OVERDUE_TIME_ZONE,

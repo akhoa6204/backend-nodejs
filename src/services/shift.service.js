@@ -1,6 +1,7 @@
 import { AppError } from "../utils/app-error.js";
 import { prisma } from "../config/prisma.js";
-import { parseShiftDate, presentShiftAssignment } from "../contracts/shift.contract.js";
+import { presentShiftAssignment } from "../presenters/shift.presenter.js";
+import { parseShiftDate } from "../validators/shift.validator.js";
 
 const CREATE_FIELDS = new Set(["staffId", "shiftId", "workDate"]);
 

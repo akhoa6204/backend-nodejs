@@ -1,9 +1,6 @@
 import { prisma } from "../config/prisma.js";
-import {
-  promotionDataFrom,
-  promotionResponse,
-  validatePromotion,
-} from "../contracts/promotion.contract.js";
+import { promotionResponse } from "../presenters/promotion.presenter.js";
+import { promotionDataFrom, validatePromotion } from "../validators/promotion.validator.js";
 import { AppError } from "../utils/app-error.js";
 import { buildOffsetMeta } from "../utils/pagination.js";
 

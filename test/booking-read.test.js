@@ -4,11 +4,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../src/config/prisma.js";
 import * as bookingReadController from "../src/controllers/booking.controller.js";
 import * as customerInvoiceController from "../src/controllers/invoice.controller.js";
-import {
-  bookingPaginationMeta,
-  bookingReadInclude,
-  presentBooking,
-} from "../src/contracts/booking.contract.js";
+import { bookingReadInclude, presentBooking } from "../src/presenters/booking.presenter.js";
+import { bookingPaginationMeta } from "../src/validators/booking.validator.js";
 import { adminBookingsRouter, bookingsRouter } from "../src/routes/booking.routes.js";
 import { customerInvoiceRoutes } from "../src/routes/invoice.routes.js";
 

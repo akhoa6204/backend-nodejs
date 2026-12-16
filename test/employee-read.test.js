@@ -5,12 +5,8 @@ import test from "node:test";
 import { prisma } from "../src/config/prisma.js";
 import * as controller from "../src/controllers/employee.controller.js";
 import { staffEmployeesRouter } from "../src/routes/employee.routes.js";
-import {
-  EMPLOYEE_READ_SELECT,
-  employeeWhere,
-  parseEmployeeListQuery,
-  presentEmployee,
-} from "../src/contracts/employee.contract.js";
+import { EMPLOYEE_READ_SELECT, presentEmployee } from "../src/presenters/employee.presenter.js";
+import { employeeWhere, parseEmployeeListQuery } from "../src/validators/employee.validator.js";
 import { permissionsForRole } from "../src/constants/permissions.js";
 import { buildOffsetMeta } from "../src/utils/pagination.js";
 import { swaggerSpec } from "../src/docs/swagger.js";

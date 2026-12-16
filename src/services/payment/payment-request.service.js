@@ -1,9 +1,6 @@
 import { prisma } from "../../config/prisma.js";
-import {
-  PAYMENT_DETAIL_SELECT,
-  parsePaymentId,
-  presentPayment,
-} from "../../contracts/payment.contract.js";
+import { PAYMENT_DETAIL_SELECT, presentPayment } from "../../presenters/payment.presenter.js";
+import { parsePaymentId } from "../../validators/payment.validator.js";
 import { AppError } from "../../utils/app-error.js";
 import { paymentExpiresAt } from "./expiration.service.js";
 import {

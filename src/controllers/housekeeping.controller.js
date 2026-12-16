@@ -1,11 +1,11 @@
 import { prisma } from "../config/prisma.js";
+import { presentHousekeepingTask } from "../presenters/housekeeping.presenter.js";
 import {
   mapHousekeepingError,
-  presentHousekeepingTask,
   validateHousekeepingCreate,
   validateHousekeepingUpdate,
   parseHousekeepingId,
-} from "../contracts/housekeeping.contract.js";
+} from "../validators/housekeeping.validator.js";
 import { publishRoomInspected } from "../integrations/realtime/room-inspection.realtime.js";
 import {
   createHousekeepingTask,

@@ -1,5 +1,5 @@
 import { prisma } from "../config/prisma.js";
-import { parseShiftDateRange, parseShiftScheduleQuery } from "../contracts/shift.contract.js";
+import { parseShiftDateRange, parseShiftScheduleQuery } from "../validators/shift.validator.js";
 import {
   confirmShiftImport,
   parseImportRequest,

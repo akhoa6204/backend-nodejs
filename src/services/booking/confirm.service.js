@@ -1,6 +1,7 @@
-import { COLLECTION_PAYMENT_TYPES } from "../../contracts/payment.contract.js";
+import { COLLECTION_PAYMENT_TYPES } from "../../constants/payment.constants.js";
 import { dispatchBookingConfirmationEmailIfNeeded } from "../../integrations/mail/booking-confirmation-email.js";
-import { bookingReadInclude, parseBookingId } from "../../contracts/booking.contract.js";
+import { bookingReadInclude } from "../../presenters/booking.presenter.js";
+import { parseBookingId } from "../../validators/booking.validator.js";
 
 export const CONFIRMATION_PAYMENT_TYPES = COLLECTION_PAYMENT_TYPES;
 

@@ -1,9 +1,7 @@
 import { prisma } from "../config/prisma.js";
-import { presentRoomType, roomTypeInclude } from "../contracts/room-type.contract.js";
-import {
-  CURRENT_BLOCKING_BOOKING_STATUSES,
-  parseAvailabilityDates,
-} from "../contracts/room.contract.js";
+import { presentRoomType, roomTypeInclude } from "../presenters/room-type.presenter.js";
+import { CURRENT_BLOCKING_BOOKING_STATUSES } from "../constants/room.constants.js";
+import { parseAvailabilityDates } from "../validators/room.validator.js";
 import { calculateRoomTypeAutoDiscount } from "./promotion.service.js";
 import baseLogger from "../utils/logger.js";
 import { normalizeIdArray } from "../utils/normalize-id-array.js";

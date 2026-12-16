@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 
 import { prisma } from "../src/config/prisma.js";
-import { presentHousekeepingTask } from "../src/contracts/housekeeping.contract.js";
+import { presentHousekeepingTask } from "../src/presenters/housekeeping.presenter.js";
 import {
   updateHousekeepingTask,
   updateHousekeepingTaskInTransaction,

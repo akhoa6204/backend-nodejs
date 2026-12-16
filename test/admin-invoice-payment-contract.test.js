@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "../src/config/prisma.js";
 import { getById } from "../src/controllers/invoice-admin.controller.js";
-import { PAYMENT_DETAIL_SELECT } from "../src/contracts/payment.contract.js";
+import { PAYMENT_DETAIL_SELECT } from "../src/presenters/payment.presenter.js";
 
 function response() {
   const state = {};

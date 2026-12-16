@@ -5,7 +5,8 @@ import {
   getSuccessfulPaidAmountByTypes,
   toMoney,
 } from "../invoice.service.js";
-import { bookingReadInclude, parseBookingId } from "../../contracts/booking.contract.js";
+import { bookingReadInclude } from "../../presenters/booking.presenter.js";
+import { parseBookingId } from "../../validators/booking.validator.js";
 
 export class BookingCheckInError extends Error {
   constructor(code, message) {

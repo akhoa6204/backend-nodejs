@@ -8,7 +8,7 @@ import {
   parsePasswordResetRequestBody,
   parseProfileUpdateBody,
   parseRegisterBody,
-} from "../contracts/auth.contract.js";
+} from "../validators/auth.validator.js";
 import {
   authenticateCredentials,
   changeCurrentPassword,

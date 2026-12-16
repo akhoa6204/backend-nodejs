@@ -10,10 +10,7 @@ import {
   deleteExtraService,
   updateExtraService,
 } from "../src/services/extra-service.service.js";
-import {
-  validateExtraServiceCreate,
-  validateExtraServiceUpdate,
-} from "../src/contracts/extra-service.contract.js";
+import { validateExtraServiceCreate, validateExtraServiceUpdate } from "../src/validators/extra-service.validator.js";
 import { permissionsForRole } from "../src/constants/permissions.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 

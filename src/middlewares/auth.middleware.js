@@ -1,7 +1,8 @@
 import { prisma } from "../config/prisma.js";
 import { verifyAccessToken } from "../services/auth-token.service.js";
 import { normalizeRole, permissionsForRole, scopeForRole } from "../constants/permissions.js";
-import { canonicalUserRole, loadCurrentAuthUser } from "../contracts/auth.contract.js";
+import { loadCurrentAuthUser } from "../services/auth.service.js";
+import { canonicalUserRole } from "../validators/auth.validator.js";
 import { bad } from "../utils/response.js";
 import baseLogger from "../utils/logger.js";
 

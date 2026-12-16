@@ -1,10 +1,6 @@
 import { AppError } from "../utils/app-error.js";
-import {
-  compareScheduleStaff,
-  presentShiftDefinition,
-  internalStaffPosition,
-  presentStaffSchedule,
-} from "../contracts/shift.contract.js";
+import { internalStaffPosition } from "../constants/shift.constants.js";
+import { compareScheduleStaff, presentShiftDefinition, presentStaffSchedule } from "../presenters/shift.presenter.js";
 
 const SCHEDULE_STAFF_SELECT = {
   id: true,

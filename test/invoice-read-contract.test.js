@@ -11,8 +11,8 @@ import {
   INVOICE_ITEM_DETAIL_SELECT,
   INVOICE_PROMOTION_DETAIL_SELECT,
   presentInvoice,
-} from "../src/contracts/invoice.contract.js";
-import { PAYMENT_DETAIL_SELECT } from "../src/contracts/payment.contract.js";
+} from "../src/presenters/invoice.presenter.js";
+import { PAYMENT_DETAIL_SELECT } from "../src/presenters/payment.presenter.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const money = (value) => new Prisma.Decimal(value);

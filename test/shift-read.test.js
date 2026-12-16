@@ -3,17 +3,15 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { staffShiftsRouter } from "../src/routes/shift.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
+import { canonicalStaffPosition, internalStaffPosition } from "../src/constants/shift.constants.js";
 import {
-  canonicalStaffPosition,
   compareScheduleStaff,
   formatShiftDate,
   formatShiftTime,
-  internalStaffPosition,
-  parseShiftDateRange,
-  parseShiftScheduleQuery,
   presentShiftDefinition,
   presentStaffSchedule,
-} from "../src/contracts/shift.contract.js";
+} from "../src/presenters/shift.presenter.js";
+import { parseShiftDateRange, parseShiftScheduleQuery } from "../src/validators/shift.validator.js";
 import { buildOffsetMeta } from "../src/utils/pagination.js";
 
 const route = (router, method, path) => router.stack.find((layer) => layer.route?.path === path && layer.route.methods[method]);

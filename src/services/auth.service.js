@@ -1,12 +1,8 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "../config/prisma.js";
-import {
-  AUTH_USER_STATE_SELECT,
-  AuthDomainError,
-  SAFE_USER_SELECT,
-  presentUser,
-} from "../contracts/auth.contract.js";
+import { AUTH_USER_STATE_SELECT, SAFE_USER_SELECT, presentUser } from "../presenters/auth.presenter.js";
+import { AuthDomainError } from "../validators/auth.validator.js";
 import {
   createAccessToken,
   getUserRoles,
@@ -247,4 +243,12 @@ export async function updateCurrentProfile(userId, data, client = prisma) {
     select: SAFE_USER_SELECT,
   });
   return presentUser(user);
+}
+
+export async function loadCurrentAuthUser(client, userId) {
+  if (!Number.isSafeInteger(userId) || userId <= 0) return null;
+  return client.user.findUnique({
+    where: { id: userId },
+    select: AUTH_USER_STATE_SELECT,
+  });
 }

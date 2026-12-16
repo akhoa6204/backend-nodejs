@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { prisma } from "../src/config/prisma.js";
 import * as controller from "../src/controllers/promotion.controller.js";
-import { promotionResponse } from "../src/contracts/promotion.contract.js";
+import { promotionResponse } from "../src/presenters/promotion.presenter.js";
 import {
   calculatePromotionDiscount,
   calculateRoomTypeAutoDiscount,

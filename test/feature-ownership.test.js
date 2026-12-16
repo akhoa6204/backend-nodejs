@@ -14,6 +14,15 @@ function sourceFiles(directory) {
   }).filter((path) => path.endsWith(".js"));
 }
 
+// Validators, presenters and constants together form a feature's request/response contract.
+function featureContract(feature) {
+  return [
+    join(sourceRoot, "validators", `${feature}.validator.js`),
+    join(sourceRoot, "presenters", `${feature}.presenter.js`),
+    join(sourceRoot, "constants", `${feature}.constants.js`),
+  ].filter((path) => existsSync(path)).map((path) => readFileSync(path, "utf8")).join("\n");
+}
+
 test("source follows the layered MVC structure", () => {
   assert.deepEqual(
     readdirSync(sourceRoot, { withFileTypes: true })
@@ -23,22 +32,23 @@ test("source follows the layered MVC structure", () => {
     [
       "config",
       "constants",
-      "contracts",
       "controllers",
       "docs",
       "integrations",
       "jobs",
       "middlewares",
+      "presenters",
       "routes",
       "services",
       "utils",
+      "validators",
     ],
   );
 
   for (const legacyDirectory of [
     "amenity", "auth", "booking", "dashboard", "employee", "extra-service",
     "housekeeping", "invoice", "payment", "promotion", "review", "room",
-    "room-type", "shift", "lib", "middleware", join("controllers", "webhook"),
+    "room-type", "shift", "lib", "middleware", "contracts", join("controllers", "webhook"),
   ]) assert.equal(existsSync(join(sourceRoot, legacyDirectory)), false, legacyDirectory);
 
   const suffixByLayer = {
@@ -46,7 +56,8 @@ test("source follows the layered MVC structure", () => {
     routes: /(?:\.routes|^index)\.js$/,
     services: /\.service\.js$/,
     middlewares: /\.middleware\.js$/,
-    contracts: /\.contract\.js$/,
+    validators: /\.validator\.js$/,
+    presenters: /\.presenter\.js$/,
     jobs: /\.job\.js$/,
   };
   for (const [layer, suffix] of Object.entries(suffixByLayer)) {
@@ -101,7 +112,7 @@ test("realtime transport, Booking authorization and Housekeeping publication hav
 test("Booking owns routes, reads, presentation, and migrated lifecycle capabilities", () => {
   const routes = readFileSync(join(sourceRoot, "routes/booking.routes.js"), "utf8");
   const controller = readFileSync(join(sourceRoot, "controllers/booking.controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "contracts/booking.contract.js"), "utf8");
+  const contract = featureContract("booking");
   const createService = readFileSync(join(sourceRoot, "services/booking/create.service.js"), "utf8");
   const confirmationService = readFileSync(
     join(sourceRoot, "services/booking/confirm.service.js"),
@@ -156,7 +167,7 @@ test("Booking owns routes, reads, presentation, and migrated lifecycle capabilit
 test("Payment owns contract, lifecycle, reconciliation, refunds, and provider identity", () => {
   const adminController = readFileSync(join(sourceRoot, "controllers/payment-admin.controller.js"), "utf8");
   const customerController = readFileSync(join(sourceRoot, "controllers/payment.controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "contracts/payment.contract.js"), "utf8");
+  const contract = featureContract("payment");
   const service = readFileSync(join(sourceRoot, "services/payment/payment.service.js"), "utf8");
   const reconciliation = readFileSync(join(sourceRoot, "services/payment/reconciliation.service.js"), "utf8");
   const refund = readFileSync(join(sourceRoot, "services/payment/refund.service.js"), "utf8");
@@ -181,7 +192,7 @@ test("Payment owns contract, lifecycle, reconciliation, refunds, and provider id
 test("Auth owns identity, token, profile, and password-reset use cases", () => {
   const controller = readFileSync(join(sourceRoot, "controllers/auth.controller.js"), "utf8");
   const service = readFileSync(join(sourceRoot, "services/auth.service.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "contracts/auth.contract.js"), "utf8");
+  const contract = featureContract("auth");
   const token = readFileSync(join(sourceRoot, "services/auth-token.service.js"), "utf8");
   const resetEmail = readFileSync(join(sourceRoot, "integrations/mail/password-reset-email.js"), "utf8");
   const mailClient = readFileSync(join(sourceRoot, "integrations", "mail", "mail.client.js"), "utf8");
@@ -204,7 +215,7 @@ test("Auth owns identity, token, profile, and password-reset use cases", () => {
 
 test("Housekeeping owns contract, assignment, lifecycle, and lock orchestration", () => {
   const controller = readFileSync(join(sourceRoot, "controllers/housekeeping.controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "contracts/housekeeping.contract.js"), "utf8");
+  const contract = featureContract("housekeeping");
   const service = readFileSync(join(sourceRoot, "services/housekeeping.service.js"), "utf8");
 
   assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
@@ -222,7 +233,7 @@ test("Housekeeping owns contract, assignment, lifecycle, and lock orchestration"
 });
 
 test("Invoice owns accounting and subordinate InvoiceItem transaction behavior", () => {
-  const contract = readFileSync(join(sourceRoot, "contracts/invoice.contract.js"), "utf8");
+  const contract = featureContract("invoice");
   const service = readFileSync(join(sourceRoot, "services/invoice.service.js"), "utf8");
   const itemService = readFileSync(join(sourceRoot, "services/invoice-item.service.js"), "utf8");
   const controllers = ["invoice-admin.controller.js", "invoice.controller.js", "invoice-item.controller.js"]
@@ -243,12 +254,12 @@ test("Invoice owns accounting and subordinate InvoiceItem transaction behavior",
 
 test("Promotion owns its contract and pricing capability without pass-through layers", () => {
   const controller = readFileSync(join(sourceRoot, "controllers/promotion.controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "contracts/promotion.contract.js"), "utf8");
+  const contract = featureContract("promotion");
   const service = readFileSync(join(sourceRoot, "services/promotion.service.js"), "utf8");
 
   assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   assert.doesNotMatch(controller, /prisma/);
-  assert.match(service, /contracts\/promotion\.contract\.js/);
+  assert.match(service, /validators\/promotion\.validator\.js/);
   assert.match(contract, /validatePromotion/);
   assert.match(contract, /promotionDataFrom/);
   assert.match(contract, /promotionResponse/);
