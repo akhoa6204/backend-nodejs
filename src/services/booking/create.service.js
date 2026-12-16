@@ -6,6 +6,7 @@ import {
   toMoney,
 } from "../invoice.service.js";
 import { resolvePromotionForBooking } from "../promotion.service.js";
+import { quoteStay } from "../pricing.service.js";
 import { normalizeRole } from "../../constants/permissions.js";
 import { BLOCKING_BOOKING_STATUSES } from "../../constants/booking.constants.js";
 import { presentCreatedBooking } from "../../presenters/booking.presenter.js";
@@ -261,7 +262,17 @@ export async function createAtomicBooking(
     const room = await lockRoomForBooking(tx, input.roomId);
     await assertNoBookingOverlap(tx, input);
     const { customer, staff } = await resolveTrustedIdentity(tx, input, actor, audience);
-    const subtotal = toMoney(room.roomType.basePrice, "room.basePrice")
+    // Nightly rates (hand-set prices, weekend/season rules) and stay rules
+    // give one even per-night price so the ROOM line stays unit x nights.
+    const stayQuote = await quoteStay(tx, {
+      roomType: room.roomType,
+      checkIn: input.checkIn,
+      checkOut: input.checkOut,
+      channel: audience === "CUSTOMER" ? "WEBSITE" : "FRONT_DESK",
+      bookedAt: now,
+    });
+    const nightlyUnitPrice = toMoney(stayQuote.unitPrice, "pricing.unitPrice");
+    const subtotal = nightlyUnitPrice
       .times(input.nights)
       .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
     const resolvedPricing = await resolvePromotionForBooking({
@@ -282,6 +293,8 @@ export async function createAtomicBooking(
       ...resolvedPricing,
       nights: input.nights,
       basePrice: toMoney(room.roomType.basePrice),
+      nightlyUnitPrice,
+      stayRules: stayQuote.stayRules,
       subtotal,
       promotionDiscount,
       autoDiscount,
@@ -323,7 +336,7 @@ export async function createAtomicBooking(
     const invoiceResult = await createBookingInvoice(tx, {
       bookingId: booking.id,
       nights: input.nights,
-      roomBasePrice: room.roomType.basePrice,
+      roomBasePrice: nightlyUnitPrice,
       pricing,
       issuedAt: now,
       ...(invoiceCode == null ? {} : { invoiceCode }),
