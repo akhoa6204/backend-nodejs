@@ -84,14 +84,15 @@ test("Receptionist permissions match Java and exclude deletes", () => {
   ]) assert.ok(!permissions.includes(permission));
 });
 
-test("Housekeeping has only its Java task, shift, user and assignment permissions", () => {
+test("Housekeeping has only its task, shift, user, assignment and issue-report permissions", () => {
   assert.deepEqual(permissionsForRole("HOUSEKEEPING"), [
     "HOUSEKEEPING_TASK_CREATE", "HOUSEKEEPING_TASK_READ",
     "HOUSEKEEPING_TASK_UPDATE", "SHIFT_READ", "USER_READ",
     "STAFF_SHIFT_ASSIGNMENT_READ",
+    "MAINTENANCE_CREATE", "MAINTENANCE_READ",
   ]);
   for (const permission of [
-    "BOOKING_READ", "PAYMENT_CREATE", "INVOICE_READ",
+    "BOOKING_READ", "MAINTENANCE_UPDATE", "PAYMENT_CREATE", "INVOICE_READ",
     "REVIEW_UPDATE", "EXTRA_SERVICE_READ",
   ]) assert.ok(!permissionsForRole("HOUSEKEEPING").includes(permission));
 });

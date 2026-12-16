@@ -20,6 +20,7 @@ const RESOURCES = [
   "USER",
   "REVIEW",
   "SETTING",
+  "MAINTENANCE",
 ];
 const FOCUSED_PERMISSIONS = ["REFUND_CREATE", "REFUND_UPDATE"];
 
@@ -49,6 +50,7 @@ const receptionPermissions = [
   "AMENITY_READ",
   "STAFF_SHIFT_ASSIGNMENT_READ",
   "SETTING_READ",
+  "MAINTENANCE_CREATE", "MAINTENANCE_READ", "MAINTENANCE_UPDATE",
 ];
 
 const housekeepingPermissions = [
@@ -58,6 +60,7 @@ const housekeepingPermissions = [
   "SHIFT_READ",
   "USER_READ",
   "STAFF_SHIFT_ASSIGNMENT_READ",
+  "MAINTENANCE_CREATE", "MAINTENANCE_READ",
 ];
 
 const userPermissions = [
