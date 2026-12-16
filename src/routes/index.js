@@ -8,6 +8,11 @@ import {
   staffRefundRouter,
 } from "./payment.routes.js";
 import { webhookRouter } from "./webhook.routes.js";
+import {
+  adminSettingsRouter,
+  publicSettingsRouter,
+  staffSettingsRouter,
+} from "./setting.routes.js";
 import { staffExtraServicesRouter } from "./extra-service.routes.js";
 import { adminPromotionsRouter, staffPromotionsRouter } from "./promotion.routes.js";
 import { reviewsRouter, staffReviewsRouter } from "./review.routes.js";
@@ -40,6 +45,7 @@ export const apiRouteMounts = Object.freeze([
   ["/api/reviews", reviewsRouter],
   ["/api/room-types", roomTypeRoute],
   ["/api/payments", paymentRouter],
+  ["/api/settings", publicSettingsRouter],
   ["/api/staff/rooms", staffRoomsRouter],
   ["/api/staff/bookings", adminBookingsRouter],
   ["/api/staff/room-types", roomTypeStaffRoute],
@@ -54,11 +60,13 @@ export const apiRouteMounts = Object.freeze([
   ["/api/staff/reviews", staffReviewsRouter],
   ["/api/staff/stats", staffStatsRoutes],
   ["/api/staff/amenities", amenitiesRouter],
+  ["/api/staff/settings", staffSettingsRouter],
   ["/api/admin/room-types", roomTypeAdminRoute],
   ["/api/admin/rooms", adminRoomsRouter],
   ["/api/admin/promotions", adminPromotionsRouter],
   ["/api/admin/payments", adminPaymentRouter],
   ["/api/admin/invoices", invoiceRoutes],
+  ["/api/admin/settings", adminSettingsRouter],
 ]);
 
 function registerMounts(app, mounts) {
