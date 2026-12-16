@@ -6,6 +6,7 @@ import { createAtomicBooking, mapBookingCreationError } from "../services/bookin
 import { mapBookingNoShowResolutionError, resolveOverdueBookingNoShow } from "../services/booking/no-show.service.js";
 import * as bookingReads from "../services/booking/read.service.js";
 import { mapBookingReassignmentError, reassignBookingRoom } from "../services/booking/reassign.service.js";
+import { getRoomCalendar, mapRoomCalendarError } from "../services/booking/calendar.service.js";
 import { extendStay, mapStayExtensionError, previewStayExtension } from "../services/booking/extend.service.js";
 import {
   checkInBooking,
@@ -60,6 +61,10 @@ export const reassignStaffBooking = asyncHandler(async function reassignStaffBoo
   const booking = await reassignBookingRoom(prisma, { bookingId: req.params.id, body: req.body });
   return success(res, presentBooking(booking), "Booking Room reassigned successfully", 200);
 }, { mapError: mapBookingReassignmentError });
+
+export const getStaffRoomCalendar = asyncHandler(async function getStaffRoomCalendar(req, res) {
+  return success(res, await getRoomCalendar(prisma, req.query), "OK", 200);
+}, { mapError: mapRoomCalendarError });
 
 export const previewStaffBookingExtension = asyncHandler(async function previewStaffBookingExtension(req, res) {
   const preview = await previewStayExtension(prisma, { bookingId: req.params.id, checkOut: req.query.checkOut });
