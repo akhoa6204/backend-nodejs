@@ -702,3 +702,26 @@ model PricingRule {
   createdAt         DateTime        @default(now()) @map("created_at")
   updatedAt         DateTime        @updatedAt @map("updated_at")
 }
+
+/// Who changed what and when. Written after each successful staff change
+/// (see constants/audit-actions.js); never edited.
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?     @map("actor_id")
+  actorName  String?  @map("actor_name") @db.VarChar(120)
+  actorRole  String?  @map("actor_role") @db.VarChar(20)
+  action     String   @db.VarChar(48)
+  category   String   @db.VarChar(16)
+  entityType String   @map("entity_type") @db.VarChar(24)
+  entityId   String?  @map("entity_id") @db.VarChar(64)
+  method     String   @db.VarChar(8)
+  path       String   @db.VarChar(255)
+  details    Json?
+  ip         String?  @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([category, createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+}

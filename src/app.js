@@ -6,6 +6,7 @@ import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./docs/swagger.js";
 import { getCorsOptions } from "./config/cors.js";
 import { apiNotFound, globalErrorHandler } from "./middlewares/error.middleware.js";
+import { auditTrail } from "./middlewares/audit.middleware.js";
 import {
   registerApiRoutes,
   registerWebhookRoutes,
@@ -29,6 +30,8 @@ app.use("/uploads", express.static("uploads"));
 // Health check
 app.get("/health", (req, res) => res.json({ ok: true }));
 
+// Activity log for staff changes; see constants/audit-actions.js.
+app.use("/api", auditTrail());
 registerApiRoutes(app);
 
 app.use(apiNotFound);
