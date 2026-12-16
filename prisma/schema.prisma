@@ -390,15 +390,16 @@ model Shift {
 }
 
 model StaffShiftAssignment {
-  id        Int           @id @default(autoincrement())
-  staffId   Int           @map("staff_id")
-  shiftId   Int           @map("shift_id")
-  workDate  DateTime      @map("work_date") @db.Date
-  createdAt DateTime      @default(now()) @map("created_at")
-  updatedAt DateTime      @updatedAt @map("updated_at")
-  position  StaffPosition @map("position_at_that_time")
-  shift     Shift         @relation(fields: [shiftId], references: [id], onDelete: Cascade)
-  staff     Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  id         Int           @id @default(autoincrement())
+  staffId    Int           @map("staff_id")
+  shiftId    Int           @map("shift_id")
+  workDate   DateTime      @map("work_date") @db.Date
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+  position   StaffPosition @map("position_at_that_time")
+  shift      Shift         @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  staff      Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  attendance Attendance?
 
   @@unique([staffId, shiftId, workDate])
   @@index([workDate])
@@ -633,19 +634,19 @@ enum EInvoiceBuyerType {
 /// VAT invoice details recorded for an invoice. One per invoice; the number is
 /// sequential (0000001...). Sending to an e-invoice provider is not wired yet.
 model EInvoice {
-  id          Int               @id @default(autoincrement())
-  invoiceId   Int               @unique @map("invoice_id")
-  number      String            @unique @db.VarChar(16)
-  series      String            @db.VarChar(16)
-  buyerType   EInvoiceBuyerType @map("buyer_type")
-  buyerName   String            @map("buyer_name") @db.VarChar(160)
-  taxCode     String?           @map("tax_code") @db.VarChar(20)
-  address     String?           @db.VarChar(255)
-  email       String?           @db.VarChar(191)
-  amount      Decimal           @db.Decimal(12, 2)
-  issuedById  Int?              @map("issued_by_id")
-  issuedAt    DateTime          @default(now()) @map("issued_at")
-  invoice     Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  id         Int               @id @default(autoincrement())
+  invoiceId  Int               @unique @map("invoice_id")
+  number     String            @unique @db.VarChar(16)
+  series     String            @db.VarChar(16)
+  buyerType  EInvoiceBuyerType @map("buyer_type")
+  buyerName  String            @map("buyer_name") @db.VarChar(160)
+  taxCode    String?           @map("tax_code") @db.VarChar(20)
+  address    String?           @db.VarChar(255)
+  email      String?           @db.VarChar(191)
+  amount     Decimal           @db.Decimal(12, 2)
+  issuedById Int?              @map("issued_by_id")
+  issuedAt   DateTime          @default(now()) @map("issued_at")
+  invoice    Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 }
 
 /// End-of-shift cash count at the cashier desk.
@@ -724,4 +725,21 @@ model AuditLog {
   @@index([category, createdAt])
   @@index([actorId, createdAt])
   @@index([entityType, entityId])
+}
+
+/// Clock-in and clock-out for one shift assignment. Staff clock themselves in;
+/// managers may correct the times (editedById is then set).
+model Attendance {
+  id           Int                  @id @default(autoincrement())
+  assignmentId Int                  @unique @map("assignment_id")
+  staffId      Int                  @map("staff_id")
+  checkInAt    DateTime?            @map("check_in_at")
+  checkOutAt   DateTime?            @map("check_out_at")
+  note         String?              @db.VarChar(255)
+  editedById   Int?                 @map("edited_by_id")
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+  assignment   StaffShiftAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, checkInAt])
 }
