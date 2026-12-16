@@ -57,16 +57,17 @@ model RoomTypeAmenity {
 }
 
 model Room {
-  id                Int                @id @default(autoincrement())
-  name              String?
-  roomTypeId        Int                @map("room_type_id")
-  status            Room_status        @default(VACANT_CLEAN)
-  isActive          Boolean            @default(true) @map("is_active")
-  createdAt         DateTime           @default(now()) @map("created_at")
-  updatedAt         DateTime           @updatedAt @map("updated_at")
-  bookings          Booking[]
-  roomType          RoomType           @relation(fields: [roomTypeId], references: [id])
-  housekeepingTasks HousekeepingTask[]
+  id                 Int                 @id @default(autoincrement())
+  name               String?
+  roomTypeId         Int                 @map("room_type_id")
+  status             Room_status         @default(VACANT_CLEAN)
+  isActive           Boolean             @default(true) @map("is_active")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  bookings           Booking[]
+  roomType           RoomType            @relation(fields: [roomTypeId], references: [id])
+  housekeepingTasks  HousekeepingTask[]
+  maintenanceTickets MaintenanceTicket[]
 
   @@index([roomTypeId])
   @@index([status])
@@ -554,4 +555,43 @@ model Setting {
   value       Json
   updatedById Int?     @map("updated_by_id")
   updatedAt   DateTime @updatedAt @map("updated_at")
+}
+
+/// Maintenance ticket for a room or a common area (lobby, pool...).
+/// The display code is derived from the id (BT-0001); no column is stored.
+model MaintenanceTicket {
+  id             Int                 @id @default(autoincrement())
+  roomId         Int?                @map("room_id")
+  location       String?             @db.VarChar(120)
+  category       String              @db.VarChar(60)
+  description    String              @db.Text
+  priority       MaintenancePriority @default(MEDIUM)
+  status         MaintenanceStatus   @default(OPEN)
+  vendor         String?             @db.VarChar(120)
+  note           String?             @db.VarChar(255)
+  blocksRoom     Boolean             @default(false) @map("blocks_room")
+  expectedDoneAt DateTime?           @map("expected_done_at")
+  resolvedAt     DateTime?           @map("resolved_at")
+  reportedById   Int?                @map("reported_by_id")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  room Room? @relation(fields: [roomId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([roomId, status])
+}
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_PARTS
+  DONE
+  CANCELLED
 }
