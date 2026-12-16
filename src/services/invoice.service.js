@@ -4,6 +4,9 @@ import {
   COLLECTION_PAYMENT_TYPES,
   isCollectionPaymentType,
 } from "../contracts/payment.contract.js";
+import { prisma } from "../config/prisma.js";
+import { INVOICE_DETAIL_SELECT, presentInvoice } from "../contracts/invoice.contract.js";
+import { AppError } from "../utils/app-error.js";
 
 const MONEY_SCALE = 2;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -261,4 +264,33 @@ export async function recalculateInvoice(tx, invoiceId) {
     },
   });
   return { invoice: updated, ...totals };
+}
+
+// ---------------------------------------------------------------------------
+// Reads
+// ---------------------------------------------------------------------------
+
+function parseInvoiceIdOrThrow(rawId) {
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new AppError("INVALID_INVOICE_ID", "Invoice id must be a positive integer", 400);
+  }
+  return id;
+}
+
+export async function getCustomerInvoice(userId, rawId) {
+  const id = parseInvoiceIdOrThrow(rawId);
+  const invoice = await prisma.invoice.findFirst({
+    where: { id, booking: { customer: { userId: Number(userId) } } },
+    select: INVOICE_DETAIL_SELECT,
+  });
+  if (!invoice) throw new AppError("INVOICE_NOT_FOUND", "Invoice not found", 404);
+  return presentInvoice(invoice);
+}
+
+export async function getInvoice(rawId) {
+  const id = parseInvoiceIdOrThrow(rawId);
+  const invoice = await prisma.invoice.findUnique({ where: { id }, select: INVOICE_DETAIL_SELECT });
+  if (!invoice) throw new AppError("INVOICE_NOT_FOUND", "Invoice không tồn tại", 404);
+  return presentInvoice(invoice);
 }
