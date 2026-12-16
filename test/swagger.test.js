@@ -22,9 +22,9 @@ test("Swagger covers every mounted API/provider operation and no nonexistent rou
   assert.ok(actual.size > 0);
   assert.deepEqual([...documentedApi].sort(), [...actual].sort());
   assert.ok(documented.has("GET /health"));
-  assert.equal(actual.size, 105);
-  assert.equal(documentedApi.size, 105);
-  assert.equal(documented.size, 106);
+  assert.equal(actual.size, 115);
+  assert.equal(documentedApi.size, 115);
+  assert.equal(documented.size, 116);
   assert.equal(
     [...documented].filter((operation) => {
       const [method, path] = operation.split(" ");
@@ -38,13 +38,14 @@ test("route aggregator preserves canonical mount order without duplicate mounts"
   assert.deepEqual(webhookRouteMounts.map(([path]) => path), ["/webhook"]);
   assert.deepEqual(apiRouteMounts.map(([path]) => path), [
     "/api/auth", "/api/me", "/api/invoices", "/api/rooms", "/api/bookings",
-    "/api/reviews", "/api/room-types", "/api/payments", "/api/staff/rooms",
+    "/api/reviews", "/api/room-types", "/api/payments", "/api/settings", "/api/staff/rooms",
     "/api/staff/bookings", "/api/staff/room-types", "/api/staff/promotions",
     "/api/staff/payments", "/api/staff/refunds", "/api/staff/invoices",
     "/api/staff/housekeepings", "/api/staff/shifts", "/api/staff/employees",
     "/api/staff/extra-services", "/api/staff/reviews", "/api/staff/stats",
-    "/api/staff/amenities", "/api/admin/room-types", "/api/admin/rooms",
+    "/api/staff/amenities", "/api/staff/settings", "/api/admin/room-types", "/api/admin/rooms",
     "/api/admin/promotions", "/api/admin/payments", "/api/admin/invoices",
+    "/api/admin/settings",
   ]);
   assert.equal(new Set(mounts.map(([path]) => path)).size, mounts.length);
   assert.equal(mounts.some(([path]) => path === "/api/hotels"), false);

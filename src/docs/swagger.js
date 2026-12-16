@@ -13,6 +13,7 @@ import { housekeepingPaths, housekeepingSchemas } from "./housekeepings.docs.js"
 import { shiftPaths, shiftSchemas } from "./shifts.docs.js";
 import { servicePaths, serviceSchemas } from "./services.docs.js";
 import { amenityPaths, amenitySchemas } from "./amenities.docs.js";
+import { settingPaths, settingSchemas } from "./settings.docs.js";
 import { dashboardPaths, dashboardSchemas } from "./dashboard.docs.js";
 import { webhookPaths, webhookSchemas } from "./webhooks.docs.js";
 
@@ -69,6 +70,9 @@ export const swaggerSpec = swaggerJsdoc({
       { name: "Staff - Extra Services", description: "Canonical active Extra Service reads" },
       { name: "Admin - Services", description: "Extra Service administration" },
       { name: "Staff - Amenities", description: "Canonical permission-protected Amenity reads" },
+      { name: "Public - Settings", description: "Hotel info and guest-facing policy" },
+      { name: "Staff - Settings", description: "Hotel configuration reads" },
+      { name: "Admin - Settings", description: "Hotel configuration updates" },
       { name: "Admin - Dashboard", description: "Dashboard and statistics" },
       { name: "Staff - Statistics", description: "Canonical staff statistics API" },
       { name: "Operations", description: "Operational health endpoints" },
@@ -110,7 +114,7 @@ export const swaggerSpec = swaggerJsdoc({
         ...commonSchemas, ...authSchemas, ...roomSchemas, ...promotionSchemas,
         ...pricingSchemas, ...bookingSchemas, ...reviewSchemas, ...paymentSchemas,
         ...invoiceSchemas, ...employeeSchemas, ...housekeepingSchemas,
-        ...shiftSchemas, ...serviceSchemas, ...amenitySchemas, ...dashboardSchemas,
+        ...shiftSchemas, ...serviceSchemas, ...amenitySchemas, ...settingSchemas, ...dashboardSchemas,
         ...webhookSchemas,
       },
     },
@@ -138,7 +142,7 @@ export const swaggerSpec = swaggerJsdoc({
       ...authPaths, ...roomPaths, ...promotionPaths, ...pricingPaths,
       ...bookingPaths, ...reviewPaths, ...paymentPaths, ...invoicePaths,
       ...employeePaths, ...housekeepingPaths, ...shiftPaths, ...servicePaths,
-      ...amenityPaths, ...dashboardPaths, ...webhookPaths,
+      ...amenityPaths, ...settingPaths, ...dashboardPaths, ...webhookPaths,
     },
   },
   apis: [],

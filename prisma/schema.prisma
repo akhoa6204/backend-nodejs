@@ -546,3 +546,12 @@ enum PaymentType {
   SERVICE_PAYMENT
   REFUND
 }
+
+/// Hotel-wide configuration, one row per settings group (hotel, bookingPolicy, taxFee, payment).
+/// `value` is the last saved group; keys added later fall back to defaults in validators/setting.validator.js.
+model Setting {
+  key         String   @id @db.VarChar(64)
+  value       Json
+  updatedById Int?     @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+}

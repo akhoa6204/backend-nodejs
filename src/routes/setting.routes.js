@@ -1,0 +1,26 @@
+import { Router } from "express";
+import * as SettingController from "../controllers/setting.controller.js";
+import { auth, requirePermission } from "../middlewares/auth.middleware.js";
+import { SETTING_GROUPS } from "../validators/setting.validator.js";
+
+/** Pins the settings group for the route so each group has its own concrete path. */
+const forGroup = (group) => function settingGroup(req, res, next) {
+  res.locals.settingGroup = group;
+  next();
+};
+
+/** GET /api/settings/public: hotel info and guest-facing policy for the website. */
+export const publicSettingsRouter = Router();
+publicSettingsRouter.get("/public", SettingController.getPublic);
+
+/** /api/staff/settings: read configuration (front desk needs payment methods, policy). */
+export const staffSettingsRouter = Router();
+staffSettingsRouter.get("/", auth(true), requirePermission("SETTING_READ"), SettingController.list);
+
+/** /api/admin/settings: change configuration (admin and manager). */
+export const adminSettingsRouter = Router();
+
+for (const group of SETTING_GROUPS) {
+  staffSettingsRouter.get(`/${group}`, auth(true), requirePermission("SETTING_READ"), forGroup(group), SettingController.getGroup);
+  adminSettingsRouter.patch(`/${group}`, auth(true), requirePermission("SETTING_UPDATE"), forGroup(group), SettingController.updateGroup);
+}

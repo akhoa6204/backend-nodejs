@@ -19,6 +19,7 @@ const RESOURCES = [
   "STAFF_SHIFT_ASSIGNMENT",
   "USER",
   "REVIEW",
+  "SETTING",
 ];
 const FOCUSED_PERMISSIONS = ["REFUND_CREATE", "REFUND_UPDATE"];
 
@@ -47,6 +48,7 @@ const receptionPermissions = [
   "EXTRA_SERVICE_READ",
   "AMENITY_READ",
   "STAFF_SHIFT_ASSIGNMENT_READ",
+  "SETTING_READ",
 ];
 
 const housekeepingPermissions = [
