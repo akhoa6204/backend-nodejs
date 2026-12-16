@@ -59,6 +59,7 @@ const RULES = [
   ["POST", "/api/staff/shifts/import/confirm", "SHIFTS_IMPORTED", "STAFF", "SHIFT", null],
   ["POST", "/api/staff/shifts", "SHIFT_ASSIGNED", "STAFF", "SHIFT", null],
   ["DELETE", "/api/staff/shifts/:assignmentId", "SHIFT_REMOVED", "STAFF", "SHIFT", "assignmentId"],
+  ["PATCH", "/api/staff/attendance/:assignmentId", "ATTENDANCE_CORRECTED", "STAFF", "SHIFT", "assignmentId"],
 
   ["POST", "/api/staff/extra-services", "SERVICE_CREATED", "SYSTEM", "EXTRA_SERVICE", null],
   ["PATCH", "/api/staff/extra-services/:id", "SERVICE_UPDATED", "SYSTEM", "EXTRA_SERVICE", "id"],
