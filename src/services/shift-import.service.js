@@ -1,3 +1,4 @@
+import { AppError } from "../utils/app-error.js";
 import ExcelJS from "exceljs";
 import { prisma } from "../config/prisma.js";
 import { formatShiftDate, presentShiftDefinition, canonicalStaffPosition } from "../contracts/shift.contract.js";
@@ -7,8 +8,11 @@ const MAX_ROWS = 5000;
 const REQUIRED_HEADERS = ["email", "work date", "shift code"];
 const ROW_FIELDS = new Set(["rowNumber", "email", "workDate", "shiftCode", "originalEmail", "originalWorkDate", "originalShiftCode"]);
 
-export class ShiftImportError extends Error {
-  constructor(status, message) { super(message); this.name = "ShiftImportError"; this.status = status; }
+export class ShiftImportError extends AppError {
+  constructor(status, message) {
+    super("SHIFT_IMPORT_ERROR", message, status);
+    this.name = "ShiftImportError";
+  }
 }
 
 const text = (value) => value == null ? "" : String(value).trim();

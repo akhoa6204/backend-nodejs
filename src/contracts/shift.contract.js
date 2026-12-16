@@ -1,3 +1,4 @@
+import { AppError } from "../utils/app-error.js";
 import { parsePageLimitQuery } from "../utils/pagination.js";
 
 const POSITION_VALUES = new Set([
@@ -9,11 +10,10 @@ const POSITION_VALUES = new Set([
 ]);
 const SORT_FIELDS = new Set(["name", "email", "position"]);
 
-export class ShiftReadError extends Error {
+export class ShiftReadError extends AppError {
   constructor(code, message) {
-    super(message);
+    super(code, message, 400);
     this.name = "ShiftReadError";
-    this.code = code;
   }
 }
 

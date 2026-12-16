@@ -1,5 +1,7 @@
+import { AppError } from "../utils/app-error.js";
 import {
   compareScheduleStaff,
+  presentShiftDefinition,
   internalStaffPosition,
   presentStaffSchedule,
 } from "../contracts/shift.contract.js";
@@ -88,4 +90,18 @@ export async function listOwnStaffSchedule(client, { userId, startDate, endDate 
     ],
   });
   return [presentStaffSchedule(staff, assignments)];
+}
+
+export async function listShiftDefinitions(client) {
+  const shifts = await client.shift.findMany({
+    select: { id: true, code: true, name: true, startTime: true, endTime: true },
+    orderBy: { id: "asc" },
+  });
+  return shifts.map(presentShiftDefinition);
+}
+
+export async function getOwnStaffScheduleOrThrow(client, input) {
+  const schedule = await listOwnStaffSchedule(client, input);
+  if (!schedule) throw new AppError("STAFF_NOT_FOUND", "Staff not found", 404);
+  return schedule;
 }

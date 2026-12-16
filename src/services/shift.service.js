@@ -1,13 +1,13 @@
+import { AppError } from "../utils/app-error.js";
 import { prisma } from "../config/prisma.js";
 import { parseShiftDate, presentShiftAssignment } from "../contracts/shift.contract.js";
 
 const CREATE_FIELDS = new Set(["staffId", "shiftId", "workDate"]);
 
-export class ShiftAssignmentError extends Error {
+export class ShiftAssignmentError extends AppError {
   constructor(status, message) {
-    super(message);
+    super("SHIFT_ASSIGNMENT_ERROR", message, status);
     this.name = "ShiftAssignmentError";
-    this.status = status;
   }
 }
 

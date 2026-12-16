@@ -1,8 +1,10 @@
+import { AppError } from "../utils/app-error.js";
+import { presentBooking } from "../contracts/booking.contract.js";
 import { Prisma } from "@prisma/client";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
 import timezone from "dayjs/plugin/timezone.js";
-import { parsePageLimitQuery } from "../utils/pagination.js";
+import { buildOffsetMeta, parsePageLimitQuery } from "../utils/pagination.js";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -96,13 +98,27 @@ export const DASHBOARD_BOOKING_SELECT = Object.freeze({
   },
 });
 
-export class DashboardReadError extends Error {
+export class DashboardReadError extends AppError {
   constructor(code, message, status = 400) {
-    super(message);
+    super(code, message, status);
     this.name = "DashboardReadError";
-    this.code = code;
-    this.status = status;
   }
+}
+
+export async function listDashboardBookings(client, { dateField, now, query = {} }) {
+  const { page, limit, skip } = parseDashboardPagination(query);
+  const where = dashboardBookingWhere(dateField, now);
+  const [items, total] = await Promise.all([
+    client.booking.findMany({
+      where,
+      select: DASHBOARD_BOOKING_SELECT,
+      orderBy: { id: "asc" },
+      skip,
+      take: limit,
+    }),
+    client.booking.count({ where }),
+  ]);
+  return { items: items.map(presentBooking), pagination: buildOffsetMeta({ page, limit, total }) };
 }
 
 export function parseDashboardPagination(query = {}) {

@@ -1,107 +1,45 @@
 import { prisma } from "../config/prisma.js";
-import { success, bad } from "../utils/response.js";
-import { buildOffsetMeta } from "../utils/pagination.js";
-import baseLogger from "../utils/logger.js";
-import { presentBooking } from "../contracts/booking.contract.js";
 import {
-  DASHBOARD_BOOKING_SELECT,
-  DashboardReadError,
-  dashboardBookingWhere,
   getDashboardBookingStats,
   getDashboardOccupancy,
   getDashboardOverview,
   getDashboardRevenue,
-  parseDashboardPagination,
+  listDashboardBookings,
 } from "../services/dashboard.service.js";
+import { asyncHandler } from "../utils/async-handler.js";
+import { success } from "../utils/response.js";
 
-const logger = baseLogger.child({
-  module: "DashboardController",
-});
-
-export function createDashboardBookingListHandlers(
-  client = prisma,
-  log = logger,
-  clock = () => new Date(),
-) {
-  const list = (dateField, failureMessage) => async (req, res) => {
-    try {
-      const { page, limit, skip } = parseDashboardPagination(req.query);
-      const where = dashboardBookingWhere(dateField, clock());
-      const [items, total] = await Promise.all([
-        client.booking.findMany({
-          where,
-          select: DASHBOARD_BOOKING_SELECT,
-          orderBy: { id: "asc" },
-          skip,
-          take: limit,
-        }),
-        client.booking.count({ where }),
-      ]);
-      return success(
-        res,
-        items.map(presentBooking),
-        "OK",
-        200,
-        buildOffsetMeta({ page, limit, total }),
-      );
-    } catch (error) {
-      if (error instanceof DashboardReadError) {
-        return bad(res, error.message, error.status);
-      }
-      log.error(
-        {
-          err: error,
-          userId: req.user?.id,
-          page: req.query?.page,
-          limit: req.query?.limit,
-        },
-        failureMessage,
-      );
-      return bad(res, "Internal server error", 500);
-    }
-  };
+// Factories take an injectable client and clock so tests can run without a DB.
+// (The second parameter is kept for backwards compatibility; errors are now
+// logged by the shared error handler.)
+export function createDashboardBookingListHandlers(client = prisma, _log, clock = () => new Date()) {
+  const list = (dateField, name) => asyncHandler(async (req, res) => {
+    const { items, pagination } = await listDashboardBookings(client, {
+      dateField, now: clock(), query: req.query,
+    });
+    return success(res, items, "OK", 200, pagination);
+  }, { name });
 
   return {
-    getDashboardCheckins: list("checkIn", "Get dashboard check-ins failed"),
-    getDashboardCheckouts: list("checkOut", "Get dashboard check-outs failed"),
+    getDashboardCheckins: list("checkIn", "getDashboardCheckins"),
+    getDashboardCheckouts: list("checkOut", "getDashboardCheckouts"),
   };
 }
 
-export const { getDashboardCheckins, getDashboardCheckouts } =
-  createDashboardBookingListHandlers();
+export const { getDashboardCheckins, getDashboardCheckouts } = createDashboardBookingListHandlers();
 
-export function createDashboardAggregateHandlers(
-  client = prisma,
-  log = logger,
-  clock = () => new Date(),
-) {
-  const handle = (load, failureMessage) => async (req, res) => {
-    try {
-      return success(res, await load(req), "OK", 200);
-    } catch (error) {
-      if (error instanceof DashboardReadError) {
-        return bad(res, error.message, error.status);
-      }
-      log.error({ err: error, userId: req.user?.id }, failureMessage);
-      return bad(res, "Internal server error", 500);
-    }
-  };
+export function createDashboardAggregateHandlers(client = prisma, _log, clock = () => new Date()) {
+  const handle = (load, name) => asyncHandler(async (req, res) => {
+    return success(res, await load(req), "OK", 200);
+  }, { name });
+
   return {
-    getDashboardSummary: handle(
-      () => getDashboardOverview(client, clock()),
-      "Get dashboard overview failed",
-    ),
-    getMonthlyKpis: handle(
-      () => getDashboardOccupancy(client, clock()),
-      "Get dashboard occupancy failed",
-    ),
-    getMonthlyRevenue: handle(
-      () => getDashboardRevenue(client, clock()),
-      "Get dashboard revenue failed",
-    ),
+    getDashboardSummary: handle(() => getDashboardOverview(client, clock()), "getDashboardSummary"),
+    getMonthlyKpis: handle(() => getDashboardOccupancy(client, clock()), "getMonthlyKpis"),
+    getMonthlyRevenue: handle(() => getDashboardRevenue(client, clock()), "getMonthlyRevenue"),
     getMonthlyBookingStats: handle(
       (req) => getDashboardBookingStats(client, req.query?.month, clock()),
-      "Get dashboard Booking statistics failed",
+      "getMonthlyBookingStats",
     ),
   };
 }
