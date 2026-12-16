@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import ExcelJS from "exceljs";
-import { staffShiftsRouter } from "../src/shift/routes.js";
+import { staffShiftsRouter } from "../src/routes/shift.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 import {
   confirmShiftImport,
@@ -10,7 +10,7 @@ import {
   parseShiftWorkbook,
   ShiftImportError,
   validateShiftImportRows,
-} from "../src/shift/import-service.js";
+} from "../src/services/shift-import.service.js";
 
 const time = (value) => new Date(`1970-01-01T${value}.000Z`);
 const staff = { id: 7, position: "HOUSEKEEPING", isAdmin: false,

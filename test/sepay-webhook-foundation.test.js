@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createHmac } from "node:crypto";
-import { webhookRouter } from "../src/routes/webhooks.routes.js";
+import { webhookRouter } from "../src/routes/webhook.routes.js";
 import {
   authenticateSePayWebhook,
   parseSePayJsonBody,
-} from "../src/middleware/sepayWebhookAuth.js";
+} from "../src/middlewares/sepay-webhook.middleware.js";
 import {
   createReceiveSePayWebhook,
   receiveSePayWebhook,
-} from "../src/controllers/webhook/sepay.controller.js";
+} from "../src/controllers/sepay-webhook.controller.js";
 import { readFile } from "node:fs/promises";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
@@ -184,10 +184,10 @@ test("app mounts the bounded webhook raw parser before global express JSON", asy
   const source = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
   assert.ok(source.indexOf("registerWebhookRoutes(app)") < source.indexOf("app.use(express.json())"));
   assert.ok(source.indexOf("app.use(express.json())") < source.indexOf("registerApiRoutes(app)"));
-  const aggregatorSource = await readFile(new URL("../src/routes.js", import.meta.url), "utf8");
+  const aggregatorSource = await readFile(new URL("../src/routes/index.js", import.meta.url), "utf8");
   assert.match(aggregatorSource, /\["\/webhook", webhookRouter\]/);
   const routeSource = await readFile(
-    new URL("../src/routes/webhooks.routes.js", import.meta.url),
+    new URL("../src/routes/webhook.routes.js", import.meta.url),
     "utf8",
   );
   assert.match(routeSource, /express\.raw\(\{ type: "application\/json", limit: "64kb" \}\)/);
@@ -202,14 +202,14 @@ test("authenticated malformed callback is safely acknowledged without reconcilia
 
 test("checkout controller delegates direct QR construction without SDK secrets", async () => {
   const source = await readFile(
-    new URL("../src/payment/initiation.js", import.meta.url),
+    new URL("../src/services/payment/initiation.service.js", import.meta.url),
     "utf8",
   );
   assert.doesNotMatch(source, /sepay-pg-node|SEPAY_SECRET_KEY|SEPAY_MERCHANT_ID/);
   assert.doesNotMatch(source, /console\.log/);
 
   const controllerSource = await readFile(
-    new URL("../src/payment/customer-controller.js", import.meta.url),
+    new URL("../src/controllers/payment.controller.js", import.meta.url),
     "utf8",
   );
   assert.match(controllerSource, /buildSePayBankTransferCheckout/);
@@ -218,7 +218,7 @@ test("checkout controller delegates direct QR construction without SDK secrets",
 
 test("webhook logging policy never emits credentials, account number, or raw payload", async () => {
   const controllerSource = await readFile(
-    new URL("../src/controllers/webhook/sepay.controller.js", import.meta.url),
+    new URL("../src/controllers/sepay-webhook.controller.js", import.meta.url),
     "utf8",
   );
   const loggerSource = await readFile(
@@ -228,7 +228,7 @@ test("webhook logging policy never emits credentials, account number, or raw pay
   assert.doesNotMatch(controllerSource, /logger\.(?:info|warn|error)\([^)]*req\.body/s);
   assert.doesNotMatch(controllerSource, /accountNumber/);
   const middlewareSource = await readFile(
-    new URL("../src/middleware/sepayWebhookAuth.js", import.meta.url),
+    new URL("../src/middlewares/sepay-webhook.middleware.js", import.meta.url),
     "utf8",
   );
   assert.doesNotMatch(middlewareSource, /logger\.(?:info|warn|error)\([^)]*req\.body/s);

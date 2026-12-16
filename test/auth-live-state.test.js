@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
-import { auth } from "../src/middleware/auth.js";
-import { createAccessToken, verifyAccessToken } from "../src/auth/token.js";
-import { introspect, refresh } from "../src/auth/controller.js";
+import { prisma } from "../src/config/prisma.js";
+import { auth } from "../src/middlewares/auth.middleware.js";
+import { createAccessToken, verifyAccessToken } from "../src/services/auth-token.service.js";
+import { introspect, refresh } from "../src/controllers/auth.controller.js";
 
 const originalEnv = { ...process.env };
 const original = {};

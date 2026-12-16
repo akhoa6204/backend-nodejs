@@ -8,10 +8,10 @@ import {
   parseBookingSubscriptionId,
   registerSocketHandlers,
   socketToken,
-} from "../src/lib/socket.js";
-import { canSubscribeToBooking } from "../src/booking/realtime.js";
-import { publishRoomInspected } from "../src/integrations/realtime/room-inspection.js";
-import { getCorsOptions } from "../src/utils/cors.js";
+} from "../src/integrations/realtime/socket.js";
+import { canSubscribeToBooking } from "../src/integrations/realtime/booking.realtime.js";
+import { publishRoomInspected } from "../src/integrations/realtime/room-inspection.realtime.js";
+import { getCorsOptions } from "../src/config/cors.js";
 
 const jwtEnv = {
   JWT_SECRET: "socket-test-secret-that-is-not-a-runtime-secret",
@@ -188,7 +188,7 @@ test("room inspection publisher surfaces transport failure to its best-effort ca
 });
 
 test("inspection publication remains post-commit best effort", async () => {
-  const source = await readFile(new URL("../src/housekeeping/controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/housekeeping.controller.js", import.meta.url), "utf8");
   assert.match(source, /publishRoomInspected\(\{\s*bookingId:\s*result\.task\.bookingId,\s*inspectionTaskId:\s*result\.task\.id,\s*\}\)/);
   assert.ok(source.indexOf("publishRoomInspected({") > source.indexOf("await updateHousekeepingTask"));
   assert.match(source, /if \(result\.inspectionCompleted\)[\s\S]*catch[\s\S]*logger\.warn/);

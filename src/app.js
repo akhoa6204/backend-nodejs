@@ -4,12 +4,12 @@ import cors from "cors";
 import dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./docs/swagger.js";
-import { getCorsOptions } from "./utils/cors.js";
-import { apiNotFound, globalErrorHandler } from "./middleware/error.js";
+import { getCorsOptions } from "./config/cors.js";
+import { apiNotFound, globalErrorHandler } from "./middlewares/error.middleware.js";
 import {
   registerApiRoutes,
   registerWebhookRoutes,
-} from "./routes.js";
+} from "./routes/index.js";
 
 dotenv.config();
 

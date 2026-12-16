@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createDashboardBookingListHandlers,
-} from "../src/dashboard/controller.js";
+} from "../src/controllers/dashboard.controller.js";
 import {
   DASHBOARD_BOOKING_SELECT,
   dashboardBookingWhere,
   hotelCalendarDate,
   parseDashboardPagination,
-} from "../src/dashboard/query.js";
-import { staffStatsRoutes } from "../src/dashboard/routes.js";
+} from "../src/services/dashboard.service.js";
+import { staffStatsRoutes } from "../src/routes/dashboard.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const fixedNow = new Date("2026-09-01T18:30:00.000Z");
@@ -214,7 +214,7 @@ test("Swagger exposes canonical lists, no admin aliases, and the Review adapter"
 
 test("all Dashboard query responses are presenter/scalar based and controllers use response helpers", async () => {
   const source = await import("node:fs/promises").then(({ readFile }) =>
-    readFile(new URL("../src/dashboard/controller.js", import.meta.url), "utf8"));
+    readFile(new URL("../src/controllers/dashboard.controller.js", import.meta.url), "utf8"));
   assert.doesNotMatch(source, /customer:\s*\{\s*include:\s*\{\s*user:\s*true/s);
   assert.doesNotMatch(source, /return\s+success\(res,\s*\{\s*items,\s*meta:/s);
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);

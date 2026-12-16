@@ -3,11 +3,11 @@ import test from "node:test";
 import { Prisma } from "@prisma/client";
 
 import { app } from "../src/app.js";
-import { prisma } from "../src/lib/prisma.js";
-import { createAccessToken } from "../src/auth/token.js";
-import { cancelBooking } from "../src/booking/cancellation-service.js";
-import { checkOutBooking } from "../src/booking/stay-service.js";
-import { updatePaymentStatus } from "../src/payment/service.js";
+import { prisma } from "../src/config/prisma.js";
+import { createAccessToken } from "../src/services/auth-token.service.js";
+import { cancelBooking } from "../src/services/booking/cancel.service.js";
+import { checkOutBooking } from "../src/services/booking/stay.service.js";
+import { updatePaymentStatus } from "../src/services/payment/payment.service.js";
 
 const LIVE = process.env.RUN_LIVE_INVOICE_ITEM_TESTS === "1";
 const prefix = `PHASE84_${Date.now()}`;

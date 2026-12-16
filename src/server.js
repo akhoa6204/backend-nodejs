@@ -1,11 +1,11 @@
 import { app } from "./app.js";
 import dotenv from "dotenv";
-import { prisma } from "./lib/prisma.js";
-import { initSocket } from "./lib/socket.js";
+import { prisma } from "./config/prisma.js";
+import { initSocket } from "./integrations/realtime/socket.js";
 import http from "http";
-import { startBookingNoShowScheduler } from "./jobs/bookingNoShow.job.js";
-import { startBookingOverdueScheduler } from "./jobs/bookingOverdue.job.js";
-import { startPaymentExpirationScheduler } from "./jobs/paymentExpiration.job.js";
+import { startBookingNoShowScheduler } from "./jobs/booking-no-show.job.js";
+import { startBookingOverdueScheduler } from "./jobs/booking-overdue.job.js";
+import { startPaymentExpirationScheduler } from "./jobs/payment-expiration.job.js";
 import logger from "./utils/logger.js";
 
 dotenv.config();

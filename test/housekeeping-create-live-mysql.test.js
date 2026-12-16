@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
+import { prisma } from "../src/config/prisma.js";
 import {
   createHousekeepingTask,
   housekeepingHotelClock,
-} from "../src/housekeeping/service.js";
+} from "../src/services/housekeeping.service.js";
 
 const LIVE = process.env.RUN_LIVE_MYSQL_HOUSEKEEPING === "1";
 const liveTest = (name, fn) => test(name, { skip: !LIVE }, fn);

@@ -9,9 +9,9 @@ import {
   parsePositiveId,
   parseQuantity,
   updateInvoiceItemQuantity,
-} from "../src/invoice/item-service.js";
-import { ROLE_PERMISSIONS } from "../src/utils/permissions.js";
-import { staffInvoiceRoutes } from "../src/invoice/routes.js";
+} from "../src/services/invoice-item.service.js";
+import { ROLE_PERMISSIONS } from "../src/constants/permissions.js";
+import { staffInvoiceRoutes } from "../src/routes/invoice.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const money = (value) => new Prisma.Decimal(value);

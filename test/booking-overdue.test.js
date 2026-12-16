@@ -1,25 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { adminBookingsRouter } from "../src/booking/routes.js";
+import { adminBookingsRouter } from "../src/routes/booking.routes.js";
 import {
   mapBookingNoShowResolutionError,
   resolveOverdueBookingNoShow,
   resolveOverdueBookingNoShowInTransaction,
-} from "../src/booking/no-show-service.js";
+} from "../src/services/booking/no-show.service.js";
 import {
   BLOCKING_BOOKING_STATUSES,
   parseBookingStatusFilter,
-} from "../src/booking/contract.js";
-import { CURRENT_BLOCKING_BOOKING_STATUSES } from "../src/room/contract.js";
+} from "../src/contracts/booking.contract.js";
+import { CURRENT_BLOCKING_BOOKING_STATUSES } from "../src/contracts/room.contract.js";
 import {
   BOOKING_OVERDUE_CRON,
   BOOKING_OVERDUE_TIME_ZONE,
-} from "../src/jobs/bookingOverdue.job.js";
+} from "../src/jobs/booking-overdue.job.js";
 import {
   overdueHotelToday,
   transitionPaidConfirmedBookingOverdue,
-} from "../src/booking/expiration-service.js";
+} from "../src/services/booking/expiration.service.js";
 
 function overdueTx({ status = "CONFIRMED", checkOut = "2026-09-05", payment = true } = {}) {
   const calls = [];

@@ -13,7 +13,7 @@ import {
   renderBookingConfirmationEmail,
   selectSafeRoomImage,
   sendBookingConfirmationEmail,
-} from "../src/booking/confirmation-email.js";
+} from "../src/integrations/mail/booking-confirmation-email.js";
 
 const D = (value) => new Prisma.Decimal(value);
 
@@ -184,18 +184,18 @@ test("sender is injectable, sends HTML without attachment, skips no recipient an
 
 test("runtime owners use the post-commit dispatcher without direct sender calls in controllers", async () => {
   for (const path of [
-    "src/booking/confirmation-service.js",
-    "src/payment/service.js",
-    "src/payment/reconciliation.js",
+    "src/services/booking/confirm.service.js",
+    "src/services/payment/payment.service.js",
+    "src/services/payment/reconciliation.service.js",
   ]) {
     const source = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
     assert.equal(source.includes("dispatchBookingConfirmationEmailIfNeeded"), true, path);
     assert.equal(source.includes("sendBookingConfirmationEmail("), false, path);
   }
   for (const path of [
-    "src/booking/controller.js",
-    "src/payment/admin-controller.js",
-    "src/controllers/webhook/sepay.controller.js",
+    "src/controllers/booking.controller.js",
+    "src/controllers/payment-admin.controller.js",
+    "src/controllers/sepay-webhook.controller.js",
   ]) {
     const source = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
     assert.equal(source.includes("BookingConfirmationEmail"), false, path);

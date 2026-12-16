@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
-import * as controller from "../src/employee/controller.js";
-import { staffEmployeesRouter } from "../src/employee/routes.js";
+import { prisma } from "../src/config/prisma.js";
+import * as controller from "../src/controllers/employee.controller.js";
+import { staffEmployeesRouter } from "../src/routes/employee.routes.js";
 import {
   EMPLOYEE_READ_SELECT,
   employeeWhere,
   parseEmployeeListQuery,
   presentEmployee,
-} from "../src/employee/contract.js";
-import { permissionsForRole } from "../src/utils/permissions.js";
+} from "../src/contracts/employee.contract.js";
+import { permissionsForRole } from "../src/constants/permissions.js";
 import { buildOffsetMeta } from "../src/utils/pagination.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
@@ -182,7 +182,7 @@ test("Swagger documents canonical top-level pagination without admin aliases", (
 });
 
 test("employee controller uses centralized responses and logs no returned records", async () => {
-  const source = await readFile(new URL("../src/employee/controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/employee.controller.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   assert.doesNotMatch(source, /logger\.(?:error|warn|info|debug)\([^\n]*(?:employee|employees|passwordHash)/i);
 });

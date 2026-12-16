@@ -1,23 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Prisma } from "@prisma/client";
-import { prisma } from "../src/lib/prisma.js";
+import { prisma } from "../src/config/prisma.js";
 import {
   createCustomerBooking,
   createStaffBooking,
-} from "../src/booking/controller.js";
+} from "../src/controllers/booking.controller.js";
 import {
   assertNoBookingOverlap,
   createAtomicBooking,
   generateBookingCode,
   mapBookingCreateRequest,
   reservePromotionQuota,
-} from "../src/booking/create-service.js";
+} from "../src/services/booking/create.service.js";
 import {
   BLOCKING_BOOKING_STATUSES,
   BookingDomainError,
   presentCreatedBooking,
-} from "../src/booking/contract.js";
+} from "../src/contracts/booking.contract.js";
 
 const customerController = { create: createCustomerBooking };
 const staffController = { create: createStaffBooking };

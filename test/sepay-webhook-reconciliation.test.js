@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
-import { parseSePayWebhook, SePayPayloadError } from "../src/integrations/sepay/payload.js";
-import { reconcileSePayPayment } from "../src/payment/reconciliation.js";
-import { updatePaymentStatus } from "../src/payment/service.js";
+import { parseSePayWebhook, SePayPayloadError } from "../src/integrations/sepay.js";
+import { reconcileSePayPayment } from "../src/services/payment/reconciliation.service.js";
+import { updatePaymentStatus } from "../src/services/payment/payment.service.js";
 
 const noEmail = async () => ({ outcome: "SENT" });
 
 test("inbound reconciliation persists provider identity only through ProviderEvent", () => {
-  const source = readFileSync(new URL("../src/payment/reconciliation.js", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../src/services/payment/reconciliation.service.js", import.meta.url), "utf8");
   assert.match(source, /bindProviderEvent/);
   assert.match(source, /findProviderEventByIdentity/);
   assert.match(source, /findProviderEventByPayment/);

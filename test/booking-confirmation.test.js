@@ -4,7 +4,7 @@ import {
   CONFIRMATION_PAYMENT_TYPES,
   confirmBooking,
   confirmBookingInTransaction,
-} from "../src/booking/confirmation-service.js";
+} from "../src/services/booking/confirm.service.js";
 
 function booking(status = "PENDING", payments = []) {
   return { id: 7, status, invoice: { id: 11, payments } };

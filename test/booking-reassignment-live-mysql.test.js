@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { PrismaClient } from "@prisma/client";
 
-import { reassignBookingRoom } from "../src/booking/reassignment-service.js";
+import { reassignBookingRoom } from "../src/services/booking/reassign.service.js";
 
 const live = process.env.RUN_LIVE_MYSQL_BOOKING_REASSIGNMENT === "1";
 

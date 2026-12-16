@@ -3,16 +3,16 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 
-import { prisma } from "../src/lib/prisma.js";
-import * as customerController from "../src/invoice/customer-controller.js";
-import * as adminController from "../src/invoice/admin-controller.js";
+import { prisma } from "../src/config/prisma.js";
+import * as customerController from "../src/controllers/invoice.controller.js";
+import * as adminController from "../src/controllers/invoice-admin.controller.js";
 import {
   INVOICE_DETAIL_SELECT,
   INVOICE_ITEM_DETAIL_SELECT,
   INVOICE_PROMOTION_DETAIL_SELECT,
   presentInvoice,
-} from "../src/invoice/contract.js";
-import { PAYMENT_DETAIL_SELECT } from "../src/payment/contract.js";
+} from "../src/contracts/invoice.contract.js";
+import { PAYMENT_DETAIL_SELECT } from "../src/contracts/payment.contract.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const money = (value) => new Prisma.Decimal(value);
@@ -166,14 +166,14 @@ test("admin unknown Invoice is 404 and successful detail matches customer struct
 
 test("Invoice GET controllers do not mutate Invoice and use centralized response helpers", async () => {
   for (const path of [
-    "../src/invoice/customer-controller.js",
-    "../src/invoice/admin-controller.js",
+    "../src/controllers/invoice.controller.js",
+    "../src/controllers/invoice-admin.controller.js",
   ]) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
     assert.doesNotMatch(source, /res\.(?:json|send)\s*\(/);
   }
-  const common = await readFile(new URL("../src/invoice/customer-controller.js", import.meta.url), "utf8");
-  const admin = await readFile(new URL("../src/invoice/admin-controller.js", import.meta.url), "utf8");
+  const common = await readFile(new URL("../src/controllers/invoice.controller.js", import.meta.url), "utf8");
+  const admin = await readFile(new URL("../src/controllers/invoice-admin.controller.js", import.meta.url), "utf8");
   assert.doesNotMatch(common, /prisma\.invoice\.(?:update|create|delete)/);
   const getSection = admin.slice(admin.indexOf("export async function getById"));
   assert.doesNotMatch(getSection, /prisma\.invoice\.(?:update|create|delete)/);

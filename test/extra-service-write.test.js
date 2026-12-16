@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 
-import * as controller from "../src/extra-service/controller.js";
-import { prisma } from "../src/lib/prisma.js";
-import { staffExtraServicesRouter } from "../src/extra-service/routes.js";
+import * as controller from "../src/controllers/extra-service.controller.js";
+import { prisma } from "../src/config/prisma.js";
+import { staffExtraServicesRouter } from "../src/routes/extra-service.routes.js";
 import {
   createExtraService,
   deleteExtraService,
   updateExtraService,
-} from "../src/extra-service/service.js";
+} from "../src/services/extra-service.service.js";
 import {
   validateExtraServiceCreate,
   validateExtraServiceUpdate,
-} from "../src/extra-service/contract.js";
-import { permissionsForRole } from "../src/utils/permissions.js";
+} from "../src/contracts/extra-service.contract.js";
+import { permissionsForRole } from "../src/constants/permissions.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const money = (value) => new Prisma.Decimal(value);

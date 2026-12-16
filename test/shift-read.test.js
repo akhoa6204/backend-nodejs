@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { staffShiftsRouter } from "../src/shift/routes.js";
+import { staffShiftsRouter } from "../src/routes/shift.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 import {
   canonicalStaffPosition,
@@ -13,7 +13,7 @@ import {
   parseShiftScheduleQuery,
   presentShiftDefinition,
   presentStaffSchedule,
-} from "../src/shift/contract.js";
+} from "../src/contracts/shift.contract.js";
 import { buildOffsetMeta } from "../src/utils/pagination.js";
 
 const route = (router, method, path) => router.stack.find((layer) => layer.route?.path === path && layer.route.methods[method]);
@@ -104,7 +104,7 @@ test("Swagger documents canonical reads, zero-based pagination, and no admin ali
 });
 
 test("Shift controllers use centralized responses and do not expose permissive Date parsing in read paths", async () => {
-  const source = await readFile(new URL("../src/shift/controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/shift.controller.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json/);
   assert.match(source, /parseShiftScheduleQuery\(req\.query\)/);
   assert.match(source, /parseShiftDateRange\(req\.query\)/);

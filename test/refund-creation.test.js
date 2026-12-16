@@ -3,13 +3,13 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 
-import { prisma } from "../src/lib/prisma.js";
-import * as paymentController from "../src/payment/admin-controller.js";
-import { staffPaymentRouter } from "../src/payment/routes.js";
+import { prisma } from "../src/config/prisma.js";
+import * as paymentController from "../src/controllers/payment-admin.controller.js";
+import { staffPaymentRouter } from "../src/routes/payment.routes.js";
 import {
   createRefundPayment,
   RefundDomainError,
-} from "../src/payment/refund.js";
+} from "../src/services/payment/refund.service.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const original = {
@@ -229,7 +229,7 @@ test("OpenAPI exposes only the dedicated safe refund creation contract", () => {
 
 test("refund controller uses response helpers and exposes no provider internals", async () => {
   const source = await readFile(
-    new URL("../src/payment/admin-controller.js", import.meta.url),
+    new URL("../src/controllers/payment-admin.controller.js", import.meta.url),
     "utf8",
   );
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);

@@ -8,12 +8,12 @@ import {
   resetBookingNoShowSchedulerForTests,
   runBookingNoShowSweep,
   startBookingNoShowScheduler,
-} from "../src/jobs/bookingNoShow.job.js";
+} from "../src/jobs/booking-no-show.job.js";
 import {
   bookingPaymentCutoff,
   transitionExpiredPendingBooking,
-} from "../src/booking/expiration-service.js";
-import { assertNoBookingOverlap } from "../src/booking/create-service.js";
+} from "../src/services/booking/expiration.service.js";
+import { assertNoBookingOverlap } from "../src/services/booking/create.service.js";
 
 afterEach(() => resetBookingNoShowSchedulerForTests());
 
@@ -440,7 +440,7 @@ test("scheduler starts only from server bootstrap and adds no HTTP or Swagger op
   const [server, app, routes, swaggerTest] = await Promise.all([
     readFile(new URL("../src/server.js", import.meta.url), "utf8"),
     readFile(new URL("../src/app.js", import.meta.url), "utf8"),
-    readFile(new URL("../src/booking/routes.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/routes/booking.routes.js", import.meta.url), "utf8"),
     readFile(new URL("./swagger.test.js", import.meta.url), "utf8"),
   ]);
   assert.match(server, /startBookingNoShowScheduler\(\)/);
@@ -454,8 +454,8 @@ test("scheduler starts only from server bootstrap and adds no HTTP or Swagger op
 
 test("scheduler jobs delegate lifecycle policy to the Booking expiration capability", async () => {
   const [pendingJob, overdueJob] = await Promise.all([
-    readFile(new URL("../src/jobs/bookingNoShow.job.js", import.meta.url), "utf8"),
-    readFile(new URL("../src/jobs/bookingOverdue.job.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/jobs/booking-no-show.job.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/jobs/booking-overdue.job.js", import.meta.url), "utf8"),
   ]);
   assert.match(pendingJob, /expirePendingBookings/);
   assert.match(overdueJob, /markPaidBookingsOverdue/);

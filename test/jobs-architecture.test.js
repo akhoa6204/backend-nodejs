@@ -5,17 +5,17 @@ import {
   resetBookingNoShowSchedulerForTests,
   runBookingNoShowSweep,
   startBookingNoShowScheduler,
-} from "../src/jobs/bookingNoShow.job.js";
+} from "../src/jobs/booking-no-show.job.js";
 import {
   resetBookingOverdueSchedulerForTests,
   runBookingOverdueSweep,
   startBookingOverdueScheduler,
-} from "../src/jobs/bookingOverdue.job.js";
+} from "../src/jobs/booking-overdue.job.js";
 import {
   resetPaymentExpirationSchedulerForTests,
   runPaymentExpirationSweep,
   startPaymentExpirationScheduler,
-} from "../src/jobs/paymentExpiration.job.js";
+} from "../src/jobs/payment-expiration.job.js";
 
 const silentLogger = { debug() {}, info() {}, warn() {}, error() {} };
 const resets = [
@@ -90,7 +90,7 @@ test("server is the sole explicit scheduler bootstrap and app import is timer-fr
   const [server, app, routes] = await Promise.all([
     readFile(new URL("../src/server.js", import.meta.url), "utf8"),
     readFile(new URL("../src/app.js", import.meta.url), "utf8"),
-    readFile(new URL("../src/routes.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/routes/index.js", import.meta.url), "utf8"),
   ]);
   for (const start of [
     "startBookingNoShowScheduler",
@@ -126,18 +126,18 @@ test("jobs delegate to owning features and feature modules never import jobs", a
     jobFiles.map((name) => readFile(new URL(name, jobsDirectory), "utf8")),
   );
   assert.equal(jobSources.length, 3);
-  assert.match(jobSources.join("\n"), /\.\.\/booking\/expiration-service\.js/);
-  assert.match(jobSources.join("\n"), /\.\.\/payment\/expiration\.js/);
+  assert.match(jobSources.join("\n"), /\.\.\/services\/booking\/expiration\.service\.js/);
+  assert.match(jobSources.join("\n"), /\.\.\/services\/payment\/expiration\.service\.js/);
   for (const source of jobSources) {
     assert.doesNotMatch(source, /(?:client|prisma)\.(?:booking|payment|invoice|room|housekeepingTask)\./);
     assert.doesNotMatch(source, /\$transaction|FOR UPDATE/);
     assert.doesNotMatch(source, /status:\s*"(?:PENDING|CONFIRMED|FAILED|NO_SHOW|OVERDUE)"/);
   }
 
-  for (const feature of ["booking", "payment", "invoice", "room", "housekeeping"]) {
-    const directory = new URL(`../src/${feature}/`, import.meta.url);
+  for (const layer of ["controllers", "services", "services/booking", "services/payment", "routes"]) {
+    const directory = new URL(`../src/${layer}/`, import.meta.url);
     const files = (await readdir(directory)).filter((name) => name.endsWith(".js"));
     const sources = await Promise.all(files.map((name) => readFile(new URL(name, directory), "utf8")));
-    assert.equal(sources.some((source) => /from ["'][^"']*jobs\//.test(source)), false, feature);
+    assert.equal(sources.some((source) => /from ["'][^"']*jobs\//.test(source)), false, layer);
   }
 });

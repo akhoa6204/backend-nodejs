@@ -13,7 +13,7 @@ import {
   getSuccessfulPaidAmount,
   getSuccessfulPaidAmountByTypes,
   recalculateInvoice,
-} from "../src/invoice/service.js";
+} from "../src/services/invoice.service.js";
 
 const fixedPromotion = (overrides = {}) => ({
   id: 7, code: "SUMMER", name: "Summer", discountType: "PERCENTAGE",

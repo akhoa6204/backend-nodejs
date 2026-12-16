@@ -3,13 +3,13 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 
-import { staffRefundRouter } from "../src/payment/routes.js";
-import { calculatePaymentAccounting } from "../src/invoice/service.js";
+import { staffRefundRouter } from "../src/routes/payment.routes.js";
+import { calculatePaymentAccounting } from "../src/services/invoice.service.js";
 import {
   completeCashRefund,
   RefundDomainError,
-} from "../src/payment/refund.js";
-import { permissionsForRole } from "../src/utils/permissions.js";
+} from "../src/services/payment/refund.service.js";
+import { permissionsForRole } from "../src/constants/permissions.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 function fixture(overrides = {}) {
@@ -168,6 +168,6 @@ test("OpenAPI and controller preserve the dedicated safe response contract", asy
   assert.match(operation.description, /REFUND_UPDATE/);
   assert.match(operation.description, /CASH/);
   assert.deepEqual(swaggerSpec.components.schemas.RefundStatusRequest.properties.status.enum, ["SUCCESS", "FAILED"]);
-  const source = await readFile(new URL("../src/payment/admin-controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/payment-admin.controller.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
 });

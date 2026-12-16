@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 
 import { app } from "../src/app.js";
-import { prisma } from "../src/lib/prisma.js";
-import { createAccessToken } from "../src/auth/token.js";
+import { prisma } from "../src/config/prisma.js";
+import { createAccessToken } from "../src/services/auth-token.service.js";
 
 const live = process.env.RUN_LIVE_MYSQL_SEPAY === "1";
 const liveTest = (name, fn) => test(name, { skip: !live }, fn);

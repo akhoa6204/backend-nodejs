@@ -4,14 +4,14 @@ import test from "node:test";
 import { Prisma, PrismaClient } from "@prisma/client";
 
 import { app } from "../src/app.js";
-import { createAccessToken } from "../src/auth/token.js";
+import { createAccessToken } from "../src/services/auth-token.service.js";
 import {
   dashboardDateContext,
   getDashboardBookingStats,
   getDashboardOccupancy,
   getDashboardOverview,
   getDashboardRevenue,
-} from "../src/dashboard/query.js";
+} from "../src/services/dashboard.service.js";
 
 const LIVE = process.env.RUN_LIVE_MYSQL_DASHBOARD === "1";
 const liveTest = (name, fn) => test(name, { skip: !LIVE }, fn);

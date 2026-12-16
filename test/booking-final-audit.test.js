@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import test from "node:test";
-import { adminBookingsRouter, bookingsRouter } from "../src/booking/routes.js";
-import { paymentRouter } from "../src/payment/routes.js";
-import { mapBookingReassignmentRequest } from "../src/booking/reassignment-service.js";
-import { BLOCKING_BOOKING_STATUSES } from "../src/booking/contract.js";
-import { mapBookingCreateRequest } from "../src/booking/create-service.js";
+import { adminBookingsRouter, bookingsRouter } from "../src/routes/booking.routes.js";
+import { paymentRouter } from "../src/routes/payment.routes.js";
+import { mapBookingReassignmentRequest } from "../src/services/booking/reassign.service.js";
+import { BLOCKING_BOOKING_STATUSES } from "../src/contracts/booking.contract.js";
+import { mapBookingCreateRequest } from "../src/services/booking/create.service.js";
 
 const route = (router, method, path) => router.stack.find(
   (layer) => layer.route?.path === path && layer.route.methods[method],
@@ -47,7 +47,7 @@ test("staff Booking routes enforce the final permission catalog", () => {
 });
 
 test("only the canonical staff Booking namespace is mounted", async () => {
-  const routeSource = await readFile(new URL("../src/routes.js", import.meta.url), "utf8");
+  const routeSource = await readFile(new URL("../src/routes/index.js", import.meta.url), "utf8");
   assert.match(routeSource, /\["\/api\/staff\/bookings", adminBookingsRouter\]/);
   assert.doesNotMatch(routeSource, /\["\/api\/admin\/bookings", adminBookingsRouter\]/);
   assert.doesNotMatch(routeSource, /\["\/api\/me\/bookings"/);
@@ -81,15 +81,15 @@ test("canonical create and generic PATCH reject stale or privileged request fiel
 test("availability and source status writes match the approved lifecycle matrix", async () => {
   assert.deepEqual([...BLOCKING_BOOKING_STATUSES], ["PENDING", "CONFIRMED", "OVERDUE", "CHECKED_IN"]);
   const bookingSource = await Promise.all([
-    "../src/booking/create-service.js",
-    "../src/booking/confirmation-service.js",
-    "../src/booking/stay-service.js",
-    "../src/booking/cancellation-service.js",
-    "../src/booking/no-show-service.js",
-    "../src/booking/expiration-service.js",
+    "../src/services/booking/create.service.js",
+    "../src/services/booking/confirm.service.js",
+    "../src/services/booking/stay.service.js",
+    "../src/services/booking/cancel.service.js",
+    "../src/services/booking/no-show.service.js",
+    "../src/services/booking/expiration.service.js",
   ].map((path) => readFile(new URL(path, import.meta.url), "utf8")))
     .then((sources) => sources.join("\n"));
-  const noShowSource = await readFile(new URL("../src/booking/expiration-service.js", import.meta.url), "utf8");
+  const noShowSource = await readFile(new URL("../src/services/booking/expiration.service.js", import.meta.url), "utf8");
   for (const status of ["PENDING", "CONFIRMED", "CHECKED_IN", "CHECKED_OUT", "CANCELLED"])
     assert.match(bookingSource, new RegExp(`status: "${status}"`));
   assert.match(noShowSource, /where:\s*\{\s*id: bookingId,\s*status: "PENDING",?\s*\}[\s\S]*data:\s*\{\s*status: "NO_SHOW",?\s*\}/);
@@ -98,14 +98,14 @@ test("availability and source status writes match the approved lifecycle matrix"
 
 test("Booking feature exclusively owns canonical check-in and checkout", async () => {
   const [routes, controller, stay] = await Promise.all([
-    "../src/booking/routes.js",
-    "../src/booking/controller.js",
-    "../src/booking/stay-service.js",
+    "../src/routes/booking.routes.js",
+    "../src/controllers/booking.controller.js",
+    "../src/services/booking/stay.service.js",
   ].map((path) => readFile(new URL(path, import.meta.url), "utf8")));
 
   assert.match(routes, /checkInStaffBooking/);
   assert.match(routes, /checkOutStaffBooking/);
-  assert.match(controller, /from "\.\/stay-service\.js"/);
+  assert.match(controller, /from "\.\.\/services\/booking\/stay\.service\.js"/);
   assert.match(stay, /export function checkInBooking/);
   assert.match(stay, /export function checkOutBooking/);
 });
@@ -129,7 +129,7 @@ test("unpaid scheduler has no HTTP trigger and both jobs start only from server 
 });
 
 test("Booking controller is HTTP-only and centralized response-owned", async () => {
-  const controller = await readFile(new URL("../src/booking/controller.js", import.meta.url), "utf8");
+  const controller = await readFile(new URL("../src/controllers/booking.controller.js", import.meta.url), "utf8");
   assert.match(controller, /from "\.\.\/utils\/response\.js"/);
   assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   assert.doesNotMatch(controller, /\$transaction|FOR UPDATE/);
@@ -138,8 +138,8 @@ test("Booking controller is HTTP-only and centralized response-owned", async () 
 
 test("Booking schedulers are trigger-only delegates without duplicated domain policy", async () => {
   const [noShowJob, overdueJob] = await Promise.all([
-    "../src/jobs/bookingNoShow.job.js",
-    "../src/jobs/bookingOverdue.job.js",
+    "../src/jobs/booking-no-show.job.js",
+    "../src/jobs/booking-overdue.job.js",
   ].map((path) => readFile(new URL(path, import.meta.url), "utf8")));
   assert.match(noShowJob, /expirePendingBookings/);
   assert.match(overdueJob, /markPaidBookingsOverdue/);
@@ -170,7 +170,7 @@ test("Booking legacy ownership paths and compatibility shims remain absent", asy
 
 test("Booking confirmation dispatch remains after the database transaction", async () => {
   const source = await readFile(
-    new URL("../src/booking/confirmation-service.js", import.meta.url),
+    new URL("../src/services/booking/confirm.service.js", import.meta.url),
     "utf8",
   );
   const transaction = source.indexOf("await client.$transaction");

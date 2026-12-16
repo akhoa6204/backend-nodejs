@@ -14,280 +14,73 @@ function sourceFiles(directory) {
   }).filter((path) => path.endsWith(".js"));
 }
 
-test("migrated features have responsibility-driven runtime composition", () => {
+test("source follows the layered MVC structure", () => {
   assert.deepEqual(
-    readdirSync(join(sourceRoot, "amenity")).sort(),
-    ["controller.js", "routes.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "extra-service")).sort(),
-    ["contract.js", "controller.js", "routes.js", "service.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "review")).sort(),
-    ["controller.js", "routes.js", "service.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "dashboard")).sort(),
-    ["controller.js", "query.js", "routes.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "shift")).sort(),
-    ["contract.js", "controller.js", "import-service.js", "query.js", "routes.js", "service.js", "upload.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "employee")).sort(),
-    ["contract.js", "controller.js", "routes.js", "service.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "room")).sort(),
-    ["admin-controller.js", "contract.js", "public-controller.js", "routes.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "room-type")).sort(),
-    ["admin-controller.js", "contract.js", "public-controller.js", "routes.js", "service.js", "upload.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "integrations", "cloudinary")).sort(),
-    ["client.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "promotion")).sort(),
-    ["contract.js", "controller.js", "routes.js", "service.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "invoice")).sort(),
+    readdirSync(sourceRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort(),
     [
-      "admin-controller.js",
-      "contract.js",
-      "customer-controller.js",
-      "item-controller.js",
-      "item-service.js",
-      "routes.js",
-      "service.js",
+      "config",
+      "constants",
+      "contracts",
+      "controllers",
+      "docs",
+      "integrations",
+      "jobs",
+      "middlewares",
+      "routes",
+      "services",
+      "utils",
     ],
   );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "housekeeping")).sort(),
-    ["contract.js", "controller.js", "routes.js", "service.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "auth")).sort(),
-    ["contract.js", "controller.js", "reset-email.js", "routes.js", "service.js", "token.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "integrations", "mail")).sort(),
-    ["client.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "payment")).sort(),
-    [
-      "admin-controller.js",
-      "contract.js",
-      "customer-controller.js",
-      "expiration.js",
-      "initiation.js",
-      "provider-event.js",
-      "reconciliation.js",
-      "refund.js",
-      "routes.js",
-      "service.js",
-    ],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "integrations", "sepay")).sort(),
-    ["payload.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "integrations", "realtime")).sort(),
-    ["room-inspection.js"],
-  );
-  assert.deepEqual(
-    readdirSync(join(sourceRoot, "booking")).sort(),
-    [
-      "cancellation-service.js",
-      "confirmation-email.js",
-      "confirmation-service.js",
-      "contract.js",
-      "controller.js",
-      "create-service.js",
-      "expiration-service.js",
-      "no-show-service.js",
-      "realtime.js",
-      "reassignment-service.js",
-      "routes.js",
-      "stay-service.js",
-    ],
-  );
-  assert.equal(existsSync(join(sourceRoot, "amenity", "service.js")), false);
-  assert.equal(existsSync(join(sourceRoot, "amenity", "contract.js")), false);
 
-  for (const oldPath of [
-    join("controllers", "admin", "amenities.controller.js"),
-    join("controllers", "admin", "services.controller.js"),
-    join("routes", "amenities.routes.js"),
-    join("routes", "services.routes.js"),
-    join("utils", "amenity.js"),
-    join("utils", "extraService.js"),
-    join("controllers", "common", "reviews.controller.js"),
-    join("controllers", "admin", "dashboard.controller.js"),
-    join("routes", "reviews.routes.js"),
-    join("routes", "dashboard.routes.js"),
-    join("utils", "review.js"),
-    join("utils", "dashboard.js"),
-    join("controllers", "admin", "shifts.controller.js"),
-    join("routes", "shifts.routes.js"),
-    join("utils", "shift.js"),
-    join("utils", "shiftAssignment.js"),
-    join("utils", "shiftImport.js"),
-    join("middleware", "shiftImportUpload.js"),
-    join("controllers", "admin", "employees.controller.js"),
-    join("routes", "employees.routes.js"),
-    join("utils", "employee.js"),
-    join("controllers", "admin", "rooms.controller.js"),
-    join("controllers", "common", "rooms.controller.js"),
-    join("routes", "rooms.routes.js"),
-    join("controllers", "admin", "roomtypes.controller.js"),
-    join("controllers", "common", "roomtypes.controller.js"),
-    join("routes", "roomTypes.routes.js"),
-    join("utils", "roomPresentation.js"),
-    join("lib", "cloudinary.js"),
-    join("middleware", "upload.js"),
-    join("controllers", "admin", "promotions.controller.js"),
-    join("routes", "promotions.routes.js"),
-    join("utils", "promo.js"),
-    join("controllers", "admin", "invoices.controller.js"),
-    join("controllers", "common", "invoices.controller.js"),
-    join("controllers", "admin", "invoiceItems.controller.js"),
-    join("routes", "invoices.routes.js"),
-    join("utils", "invoice.js"),
-    join("utils", "invoiceItem.js"),
-    join("controllers", "admin", "housekeepings.controller.js"),
-    join("routes", "housekeepings.routes.js"),
-    join("utils", "housekeeping.js"),
-    join("controllers", "common", "auth.controller.js"),
-    join("routes", "auth.routes.js"),
-    join("routes", "me.routes.js"),
-    join("utils", "authentication.js"),
-    join("utils", "user.js"),
-    join("utils", "mailer.js"),
-    join("controllers", "admin", "payments.controller.js"),
-    join("controllers", "common", "payment.controller.js"),
-    join("routes", "payments.routes.js"),
-    join("utils", "payment.js"),
-    join("utils", "refund.js"),
-    join("utils", "providerEvent.js"),
-    join("utils", "paymentExpiration.js"),
-    join("utils", "paymentOnline.js"),
-    join("utils", "paymentPresenter.js"),
-    join("utils", "paymentTypes.js"),
-    join("utils", "sepay.js"),
-    join("routes", "bookings.routes.js"),
-    join("controllers", "common", "booking.controller.js"),
-    join("controllers", "admin", "bookings.controller.js"),
-    join("utils", "booking.js"),
-  ]) assert.equal(existsSync(join(sourceRoot, oldPath)), false, oldPath);
+  for (const legacyDirectory of [
+    "amenity", "auth", "booking", "dashboard", "employee", "extra-service",
+    "housekeeping", "invoice", "payment", "promotion", "review", "room",
+    "room-type", "shift", "lib", "middleware", join("controllers", "webhook"),
+  ]) assert.equal(existsSync(join(sourceRoot, legacyDirectory)), false, legacyDirectory);
 
-  const source = sourceFiles(sourceRoot)
-    .map((path) => readFileSync(path, "utf8"))
-    .join("\n");
-  for (const oldImport of [
-    ["controllers", "admin", "amenities.controller"].join("/"),
-    ["controllers", "admin", "services.controller"].join("/"),
-    ["routes", "amenities.routes"].join("/"),
-    ["routes", "services.routes"].join("/"),
-    ["utils", "amenity"].join("/"),
-    ["utils", "extraService"].join("/"),
-    ["controllers", "common", "reviews.controller"].join("/"),
-    ["controllers", "admin", "dashboard.controller"].join("/"),
-    ["routes", "reviews.routes"].join("/"),
-    ["routes", "dashboard.routes"].join("/"),
-    ["utils", "review"].join("/"),
-    ["utils", "dashboard"].join("/"),
-    ["controllers", "admin", "shifts.controller"].join("/"),
-    ["routes", "shifts.routes"].join("/"),
-    ["utils", "shift"].join("/"),
-    ["utils", "shiftAssignment"].join("/"),
-    ["utils", "shiftImport"].join("/"),
-    ["middleware", "shiftImportUpload"].join("/"),
-    ["controllers", "admin", "employees.controller"].join("/"),
-    ["routes", "employees.routes"].join("/"),
-    ["utils", "employee"].join("/"),
-    ["controllers", "admin", "rooms.controller"].join("/"),
-    ["controllers", "common", "rooms.controller"].join("/"),
-    ["routes", "rooms.routes"].join("/"),
-    ["controllers", "admin", "roomtypes.controller"].join("/"),
-    ["controllers", "common", "roomtypes.controller"].join("/"),
-    ["routes", "roomTypes.routes"].join("/"),
-    ["utils", "roomPresentation"].join("/"),
-    ["lib", "cloudinary"].join("/"),
-    ["middleware", "upload"].join("/"),
-    ["controllers", "admin", "promotions.controller"].join("/"),
-    ["routes", "promotions.routes"].join("/"),
-    ["utils", "promo"].join("/"),
-    ["controllers", "admin", "invoices.controller"].join("/"),
-    ["controllers", "common", "invoices.controller"].join("/"),
-    ["controllers", "admin", "invoiceItems.controller"].join("/"),
-    ["routes", "invoices.routes"].join("/"),
-    ["utils", "invoice.js"].join("/"),
-    ["utils", "invoiceItem"].join("/"),
-    ["controllers", "admin", "housekeepings.controller"].join("/"),
-    ["routes", "housekeepings.routes"].join("/"),
-    ["utils", "housekeeping"].join("/"),
-    ["controllers", "common", "auth.controller"].join("/"),
-    ["routes", "auth.routes"].join("/"),
-    ["routes", "me.routes"].join("/"),
-    ["utils", "authentication"].join("/"),
-    ["utils", "user"].join("/"),
-    ["utils", "mailer"].join("/"),
-    ["controllers", "admin", "payments.controller"].join("/"),
-    ["controllers", "common", "payment.controller"].join("/"),
-    ["routes", "payments.routes"].join("/"),
-    ["utils", "payment.js"].join("/"),
-    ["utils", "refund.js"].join("/"),
-    ["utils", "providerEvent.js"].join("/"),
-    ["utils", "paymentExpiration.js"].join("/"),
-    ["utils", "paymentOnline.js"].join("/"),
-    ["utils", "paymentPresenter.js"].join("/"),
-    ["utils", "paymentTypes.js"].join("/"),
-    ["utils", "sepay.js"].join("/"),
-    ["routes", "bookings.routes"].join("/"),
-    ["controllers", "admin", "bookings.controller"].join("/"),
-    ["utils", "booking"].join("/"),
-  ]) assert.equal(source.includes(oldImport), false, oldImport);
+  const suffixByLayer = {
+    controllers: /\.controller\.js$/,
+    routes: /(?:\.routes|^index)\.js$/,
+    services: /\.service\.js$/,
+    middlewares: /\.middleware\.js$/,
+    contracts: /\.contract\.js$/,
+    jobs: /\.job\.js$/,
+  };
+  for (const [layer, suffix] of Object.entries(suffixByLayer)) {
+    for (const path of sourceFiles(join(sourceRoot, layer))) {
+      assert.match(path.split("/").pop(), suffix, path);
+    }
+  }
 
-  const routes = readFileSync(join(sourceRoot, "routes.js"), "utf8");
-  assert.match(routes, /\.\/amenity\/routes\.js/);
-  assert.match(routes, /\.\/extra-service\/routes\.js/);
-  assert.match(routes, /\.\/review\/routes\.js/);
-  assert.match(routes, /\.\/dashboard\/routes\.js/);
-  assert.match(routes, /\.\/shift\/routes\.js/);
-  assert.match(routes, /\.\/employee\/routes\.js/);
-  assert.match(routes, /\.\/room\/routes\.js/);
-  assert.match(routes, /\.\/room-type\/routes\.js/);
-  assert.match(routes, /\.\/promotion\/routes\.js/);
-  assert.match(routes, /\.\/invoice\/routes\.js/);
-  assert.match(routes, /\.\/housekeeping\/routes\.js/);
-  assert.match(routes, /\.\/auth\/routes\.js/);
-  assert.match(routes, /\.\/payment\/routes\.js/);
-  assert.match(routes, /\.\/booking\/routes\.js/);
+  for (const path of sourceFiles(join(sourceRoot, "controllers"))) {
+    assert.doesNotMatch(readFileSync(path, "utf8"), /from ["'][^"']*jobs\//, path);
+  }
 
-  const bookingRoutes = readFileSync(join(sourceRoot, "booking", "routes.js"), "utf8");
-  const roomTypeRoutes = readFileSync(join(sourceRoot, "room-type", "routes.js"), "utf8");
-  const dashboardRoutes = readFileSync(join(sourceRoot, "dashboard", "routes.js"), "utf8");
+  const routes = readFileSync(join(sourceRoot, "routes", "index.js"), "utf8");
+  for (const feature of [
+    "amenity", "extra-service", "review", "dashboard", "shift", "employee", "room",
+    "room-type", "promotion", "invoice", "housekeeping", "auth", "payment", "booking", "webhook",
+  ]) assert.match(routes, new RegExp(`\\./${feature}\\.routes\\.js`), feature);
+
+  const bookingRoutes = readFileSync(join(sourceRoot, "routes/booking.routes.js"), "utf8");
+  const roomTypeRoutes = readFileSync(join(sourceRoot, "routes/room-type.routes.js"), "utf8");
+  const dashboardRoutes = readFileSync(join(sourceRoot, "routes/dashboard.routes.js"), "utf8");
   assert.match(bookingRoutes, /registerBookingReviewRoutes\(bookingsRouter\)/);
   assert.match(roomTypeRoutes, /registerRoomTypeReviewRoutes\(roomTypeRoute\)/);
   assert.match(dashboardRoutes, /registerDashboardReviewRoutes\(staffStatsRoutes\)/);
 });
 
 test("realtime transport, Booking authorization and Housekeeping publication have explicit owners", () => {
-  const socket = readFileSync(join(sourceRoot, "lib", "socket.js"), "utf8");
-  const bookingRealtime = readFileSync(join(sourceRoot, "booking", "realtime.js"), "utf8");
+  const socket = readFileSync(join(sourceRoot, "integrations/realtime/socket.js"), "utf8");
+  const bookingRealtime = readFileSync(join(sourceRoot, "integrations/realtime/booking.realtime.js"), "utf8");
   const inspectionPublisher = readFileSync(
-    join(sourceRoot, "integrations", "realtime", "room-inspection.js"),
+    join(sourceRoot, "integrations", "realtime", "room-inspection.realtime.js"),
     "utf8",
   );
-  const housekeeping = readFileSync(join(sourceRoot, "housekeeping", "controller.js"), "utf8");
+  const housekeeping = readFileSync(join(sourceRoot, "controllers/housekeeping.controller.js"), "utf8");
   const server = readFileSync(join(sourceRoot, "server.js"), "utf8");
   const app = readFileSync(join(sourceRoot, "app.js"), "utf8");
 
@@ -306,28 +99,28 @@ test("realtime transport, Booking authorization and Housekeeping publication hav
 });
 
 test("Booking owns routes, reads, presentation, and migrated lifecycle capabilities", () => {
-  const routes = readFileSync(join(sourceRoot, "booking", "routes.js"), "utf8");
-  const controller = readFileSync(join(sourceRoot, "booking", "controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "booking", "contract.js"), "utf8");
-  const createService = readFileSync(join(sourceRoot, "booking", "create-service.js"), "utf8");
+  const routes = readFileSync(join(sourceRoot, "routes/booking.routes.js"), "utf8");
+  const controller = readFileSync(join(sourceRoot, "controllers/booking.controller.js"), "utf8");
+  const contract = readFileSync(join(sourceRoot, "contracts/booking.contract.js"), "utf8");
+  const createService = readFileSync(join(sourceRoot, "services/booking/create.service.js"), "utf8");
   const confirmationService = readFileSync(
-    join(sourceRoot, "booking", "confirmation-service.js"),
+    join(sourceRoot, "services/booking/confirm.service.js"),
     "utf8",
   );
   const cancellationService = readFileSync(
-    join(sourceRoot, "booking", "cancellation-service.js"),
+    join(sourceRoot, "services/booking/cancel.service.js"),
     "utf8",
   );
   const reassignmentService = readFileSync(
-    join(sourceRoot, "booking", "reassignment-service.js"),
+    join(sourceRoot, "services/booking/reassign.service.js"),
     "utf8",
   );
   const noShowService = readFileSync(
-    join(sourceRoot, "booking", "no-show-service.js"),
+    join(sourceRoot, "services/booking/no-show.service.js"),
     "utf8",
   );
   const expirationService = readFileSync(
-    join(sourceRoot, "booking", "expiration-service.js"),
+    join(sourceRoot, "services/booking/expiration.service.js"),
     "utf8",
   );
 
@@ -361,14 +154,14 @@ test("Booking owns routes, reads, presentation, and migrated lifecycle capabilit
 });
 
 test("Payment owns contract, lifecycle, reconciliation, refunds, and provider identity", () => {
-  const adminController = readFileSync(join(sourceRoot, "payment", "admin-controller.js"), "utf8");
-  const customerController = readFileSync(join(sourceRoot, "payment", "customer-controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "payment", "contract.js"), "utf8");
-  const service = readFileSync(join(sourceRoot, "payment", "service.js"), "utf8");
-  const reconciliation = readFileSync(join(sourceRoot, "payment", "reconciliation.js"), "utf8");
-  const refund = readFileSync(join(sourceRoot, "payment", "refund.js"), "utf8");
-  const expiration = readFileSync(join(sourceRoot, "payment", "expiration.js"), "utf8");
-  const payload = readFileSync(join(sourceRoot, "integrations", "sepay", "payload.js"), "utf8");
+  const adminController = readFileSync(join(sourceRoot, "controllers/payment-admin.controller.js"), "utf8");
+  const customerController = readFileSync(join(sourceRoot, "controllers/payment.controller.js"), "utf8");
+  const contract = readFileSync(join(sourceRoot, "contracts/payment.contract.js"), "utf8");
+  const service = readFileSync(join(sourceRoot, "services/payment/payment.service.js"), "utf8");
+  const reconciliation = readFileSync(join(sourceRoot, "services/payment/reconciliation.service.js"), "utf8");
+  const refund = readFileSync(join(sourceRoot, "services/payment/refund.service.js"), "utf8");
+  const expiration = readFileSync(join(sourceRoot, "services/payment/expiration.service.js"), "utf8");
+  const payload = readFileSync(join(sourceRoot, "integrations", "sepay.js"), "utf8");
 
   for (const controller of [adminController, customerController])
     assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
@@ -386,12 +179,12 @@ test("Payment owns contract, lifecycle, reconciliation, refunds, and provider id
 });
 
 test("Auth owns identity, token, profile, and password-reset use cases", () => {
-  const controller = readFileSync(join(sourceRoot, "auth", "controller.js"), "utf8");
-  const service = readFileSync(join(sourceRoot, "auth", "service.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "auth", "contract.js"), "utf8");
-  const token = readFileSync(join(sourceRoot, "auth", "token.js"), "utf8");
-  const resetEmail = readFileSync(join(sourceRoot, "auth", "reset-email.js"), "utf8");
-  const mailClient = readFileSync(join(sourceRoot, "integrations", "mail", "client.js"), "utf8");
+  const controller = readFileSync(join(sourceRoot, "controllers/auth.controller.js"), "utf8");
+  const service = readFileSync(join(sourceRoot, "services/auth.service.js"), "utf8");
+  const contract = readFileSync(join(sourceRoot, "contracts/auth.contract.js"), "utf8");
+  const token = readFileSync(join(sourceRoot, "services/auth-token.service.js"), "utf8");
+  const resetEmail = readFileSync(join(sourceRoot, "integrations/mail/password-reset-email.js"), "utf8");
+  const mailClient = readFileSync(join(sourceRoot, "integrations", "mail", "mail.client.js"), "utf8");
 
   assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   for (const capability of [
@@ -404,15 +197,15 @@ test("Auth owns identity, token, profile, and password-reset use cases", () => {
   assert.match(contract, /parseProfileUpdateBody/);
   assert.match(token, /algorithm: "HS256"/);
   assert.match(token, /verifyRefreshableToken/);
-  assert.match(resetEmail, /integrations\/mail\/client\.js/);
+  assert.match(resetEmail, /\.\/mail\.client\.js/);
   assert.doesNotMatch(mailClient, /reset-password|passwordResetToken|prisma/);
   assert.doesNotMatch(mailClient, /console\.(?:log|warn|error)/);
 });
 
 test("Housekeeping owns contract, assignment, lifecycle, and lock orchestration", () => {
-  const controller = readFileSync(join(sourceRoot, "housekeeping", "controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "housekeeping", "contract.js"), "utf8");
-  const service = readFileSync(join(sourceRoot, "housekeeping", "service.js"), "utf8");
+  const controller = readFileSync(join(sourceRoot, "controllers/housekeeping.controller.js"), "utf8");
+  const contract = readFileSync(join(sourceRoot, "contracts/housekeeping.contract.js"), "utf8");
+  const service = readFileSync(join(sourceRoot, "services/housekeeping.service.js"), "utf8");
 
   assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   assert.match(contract, /validateHousekeepingCreate/);
@@ -429,11 +222,11 @@ test("Housekeeping owns contract, assignment, lifecycle, and lock orchestration"
 });
 
 test("Invoice owns accounting and subordinate InvoiceItem transaction behavior", () => {
-  const contract = readFileSync(join(sourceRoot, "invoice", "contract.js"), "utf8");
-  const service = readFileSync(join(sourceRoot, "invoice", "service.js"), "utf8");
-  const itemService = readFileSync(join(sourceRoot, "invoice", "item-service.js"), "utf8");
-  const controllers = ["admin-controller.js", "customer-controller.js", "item-controller.js"]
-    .map((file) => readFileSync(join(sourceRoot, "invoice", file), "utf8"));
+  const contract = readFileSync(join(sourceRoot, "contracts/invoice.contract.js"), "utf8");
+  const service = readFileSync(join(sourceRoot, "services/invoice.service.js"), "utf8");
+  const itemService = readFileSync(join(sourceRoot, "services/invoice-item.service.js"), "utf8");
+  const controllers = ["invoice-admin.controller.js", "invoice.controller.js", "invoice-item.controller.js"]
+    .map((file) => readFileSync(join(sourceRoot, "controllers", file), "utf8"));
 
   for (const controller of controllers)
     assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
@@ -449,12 +242,12 @@ test("Invoice owns accounting and subordinate InvoiceItem transaction behavior",
 });
 
 test("Promotion owns its contract and pricing capability without pass-through layers", () => {
-  const controller = readFileSync(join(sourceRoot, "promotion", "controller.js"), "utf8");
-  const contract = readFileSync(join(sourceRoot, "promotion", "contract.js"), "utf8");
-  const service = readFileSync(join(sourceRoot, "promotion", "service.js"), "utf8");
+  const controller = readFileSync(join(sourceRoot, "controllers/promotion.controller.js"), "utf8");
+  const contract = readFileSync(join(sourceRoot, "contracts/promotion.contract.js"), "utf8");
+  const service = readFileSync(join(sourceRoot, "services/promotion.service.js"), "utf8");
 
   assert.doesNotMatch(controller, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
-  assert.match(controller, /\.\/contract\.js/);
+  assert.match(controller, /contracts\/promotion\.contract\.js/);
   assert.match(contract, /validatePromotion/);
   assert.match(contract, /promotionDataFrom/);
   assert.match(contract, /promotionResponse/);
@@ -465,16 +258,16 @@ test("Promotion owns its contract and pricing capability without pass-through la
 });
 
 test("RoomType owns orchestration while Cloudinary remains an integration adapter", () => {
-  const adminController = readFileSync(join(sourceRoot, "room-type", "admin-controller.js"), "utf8");
-  const publicController = readFileSync(join(sourceRoot, "room-type", "public-controller.js"), "utf8");
-  const service = readFileSync(join(sourceRoot, "room-type", "service.js"), "utf8");
-  const cloudinaryClient = readFileSync(join(sourceRoot, "integrations", "cloudinary", "client.js"), "utf8");
+  const adminController = readFileSync(join(sourceRoot, "controllers/room-type-admin.controller.js"), "utf8");
+  const publicController = readFileSync(join(sourceRoot, "controllers/room-type.controller.js"), "utf8");
+  const service = readFileSync(join(sourceRoot, "services/room-type.service.js"), "utf8");
+  const cloudinaryClient = readFileSync(join(sourceRoot, "integrations", "cloudinary.js"), "utf8");
 
   assert.doesNotMatch(adminController, /integrations\/cloudinary/);
   assert.doesNotMatch(adminController, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   assert.doesNotMatch(publicController, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
-  assert.match(adminController, /\.\/service\.js/);
-  assert.match(service, /\.\.\/integrations\/cloudinary\/client\.js/);
+  assert.match(adminController, /services\/room-type\.service\.js/);
+  assert.match(service, /\.\.\/integrations\/cloudinary\.js/);
   assert.match(service, /uploadRoomTypeImages/);
   assert.match(service, /cleanupCloudinaryImages/);
   assert.doesNotMatch(cloudinaryClient, /prisma|roomType\.(create|update)|\$transaction/);

@@ -9,9 +9,9 @@ import {
   webhookAck,
   webhookError,
 } from "../src/utils/response.js";
-import { list as listRooms } from "../src/room/public-controller.js";
-import { createReceiveSePayWebhook } from "../src/controllers/webhook/sepay.controller.js";
-import { requirePermission } from "../src/middleware/auth.js";
+import { list as listRooms } from "../src/controllers/room.controller.js";
+import { createReceiveSePayWebhook } from "../src/controllers/sepay-webhook.controller.js";
+import { requirePermission } from "../src/middlewares/auth.middleware.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 function response() {
@@ -107,7 +107,7 @@ test("controllers delegate JSON responses to the centralized response layer", as
       `${relativePath} terminates a status response directly`,
     );
 
-    if (relativePath.includes("/webhook/")) {
+    if (/-webhook\.controller\.js$/.test(relativePath)) {
       assert.match(
         source,
         /import\s*\{[^}]*\bwebhook(?:Ack|Error)\b[^}]*\}\s*from\s*["'][^"']*utils\/response\.js["']/s,

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createDashboardAggregateHandlers,
-} from "../src/dashboard/controller.js";
+} from "../src/controllers/dashboard.controller.js";
 import {
   dashboardDateContext,
   dashboardMonthDateRange,
@@ -11,8 +11,8 @@ import {
   getDashboardOverview,
   getDashboardRevenue,
   parseDashboardYearMonth,
-} from "../src/dashboard/query.js";
-import { staffStatsRoutes } from "../src/dashboard/routes.js";
+} from "../src/services/dashboard.service.js";
+import { staffStatsRoutes } from "../src/routes/dashboard.routes.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const now = new Date("2026-09-01T18:30:00.000Z"); // 2026-09-02 in Vietnam

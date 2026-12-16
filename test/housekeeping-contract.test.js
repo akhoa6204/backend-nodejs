@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { swaggerSpec } from "../src/docs/swagger.js";
-import { houseKeepingRoutes } from "../src/housekeeping/routes.js";
+import { houseKeepingRoutes } from "../src/routes/housekeeping.routes.js";
 import { parsePageLimit } from "../src/utils/pagination.js";
 import {
   HOUSEKEEPING_TASK_SELECT,
@@ -16,14 +16,14 @@ import {
   presentHousekeepingTask,
   validateHousekeepingCreate,
   validateHousekeepingUpdate,
-} from "../src/housekeeping/contract.js";
+} from "../src/contracts/housekeeping.contract.js";
 import {
   ensureBookingRoomCompatibility,
   requireEligibleHousekeepingStaff,
   requireHousekeepingBooking,
   requireHousekeepingRoom,
   resolveCurrentHousekeepingStaffId,
-} from "../src/housekeeping/service.js";
+} from "../src/services/housekeeping.service.js";
 
 const now = new Date("2026-09-04T10:00:00.000Z");
 const baseTask = (overrides = {}) => ({
@@ -129,7 +129,7 @@ test("Room Booking and Staff validation uses Node relations without leaking iden
 });
 
 test("controllers consistently select/present responses and use centralized response helpers", async () => {
-  const source = await readFile(new URL("../src/housekeeping/controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/housekeeping.controller.js", import.meta.url), "utf8");
   for (const operation of ["list", "listMine", "getById", "create", "update"])
     assert.match(source, new RegExp(`export (?:async )?function ${operation}\\(`));
   assert.match(source, /select: HOUSEKEEPING_TASK_SELECT/g);
@@ -188,8 +188,8 @@ test("current Staff identity is resolved only from authenticated User", async ()
 });
 
 test("canonical staff routes mount once and register me before the id parameter", async () => {
-  const routeAggregator = await readFile(new URL("../src/routes.js", import.meta.url), "utf8");
-  const routes = await readFile(new URL("../src/housekeeping/routes.js", import.meta.url), "utf8");
+  const routeAggregator = await readFile(new URL("../src/routes/index.js", import.meta.url), "utf8");
+  const routes = await readFile(new URL("../src/routes/housekeeping.routes.js", import.meta.url), "utf8");
   assert.match(routeAggregator, /\["\/api\/staff\/housekeepings", houseKeepingRoutes\]/);
   const registeredPaths = houseKeepingRoutes.stack.filter((layer) => layer.route).map((layer) => layer.route.path);
   assert.equal(registeredPaths.indexOf("/me") < registeredPaths.indexOf("/:id"), true);

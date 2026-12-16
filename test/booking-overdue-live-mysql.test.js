@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
-import { runBookingOverdueSweep, resetBookingOverdueSchedulerForTests } from "../src/jobs/bookingOverdue.job.js";
-import { cancelBooking } from "../src/booking/cancellation-service.js";
-import { checkInBooking } from "../src/booking/stay-service.js";
-import { resolveOverdueBookingNoShow } from "../src/booking/no-show-service.js";
+import { prisma } from "../src/config/prisma.js";
+import { runBookingOverdueSweep, resetBookingOverdueSchedulerForTests } from "../src/jobs/booking-overdue.job.js";
+import { cancelBooking } from "../src/services/booking/cancel.service.js";
+import { checkInBooking } from "../src/services/booking/stay.service.js";
+import { resolveOverdueBookingNoShow } from "../src/services/booking/no-show.service.js";
 
 const live = process.env.RUN_LIVE_MYSQL_BOOKING_OVERDUE === "1";
 const liveTest = (name, fn) => test(name, { skip: !live }, fn);

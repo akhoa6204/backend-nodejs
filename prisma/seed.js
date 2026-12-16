@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { prisma } from "../src/lib/prisma.js";
+import { prisma } from "../src/config/prisma.js";
 
 export const SEED_ACCOUNTS = Object.freeze([
   {

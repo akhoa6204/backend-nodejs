@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
-import { authoritativeCheckInInstant, isAutomaticRefundEligible } from "../src/booking/cancellation-service.js";
-import { calculateOriginalPaymentRefundableBalance, claimQueuedRefund, reserveCancellationRefundsInTransaction } from "../src/payment/refund.js";
+import { authoritativeCheckInInstant, isAutomaticRefundEligible } from "../src/services/booking/cancel.service.js";
+import { calculateOriginalPaymentRefundableBalance, claimQueuedRefund, reserveCancellationRefundsInTransaction } from "../src/services/payment/refund.service.js";
 
 const money = (value) => new Prisma.Decimal(value);
 

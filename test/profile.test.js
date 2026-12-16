@@ -3,19 +3,19 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import bcrypt from "bcryptjs";
 
-import { prisma } from "../src/lib/prisma.js";
+import { prisma } from "../src/config/prisma.js";
 import {
   changePassword,
   me,
   updateAccount,
-} from "../src/auth/controller.js";
-import { authRouter, meRouter } from "../src/auth/routes.js";
+} from "../src/controllers/auth.controller.js";
+import { authRouter, meRouter } from "../src/routes/auth.routes.js";
 import {
   canonicalUserRole,
   parseDateOnly,
   presentUser,
   SAFE_USER_SELECT,
-} from "../src/auth/contract.js";
+} from "../src/contracts/auth.contract.js";
 import { swaggerSpec } from "../src/docs/swagger.js";
 
 const customer = {
@@ -243,7 +243,7 @@ test("OpenAPI exposes canonical profile routes only", () => {
 });
 
 test("profile controller uses centralized response helpers and does not log secrets", async () => {
-  const source = await readFile(new URL("../src/auth/controller.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/controllers/auth.controller.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /res\.(?:json|send)\s*\(|res\.status\([^)]*\)\.json\s*\(/);
   assert.doesNotMatch(source, /logger\.(?:error|info|warn|debug)\([^\n]*(?:currentPassword|newPassword|passwordHash)/);
 });

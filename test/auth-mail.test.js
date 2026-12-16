@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { mailer } from "../src/integrations/mail/client.js";
-import { sendResetPasswordEmail } from "../src/auth/reset-email.js";
+import { mailer } from "../src/integrations/mail/mail.client.js";
+import { sendResetPasswordEmail } from "../src/integrations/mail/password-reset-email.js";
 import {
   createPasswordResetRequest,
   replacePasswordFromReset,
-} from "../src/auth/service.js";
+} from "../src/services/auth.service.js";
 
 test("mail integration retains configured SMTP mechanics without exposing credentials", async () => {
   assert.equal(typeof mailer.sendMail, "function");
-  const source = await readFile(new URL("../src/integrations/mail/client.js", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/integrations/mail/mail.client.js", import.meta.url), "utf8");
   assert.match(source, /nodemailer\.createTransport/);
   assert.match(source, /secure: false/);
   assert.doesNotMatch(source, /console\.(?:log|warn|error)/);

@@ -5,7 +5,7 @@ import {
   createOwnedReview,
   createOwnedReviewInTransaction,
   parseReviewCreateBody,
-} from "../src/review/service.js";
+} from "../src/services/review.service.js";
 
 const input = parseReviewCreateBody({
   overall: 5,

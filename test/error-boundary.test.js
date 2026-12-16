@@ -5,7 +5,7 @@ import {
   apiNotFound,
   globalErrorHandler,
   isMalformedJsonError,
-} from "../src/middleware/error.js";
+} from "../src/middlewares/error.middleware.js";
 
 function response({ headersSent = false } = {}) {
   const state = { headersSent };

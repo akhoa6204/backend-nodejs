@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Prisma } from "@prisma/client";
-import { prisma } from "../src/lib/prisma.js";
-import * as bookingReadController from "../src/booking/controller.js";
-import * as customerInvoiceController from "../src/invoice/customer-controller.js";
+import { prisma } from "../src/config/prisma.js";
+import * as bookingReadController from "../src/controllers/booking.controller.js";
+import * as customerInvoiceController from "../src/controllers/invoice.controller.js";
 import {
   bookingPaginationMeta,
   bookingReadInclude,
   presentBooking,
-} from "../src/booking/contract.js";
-import { adminBookingsRouter, bookingsRouter } from "../src/booking/routes.js";
-import { customerInvoiceRoutes } from "../src/invoice/routes.js";
+} from "../src/contracts/booking.contract.js";
+import { adminBookingsRouter, bookingsRouter } from "../src/routes/booking.routes.js";
+import { customerInvoiceRoutes } from "../src/routes/invoice.routes.js";
 
 const money = (value) => new Prisma.Decimal(value);
 

@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 
-import { prisma } from "../src/lib/prisma.js";
-import { presentHousekeepingTask } from "../src/housekeeping/contract.js";
+import { prisma } from "../src/config/prisma.js";
+import { presentHousekeepingTask } from "../src/contracts/housekeeping.contract.js";
 import {
   updateHousekeepingTask,
   updateHousekeepingTaskInTransaction,
-} from "../src/housekeeping/service.js";
+} from "../src/services/housekeeping.service.js";
 
 const LIVE = process.env.RUN_LIVE_MYSQL_HOUSEKEEPING_COMPLETION === "1";
 const liveTest = (name, fn) => test(name, { skip: !LIVE }, fn);
