@@ -22,9 +22,9 @@ test("Swagger covers every mounted API/provider operation and no nonexistent rou
   assert.ok(actual.size > 0);
   assert.deepEqual([...documentedApi].sort(), [...actual].sort());
   assert.ok(documented.has("GET /health"));
-  assert.equal(actual.size, 115);
-  assert.equal(documentedApi.size, 115);
-  assert.equal(documented.size, 116);
+  assert.equal(actual.size, 117);
+  assert.equal(documentedApi.size, 117);
+  assert.equal(documented.size, 118);
   assert.equal(
     [...documented].filter((operation) => {
       const [method, path] = operation.split(" ");

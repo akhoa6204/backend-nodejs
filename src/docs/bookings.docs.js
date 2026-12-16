@@ -45,6 +45,19 @@ export const bookingSchemas = {
   BookingCancelRequest: { type: "object", required: ["reason"], additionalProperties: false, properties: { reason: { type: "string", minLength: 1 } } },
   BookingReassignmentRequest: { type: "object", required: ["roomId"], additionalProperties: false, properties: { roomId: { type: "integer", minimum: 1, description: "The only field accepted by generic staff Booking PATCH." } } },
   AdminBookingPatchRequest: ref("BookingReassignmentRequest"),
+  StayExtensionRequest: { type: "object", required: ["checkOut"], additionalProperties: false, properties: { checkOut: { type: "string", format: "date", description: "New check-out date, after the current one and at most 30 nights later." }, roomId: { type: "integer", minimum: 1, nullable: true, description: "Move to this same-type room when the current room is booked for the extra nights." } } },
+  StayExtensionPreview: {
+    type: "object",
+    required: ["bookingId", "roomId", "currentCheckOutDate", "newCheckOutDate", "extraNights", "unitPrice", "amount", "currentRoomAvailable", "conflict", "alternatives"],
+    properties: {
+      bookingId: { type: "integer" }, roomId: { type: "integer" },
+      currentCheckOutDate: { type: "string", format: "date" }, newCheckOutDate: { type: "string", format: "date" },
+      extraNights: { type: "integer" }, unitPrice: { type: "number" }, amount: { type: "number", description: "unitPrice x extraNights, before taxes and fees." },
+      currentRoomAvailable: { type: "boolean" },
+      conflict: { type: "object", nullable: true, properties: { bookingCode: { type: "string" }, guestName: { type: "string" }, checkInDate: { type: "string", format: "date" } } },
+      alternatives: { type: "array", description: "Same-type VACANT_CLEAN rooms free from today until the new check-out. Empty when the current room is available.", items: { type: "object", properties: { id: { type: "integer" }, name: { type: "string", nullable: true }, status: { type: "string" } } } },
+    },
+  },
   BookingCreated: ref("BookingResponse"),
   AdminBookingCreated: ref("BookingResponse"),
 };
@@ -68,6 +81,9 @@ const staffConfirm = { patch: { tags: ["Bookings — Staff"], security: bearerSe
 const staffCheckIn = { patch: { tags: ["Bookings — Staff"], security: bearerSecurity, description: protectedDescription("BOOKING_UPDATE", "CONFIRMED or OVERDUE becomes CHECKED_IN only when successful DEPOSIT + ROOM_PAYMENT covers ROOM items minus Invoice discount. Room becomes OCCUPIED_CLEAN."), parameters: [id], responses: { 200: ok(), ...staffMutationErrors("Invalid ID/status or insufficient eligible Room payment") } } };
 const staffCheckOut = { patch: { tags: ["Bookings — Staff"], security: bearerSecurity, description: protectedDescription("BOOKING_UPDATE", "CHECKED_IN becomes CHECKED_OUT only with a DONE inspection and fully paid Invoice. Invoice becomes DONE, Room VACANT_DIRTY, and one PENDING CLEANING task is created."), parameters: [id], responses: { 200: ok(), ...staffMutationErrors("Invalid ID/status, inspection incomplete, Invoice underpaid, or duplicate cleaning task") } } };
 const staffCancel = { patch: { tags: ["Bookings — Staff"], security: bearerSecurity, description: protectedDescription("BOOKING_UPDATE", "Cancels PENDING, CONFIRMED, or OVERDUE and attributes the reason to the authenticated staff User. Invoice becomes CANCELLED; quota and history remain unchanged."), parameters: [id], requestBody: jsonBody("BookingCancelRequest", { reason: "Hotel operation" }), responses: { 200: ok(), ...staffMutationErrors("Invalid ID, blank reason, repeated cancellation, or invalid lifecycle state") } } };
+const checkOutQuery = { name: "checkOut", in: "query", required: true, description: "Requested new check-out date.", schema: { type: "string", format: "date" }, example: "2026-12-15" };
+const staffExtensionPreview = { get: { tags: ["Bookings — Staff"], security: bearerSecurity, description: protectedDescription("BOOKING_READ", "Checks a stay extension for a CHECKED_IN booking: extra nights, room price, whether the current room is free, and same-type rooms to move to if it is not."), parameters: [id, checkOutQuery], responses: { 200: responses({ data: ref("StayExtensionPreview") })[200], ...errors([[400, "Invalid ID/date or booking is not CHECKED_IN"], [401, "Unauthenticated"], [403, "Missing BOOKING_READ"], [404, "Booking not found"], [500, "Internal server error"]]) } } };
+const staffExtend = { patch: { tags: ["Bookings — Staff"], security: bearerSecurity, description: protectedDescription("BOOKING_UPDATE", "Extends a CHECKED_IN stay to a later check-out and adds the extra nights to the invoice as a ROOM item. With roomId, the guest moves now to that same-type room (old room becomes VACANT_DIRTY with a cleaning task)."), parameters: [id], requestBody: jsonBody("StayExtensionRequest", { checkOut: "2026-12-15" }), responses: { 200: ok(), ...staffMutationErrors("Invalid ID/body/date, booking not CHECKED_IN, or different room type", "Current or target room is booked for the extra nights, or the invoice is closed") } } };
 const staffNoShow = { patch: { tags: ["Bookings — Staff"], security: bearerSecurity, description: protectedDescription("BOOKING_UPDATE", "Manually resolves OVERDUE to NO_SHOW without financial, Room, Housekeeping, email, or socket side effects. Also requires ADMIN, MANAGER, or RECEPTIONIST role."), parameters: [id], responses: { 200: ok(), ...staffMutationErrors("Invalid ID or Booking is not OVERDUE") } } };
 
 export const bookingPaths = {
@@ -84,4 +100,6 @@ export const bookingPaths = {
   "/api/staff/bookings/{id}/check-out": staffCheckOut,
   "/api/staff/bookings/{id}/cancel": staffCancel,
   "/api/staff/bookings/{id}/no-show": staffNoShow,
+  "/api/staff/bookings/{id}/extension": staffExtensionPreview,
+  "/api/staff/bookings/{id}/extend": staffExtend,
 };

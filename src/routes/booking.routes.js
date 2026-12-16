@@ -15,6 +15,8 @@ import {
   cancelStaffBooking,
   reassignStaffBooking,
   markStaffBookingNoShow,
+  previewStaffBookingExtension,
+  extendStaffBookingStay,
 } from "../controllers/booking.controller.js";
 
 export const bookingsRouter = Router();
@@ -30,6 +32,8 @@ adminBookingsRouter.post("/", auth(true), requirePermission("BOOKING_CREATE"), c
 adminBookingsRouter.patch("/:id/confirm", auth(true), requirePermission("BOOKING_UPDATE"), confirmStaffBooking);
 adminBookingsRouter.patch("/:id/check-in", auth(true), requirePermission("BOOKING_UPDATE"), checkInStaffBooking);
 adminBookingsRouter.patch("/:id/check-out", auth(true), requirePermission("BOOKING_UPDATE"), checkOutStaffBooking);
+adminBookingsRouter.get("/:id/extension", auth(true), requirePermission("BOOKING_READ"), previewStaffBookingExtension);
+adminBookingsRouter.patch("/:id/extend", auth(true), requirePermission("BOOKING_UPDATE"), extendStaffBookingStay);
 adminBookingsRouter.patch("/:id/cancel", auth(true), requirePermission("BOOKING_UPDATE"), cancelStaffBooking);
 adminBookingsRouter.patch(
   "/:id/no-show",

@@ -6,6 +6,7 @@ import { createAtomicBooking, mapBookingCreationError } from "../services/bookin
 import { mapBookingNoShowResolutionError, resolveOverdueBookingNoShow } from "../services/booking/no-show.service.js";
 import * as bookingReads from "../services/booking/read.service.js";
 import { mapBookingReassignmentError, reassignBookingRoom } from "../services/booking/reassign.service.js";
+import { extendStay, mapStayExtensionError, previewStayExtension } from "../services/booking/extend.service.js";
 import {
   checkInBooking,
   checkOutBooking,
@@ -59,6 +60,16 @@ export const reassignStaffBooking = asyncHandler(async function reassignStaffBoo
   const booking = await reassignBookingRoom(prisma, { bookingId: req.params.id, body: req.body });
   return success(res, presentBooking(booking), "Booking Room reassigned successfully", 200);
 }, { mapError: mapBookingReassignmentError });
+
+export const previewStaffBookingExtension = asyncHandler(async function previewStaffBookingExtension(req, res) {
+  const preview = await previewStayExtension(prisma, { bookingId: req.params.id, checkOut: req.query.checkOut });
+  return success(res, preview, "OK", 200);
+}, { mapError: mapStayExtensionError });
+
+export const extendStaffBookingStay = asyncHandler(async function extendStaffBookingStay(req, res) {
+  const booking = await extendStay(prisma, { bookingId: req.params.id, body: req.body });
+  return success(res, presentBooking(booking), "Stay extended successfully", 200);
+}, { mapError: mapStayExtensionError });
 
 export const markStaffBookingNoShow = asyncHandler(async function markStaffBookingNoShow(req, res) {
   const booking = await resolveOverdueBookingNoShow(prisma, req.params.id);
