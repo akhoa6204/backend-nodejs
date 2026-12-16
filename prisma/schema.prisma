@@ -595,3 +595,30 @@ enum MaintenanceStatus {
   DONE
   CANCELLED
 }
+
+enum GuestIdType {
+  CCCD
+  PASSPORT
+}
+
+/// Guest profile merged from bookings by phone or email. Walk-in guests get
+/// one too, so it is separate from the online Customer account.
+model GuestProfile {
+  id          Int          @id @default(autoincrement())
+  fullName    String       @map("full_name") @db.VarChar(120)
+  phone       String?      @db.VarChar(30)
+  phoneKey    String?      @unique @map("phone_key") @db.VarChar(20)
+  email       String?      @db.VarChar(191)
+  idType      GuestIdType? @map("id_type")
+  idNumber    String?      @map("id_number") @db.VarChar(30)
+  dob         DateTime?    @db.Date
+  nationality String?      @db.VarChar(60)
+  address     String?      @db.VarChar(255)
+  tags        Json
+  note        String?      @db.Text
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@index([email])
+  @@index([createdAt])
+}

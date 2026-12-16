@@ -28,3 +28,10 @@ export const webhookError = (res, code = 500) =>
     success: false,
     message: "Internal server error",
   });
+
+/** A downloadable file such as a CSV export. */
+export const attachment = (res, body, { filename, contentType }) => {
+  res.setHeader("Content-Type", contentType);
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  return res.status(200).send(body);
+};

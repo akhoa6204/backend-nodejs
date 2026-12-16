@@ -21,6 +21,7 @@ const RESOURCES = [
   "REVIEW",
   "SETTING",
   "MAINTENANCE",
+  "GUEST",
 ];
 const FOCUSED_PERMISSIONS = ["REFUND_CREATE", "REFUND_UPDATE"];
 
@@ -51,6 +52,7 @@ const receptionPermissions = [
   "STAFF_SHIFT_ASSIGNMENT_READ",
   "SETTING_READ",
   "MAINTENANCE_CREATE", "MAINTENANCE_READ", "MAINTENANCE_UPDATE",
+  "GUEST_CREATE", "GUEST_READ", "GUEST_UPDATE",
 ];
 
 const housekeepingPermissions = [
