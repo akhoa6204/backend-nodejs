@@ -1,5 +1,5 @@
+import { env } from "./config/env.js";
 import { app } from "./app.js";
-import dotenv from "dotenv";
 import { prisma } from "./config/prisma.js";
 import { initSocket } from "./integrations/realtime/socket.js";
 import http from "http";
@@ -8,8 +8,7 @@ import { startBookingOverdueScheduler } from "./jobs/booking-overdue.job.js";
 import { startPaymentExpirationScheduler } from "./jobs/payment-expiration.job.js";
 import logger from "./utils/logger.js";
 
-dotenv.config();
-const PORT = process.env.PORT || 3001;
+const PORT = env.port;
 
 async function main() {
   await prisma.$queryRaw`SELECT 1`;

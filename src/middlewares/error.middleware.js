@@ -1,5 +1,6 @@
 import { bad } from "../utils/response.js";
 import baseLogger from "../utils/logger.js";
+import { isAppError } from "../utils/app-error.js";
 
 const logger = baseLogger.child({ module: "GlobalErrorBoundary" });
 
@@ -22,6 +23,9 @@ export function globalErrorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
   if (isMalformedJsonError(error)) {
     return bad(res, "Invalid JSON body", 400);
+  }
+  if (isAppError(error) && error.status < 500) {
+    return bad(res, error.message, error.status, error.details ?? null);
   }
 
   logger.error({

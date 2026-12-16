@@ -3,6 +3,18 @@
   "version": "0.1.0",
   "type": "module",
   "main": "src/server.js",
+  "imports": {
+    "#config/*": "./src/config/*",
+    "#constants/*": "./src/constants/*",
+    "#contracts/*": "./src/contracts/*",
+    "#controllers/*": "./src/controllers/*",
+    "#integrations/*": "./src/integrations/*",
+    "#jobs/*": "./src/jobs/*",
+    "#middlewares/*": "./src/middlewares/*",
+    "#routes/*": "./src/routes/*",
+    "#services/*": "./src/services/*",
+    "#utils/*": "./src/utils/*"
+  },
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
