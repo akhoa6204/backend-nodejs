@@ -39,6 +39,9 @@ export function sendError(req, res, error) {
     path: req?.originalUrl,
     userId: req?.user?.id,
   }, "Unhandled application error");
+  if (isAppError(error) && error.expose) {
+    return bad(res, error.message, error.status, error.details ?? null);
+  }
   return bad(res, "Internal server error", 500);
 }
 

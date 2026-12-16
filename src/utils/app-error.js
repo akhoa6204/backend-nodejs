@@ -5,11 +5,13 @@
  *   throw new AppError("BOOKING_NOT_FOUND", "Booking not found", 404);
  */
 export class AppError extends Error {
-  constructor(code, message, status = 400, { details, cause } = {}) {
+  constructor(code, message, status = 400, { details, cause, expose } = {}) {
     super(message, cause ? { cause } : undefined);
     this.name = "AppError";
     this.code = code;
     this.status = status;
+    // 5xx messages are hidden from clients unless explicitly exposed.
+    this.expose = expose ?? status < 500;
     if (details !== undefined) this.details = details;
   }
 }
