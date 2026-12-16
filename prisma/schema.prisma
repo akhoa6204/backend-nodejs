@@ -312,6 +312,7 @@ model Invoice {
   items             InvoiceItem[]
   payments          Payment[]
   invoicePromotions InvoicePromotion[]
+  eInvoice          EInvoice?
 
   @@index([bookingId])
 }
@@ -621,4 +622,44 @@ model GuestProfile {
 
   @@index([email])
   @@index([createdAt])
+}
+
+enum EInvoiceBuyerType {
+  PERSONAL
+  COMPANY
+}
+
+/// VAT invoice details recorded for an invoice. One per invoice; the number is
+/// sequential (0000001...). Sending to an e-invoice provider is not wired yet.
+model EInvoice {
+  id          Int               @id @default(autoincrement())
+  invoiceId   Int               @unique @map("invoice_id")
+  number      String            @unique @db.VarChar(16)
+  series      String            @db.VarChar(16)
+  buyerType   EInvoiceBuyerType @map("buyer_type")
+  buyerName   String            @map("buyer_name") @db.VarChar(160)
+  taxCode     String?           @map("tax_code") @db.VarChar(20)
+  address     String?           @db.VarChar(255)
+  email       String?           @db.VarChar(191)
+  amount      Decimal           @db.Decimal(12, 2)
+  issuedById  Int?              @map("issued_by_id")
+  issuedAt    DateTime          @default(now()) @map("issued_at")
+  invoice     Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+}
+
+/// End-of-shift cash count at the cashier desk.
+model CashierShiftClose {
+  id           Int      @id @default(autoincrement())
+  businessDate DateTime @map("business_date") @db.Date
+  openingCash  Decimal  @map("opening_cash") @db.Decimal(12, 2)
+  cashIn       Decimal  @map("cash_in") @db.Decimal(12, 2)
+  cashOut      Decimal  @map("cash_out") @db.Decimal(12, 2)
+  expectedCash Decimal  @map("expected_cash") @db.Decimal(12, 2)
+  countedCash  Decimal  @map("counted_cash") @db.Decimal(12, 2)
+  difference   Decimal  @db.Decimal(12, 2)
+  note         String?  @db.VarChar(255)
+  closedById   Int?     @map("closed_by_id")
+  closedAt     DateTime @default(now()) @map("closed_at")
+
+  @@index([businessDate])
 }
