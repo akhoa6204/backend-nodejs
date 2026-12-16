@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { quoteStay } from "../pricing.service.js";
 import { BLOCKING_BOOKING_STATUSES } from "../../constants/booking.constants.js";
 import { bookingReadInclude } from "../../presenters/booking.presenter.js";
 import { BookingDomainError, parseBookingId } from "../../validators/booking.validator.js";
@@ -126,7 +127,10 @@ export async function previewStayExtension(client, { bookingId, checkOut, now = 
     bookingId: id, roomId: booking.roomId, from: booking.checkOut, to: newCheckOut,
   });
   const alternatives = conflict ? await findAlternativeRooms(client, { booking, newCheckOut, now }) : [];
-  const unitPrice = toMoney(booking.room.roomType.basePrice, "roomType.basePrice");
+  const quote = await quoteStay(client, {
+    roomType: booking.room.roomType, checkIn: booking.checkOut, checkOut: newCheckOut, channel: "FRONT_DESK", bookedAt: now, withStayRules: false,
+  });
+  const unitPrice = toMoney(quote.unitPrice, "pricing.unitPrice");
   return {
     bookingId: id,
     roomId: booking.roomId,
@@ -187,10 +191,14 @@ export async function extendStayInTransaction(tx, { bookingId, checkOut, roomId 
     await tx.booking.update({ where: { id }, data: { checkOut } });
   }
 
+  // Extra nights follow the rate sheet (hand-set prices, weekend/season rules).
+  const quote = await quoteStay(tx, {
+    roomType: booking.room.roomType, checkIn: previousCheckOut, checkOut, channel: "FRONT_DESK", withStayRules: false,
+  });
   await createRoomInvoiceItem(tx, {
     invoiceId: booking.invoice.id,
     nights: extraNights,
-    unitPrice: booking.room.roomType.basePrice,
+    unitPrice: quote.unitPrice,
     description: `Stay extension ${dateOnly(previousCheckOut)} to ${dateOnly(checkOut)} (${extraNights} night${extraNights === 1 ? "" : "s"})`,
   });
   await recalculateInvoice(tx, booking.invoice.id);

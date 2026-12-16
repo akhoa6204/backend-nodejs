@@ -19,6 +19,7 @@ model RoomType {
   rooms       Room[]
   amenities   RoomTypeAmenity[]
   images      RoomTypeImage[]
+  rates       RoomRate[]
 
   @@index([name])
 }
@@ -662,4 +663,42 @@ model CashierShiftClose {
   closedAt     DateTime @default(now()) @map("closed_at")
 
   @@index([businessDate])
+}
+
+enum PricingRuleType {
+  WEEKEND
+  SEASON
+  LONG_STAY
+  EARLY_BIRD
+  LAST_MINUTE
+}
+
+/// Price set by hand for one room type on one night. Replaces the base price
+/// and the date rules for that night.
+model RoomRate {
+  id          Int      @id @default(autoincrement())
+  roomTypeId  Int      @map("room_type_id")
+  date        DateTime @db.Date
+  price       Decimal  @db.Decimal(10, 2)
+  updatedById Int?     @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  roomType    RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([roomTypeId, date])
+  @@index([date])
+}
+
+/// Automatic price adjustment. WEEKEND and SEASON change nightly prices;
+/// LONG_STAY, EARLY_BIRD and LAST_MINUTE change the whole stay.
+/// `conditions` holds the type's settings, see validators/pricing.validator.js.
+model PricingRule {
+  id                Int             @id @default(autoincrement())
+  name              String          @db.VarChar(80)
+  type              PricingRuleType
+  adjustmentPercent Decimal         @map("adjustment_percent") @db.Decimal(5, 2)
+  conditions        Json
+  channels          Json
+  isActive          Boolean         @default(true) @map("is_active")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
 }

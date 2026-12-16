@@ -1,4 +1,5 @@
 import { prisma } from "../config/prisma.js";
+import { quoteStay } from "./pricing.service.js";
 import { promotionResponse } from "../presenters/promotion.presenter.js";
 import { resolvePromotionForBooking } from "./promotion.service.js";
 import * as DateUtils from "../utils/date.js";
@@ -187,13 +188,17 @@ export async function quoteRoom({ checkIn, checkOut, promoCode, roomId } = {}) {
 
   const nights = DateUtils.computeNight(startDate, endDate);
   const base = Number(room.roomType.basePrice);
-  const totalBefore = base * nights;
+  const stay = await quoteStay(prisma, { roomType: room.roomType, checkIn: startDate, checkOut: endDate, channel: "WEBSITE" });
+  const totalBefore = stay.subtotal;
   const pricing = await resolvePromotionForBooking({ totalBefore, promoCode, now: new Date() });
   if (pricing.reason) throw new AppError("PROMOTION_REJECTED", pricing.reason, 400);
 
   return {
     nights,
     basePrice: base,
+    nightlyRates: stay.nights.map(({ date, price, source }) => ({ date, price, source })),
+    unitPrice: stay.unitPrice,
+    stayRules: stay.stayRules,
     subtotal: totalBefore,
     autoDiscount: pricing.autoDiscount,
     totalDiscount: pricing.discountAmount,
