@@ -5,11 +5,11 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { parsePageLimit } from "../utils/pagination.js";
 import { success } from "../utils/response.js";
 
-export const quote = asyncHandler(async (req, res) => {
+export const quote = asyncHandler(async function quote(req, res) {
   return success(res, await roomService.quoteRoom(req.body || {}));
 });
 
-export const list = asyncHandler(async (req, res) => {
+export const list = asyncHandler(async function list(req, res) {
   const { roomTypeId, q } = req.query;
   const parsedRoomTypeId = roomTypeId === undefined ? null : Number(roomTypeId);
   if (roomTypeId !== undefined && !(Number.isInteger(parsedRoomTypeId) && parsedRoomTypeId > 0)) {
@@ -25,6 +25,6 @@ export const list = asyncHandler(async (req, res) => {
   return success(res, items, "OK", 200, pagination);
 });
 
-export const getById = asyncHandler(async (req, res) => {
+export const getById = asyncHandler(async function getById(req, res) {
   return success(res, await roomService.getPublicRoom(req.params.id));
 });
