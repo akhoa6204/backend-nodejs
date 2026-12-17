@@ -177,6 +177,25 @@ export async function createShiftRequest(client, { userId, input, now = new Date
   return (await presentRequests(client, [created]))[0];
 }
 
+/**
+ * Colleagues a staff member can swap with: same position, active, with their
+ * assignments from today for the next `days` days (to pick one to exchange).
+ */
+export async function listSwapColleagues(client, { userId, days = 31, now = new Date() }) {
+  const staff = await staffOfUser(client, userId);
+  const from = hotelToday(now);
+  const to = new Date(from.getTime() + days * 86_400_000);
+  const colleagues = await client.staff.findMany({
+    where: { id: { not: staff.id }, position: staff.position, user: { is: { isActive: true, type: "STAFF" } } },
+    select: {
+      id: true, position: true, user: { select: { fullName: true } },
+      shiftAssignments: { where: { workDate: { gte: from, lte: to } }, select: ASSIGNMENT_SELECT, orderBy: [{ workDate: "asc" }] },
+    },
+    orderBy: { id: "asc" },
+  });
+  return colleagues.map((row) => ({ ...presentStaff(row), assignments: row.shiftAssignments.map(presentAssignment) }));
+}
+
 async function loadRequest(client, id) {
   const request = await client.shiftRequest.findUnique({ where: { id }, include: REQUEST_INCLUDE });
   if (!request) fail(404, "Shift request not found");

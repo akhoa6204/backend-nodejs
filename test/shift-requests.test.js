@@ -100,3 +100,19 @@ test("requester can cancel; staff only see their own requests, managers see all"
   assert.equal((await cancelShiftRequest(client, { id: swap.id, userId: 100 })).status, "CANCELLED");
   await assert.rejects(respondToShiftRequest(client, { id: swap.id, userId: 101, accept: true }), /không còn chờ/);
 });
+
+test("swap colleagues: same position only, with their upcoming assignments", async () => {
+  const { listSwapColleagues } = await import("../src/services/shift-request.service.js");
+  let args;
+  const client = {
+    staff: {
+      findFirst: async () => ({ id: 10, position: "RECEPTIONIST" }),
+      findMany: async (query) => { args = query; return [{ id: 11, position: "RECEPTIONIST", user: { fullName: "Bình" }, shiftAssignments: [{ id: 2, workDate: new Date("2027-01-11T00:00:00Z"), shift: { id: 2, code: "AFTERNOON", name: "Chiều", startTime: new Date(Date.UTC(1970, 0, 1, 14)), endTime: new Date(Date.UTC(1970, 0, 1, 22)) } }] }]; },
+    },
+  };
+  const rows = await listSwapColleagues(client, { userId: 100, now: new Date("2027-01-05T03:00:00Z") });
+  assert.equal(args.where.position, "RECEPTIONIST");
+  assert.deepEqual(args.where.id, { not: 10 });
+  assert.equal(rows[0].fullName, "Bình");
+  assert.equal(rows[0].assignments[0].shift.startTime, "14:00:00");
+});
