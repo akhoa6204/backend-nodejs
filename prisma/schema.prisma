@@ -58,18 +58,19 @@ model RoomTypeAmenity {
 }
 
 model Room {
-  id                 Int                 @id @default(autoincrement())
-  name               String?
-  roomTypeId         Int                 @map("room_type_id")
-  status             Room_status         @default(VACANT_CLEAN)
-  isActive           Boolean             @default(true) @map("is_active")
-  createdAt          DateTime            @default(now()) @map("created_at")
-  updatedAt          DateTime            @updatedAt @map("updated_at")
-  bookings           Booking[]
-  roomType           RoomType            @relation(fields: [roomTypeId], references: [id])
-  housekeepingTasks  HousekeepingTask[]
-  maintenanceTickets MaintenanceTicket[]
-  guestRequests      GuestRequest[]
+  id                   Int                   @id @default(autoincrement())
+  name                 String?
+  roomTypeId           Int                   @map("room_type_id")
+  status               Room_status           @default(VACANT_CLEAN)
+  isActive             Boolean               @default(true) @map("is_active")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  bookings             Booking[]
+  roomType             RoomType              @relation(fields: [roomTypeId], references: [id])
+  housekeepingTasks    HousekeepingTask[]
+  maintenanceTickets   MaintenanceTicket[]
+  guestRequests        GuestRequest[]
+  maintenanceSchedules MaintenanceSchedule[]
 
   @@index([roomTypeId])
   @@index([status])
@@ -591,10 +592,50 @@ model MaintenanceTicket {
   createdAt      DateTime            @default(now()) @map("created_at")
   updatedAt      DateTime            @updatedAt @map("updated_at")
 
-  room Room? @relation(fields: [roomId], references: [id])
+  /// Set when the ticket was created by a recurring maintenance schedule.
+  scheduleId Int? @map("schedule_id")
+
+  room     Room?                @relation(fields: [roomId], references: [id])
+  schedule MaintenanceSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  photos   MaintenancePhoto[]
 
   @@index([status, createdAt])
   @@index([roomId, status])
+}
+
+/// Photo of the issue, stored on Cloudinary.
+model MaintenancePhoto {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int      @map("ticket_id")
+  url       String   @db.VarChar(500)
+  publicId  String   @map("public_id") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ticket MaintenanceTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
+/// Recurring maintenance (for example air-conditioner cleaning every 90 days).
+/// A daily job opens a ticket when nextDueAt arrives, then moves nextDueAt on.
+model MaintenanceSchedule {
+  id           Int                 @id @default(autoincrement())
+  roomId       Int?                @map("room_id")
+  location     String?             @db.VarChar(120)
+  category     String              @db.VarChar(60)
+  description  String              @db.Text
+  priority     MaintenancePriority @default(MEDIUM)
+  intervalDays Int                 @map("interval_days")
+  nextDueAt    DateTime            @map("next_due_at") @db.Date
+  isActive     Boolean             @default(true) @map("is_active")
+  createdById  Int?                @map("created_by_id")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  room    Room?               @relation(fields: [roomId], references: [id])
+  tickets MaintenanceTicket[]
+
+  @@index([isActive, nextDueAt])
 }
 
 /// A guest's request during the stay (extra towels, room cleaning, repair, food...).

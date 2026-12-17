@@ -37,6 +37,22 @@ export async function uploadRoomTypeImage(file) {
   });
 }
 
+/** Upload an issue photo for a maintenance ticket. */
+export async function uploadMaintenancePhoto(file) {
+  configure();
+  return new Promise((resolve, reject) => {
+    const stream = client.uploader.upload_stream(
+      { folder: "maintenance", resource_type: "image" },
+      (error, result) => {
+        if (error || !result?.secure_url || !result?.public_id)
+          return reject(error || new Error("CLOUDINARY_UPLOAD_INVALID_RESPONSE"));
+        resolve({ url: result.secure_url, publicId: result.public_id });
+      },
+    );
+    stream.end(file.buffer);
+  });
+}
+
 export async function deleteCloudinaryImage(publicId) {
   if (!publicId) return false;
   configure();
