@@ -383,7 +383,8 @@ model Service {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  invoiceItems InvoiceItem[]
+  invoiceItems    InvoiceItem[]
+  inspectionItems InspectionItem[]
 
   @@index([name])
   @@index([type])
@@ -432,9 +433,10 @@ model HousekeepingTask {
   createdAt   DateTime             @default(now()) @map("created_at")
   updatedAt   DateTime             @updatedAt @map("updated_at")
 
-  room    Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  booking Booking? @relation(fields: [bookingId], references: [id])
-  staff   Staff?   @relation(fields: [staffId], references: [id])
+  room            Room             @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  booking         Booking?         @relation(fields: [bookingId], references: [id])
+  staff           Staff?           @relation(fields: [staffId], references: [id])
+  inspectionItems InspectionItem[]
 
   @@index([roomId, workDate, type])
   @@index([roomId])
@@ -839,4 +841,61 @@ model Attendance {
   assignment   StaffShiftAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
 
   @@index([staffId, checkInAt])
+}
+
+/// One line of the check-out inspection checklist (minibar, equipment, linen, bathroom, lost items).
+model InspectionItem {
+  id            Int                  @id @default(autoincrement())
+  taskId        Int                  @map("task_id")
+  category      InspectionCategory
+  label         String               @db.VarChar(120)
+  status        InspectionItemStatus @default(OK)
+  /// Minibar items used, or items missing / damaged.
+  quantity      Int                  @default(0)
+  /// Minibar or compensation price list entry charged for this line.
+  serviceId     Int?                 @map("service_id")
+  note          String?              @db.Text
+  /// Charge waived (needs a manager when the booking policy says so).
+  waived        Boolean              @default(false)
+  waivedById    Int?                 @map("waived_by_id")
+  /// Invoice line created when the charge was posted.
+  invoiceItemId Int?                 @unique @map("invoice_item_id")
+  sortOrder     Int                  @default(0) @map("sort_order")
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+
+  task    HousekeepingTask  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  service Service?          @relation(fields: [serviceId], references: [id])
+  photos  InspectionPhoto[]
+
+  @@index([taskId])
+  @@index([serviceId])
+}
+
+model InspectionPhoto {
+  id        Int      @id @default(autoincrement())
+  itemId    Int      @map("item_id")
+  url       String   @db.VarChar(500)
+  publicId  String   @map("public_id") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  item InspectionItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+}
+
+enum InspectionCategory {
+  MINIBAR
+  EQUIPMENT
+  LINEN
+  BATHROOM
+  LOST_FOUND
+}
+
+enum InspectionItemStatus {
+  OK
+  USED
+  MISSING
+  DAMAGED
+  FOUND
 }

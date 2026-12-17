@@ -97,7 +97,30 @@ const mineOperation = () => ({
   },
 });
 
+const inspectionTag = ["Staff - Housekeeping"];
+const taskId = { name: "id", in: "path", required: true, description: "INSPECTION task id.", schema: { type: "integer", minimum: 1 }, example: 1 };
+const itemId = { name: "itemId", in: "path", required: true, description: "Inspection item id.", schema: { type: "integer", minimum: 1 }, example: 1 };
+const inspectionErrors = (extra = []) => Object.fromEntries([...extra, [401, "Unauthenticated"], [403, "Missing permission"], [404, "Task or item not found"], [500, "Internal server error"]].map(([code, text]) => [code, errorResponse(text)]));
+const inspectionOk = { 200: { description: "Checklist with lines (category, label, status OK/USED/MISSING/DAMAGED/FOUND, quantity, price list entry, amount, waived, charged, photos) and totals." } };
+const inspectionItemBody = { type: "object", required: ["category", "label"], properties: { id: { type: "integer", nullable: true }, category: { type: "string", enum: ["MINIBAR", "EQUIPMENT", "LINEN", "BATHROOM", "LOST_FOUND"] }, label: { type: "string", maxLength: 120 }, status: { type: "string", enum: ["OK", "USED", "MISSING", "DAMAGED", "FOUND"] }, quantity: { type: "integer", minimum: 0, maximum: 99 }, serviceId: { type: "integer", nullable: true }, note: { type: "string", nullable: true } } };
+
 export const housekeepingPaths = {
+  "/api/staff/housekeepings/{id}/inspection": {
+    get: { tags: inspectionTag, security: bearerSecurity, description: protectedDescription("HOUSEKEEPING_TASK_READ", "Inspection checklist of an INSPECTION task. Before the first save it returns a template: active minibar items, then equipment, linen, bathroom and lost-item lines."), parameters: [taskId], responses: { ...inspectionOk, ...inspectionErrors([[400, "Not an inspection task"]]) } },
+    put: { tags: inspectionTag, security: bearerSecurity, description: protectedDescription("HOUSEKEEPING_TASK_UPDATE", "Saves the whole checklist (max 60 lines). USED, MISSING and DAMAGED need a quantity. Lines already posted to the invoice stay unchanged; other saved lines left out are removed."), parameters: [taskId], requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["items"], properties: { items: { type: "array", items: inspectionItemBody } } } } } }, responses: { ...inspectionOk, ...inspectionErrors([[400, "Invalid line"]]) } },
+  },
+  "/api/staff/housekeepings/{id}/inspection/charge": {
+    post: { tags: inspectionTag, security: bearerSecurity, description: protectedDescription("BOOKING_UPDATE", "Adds every priced USED / MISSING / DAMAGED line that is not waived or already charged to the invoice (compensation lines are exempt from service charge and VAT). Booking must be CHECKED_IN."), parameters: [taskId], responses: { ...inspectionOk, ...inspectionErrors([[400, "Nothing to charge or booking not in house"]]) } },
+  },
+  "/api/staff/housekeepings/{id}/inspection/items/{itemId}/waiver": {
+    patch: { tags: inspectionTag, security: bearerSecurity, description: protectedDescription("BOOKING_UPDATE", "Waives (or restores) the charge of one line. When bookingPolicy.waiverRequiresApproval is on, only ADMIN or MANAGER may do it."), parameters: [taskId, itemId], requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["waived"], properties: { waived: { type: "boolean" } } } } } }, responses: { ...inspectionOk, ...inspectionErrors([[400, "Invalid body or line already charged"]]) } },
+  },
+  "/api/staff/housekeepings/{id}/inspection/items/{itemId}/photos": {
+    post: { tags: inspectionTag, security: bearerSecurity, description: protectedDescription("HOUSEKEEPING_TASK_UPDATE", "multipart/form-data, field photos: up to 3 JPG/PNG/WebP files (5 MB each) per line."), parameters: [taskId, itemId], requestBody: { required: true, content: { "multipart/form-data": { schema: { type: "object", required: ["photos"], properties: { photos: { type: "array", items: { type: "string", format: "binary" } } } } } } }, responses: { 201: { description: "Checklist with the new photos" }, ...inspectionErrors([[400, "No photo, wrong type or too many"], [502, "Upload failed"]]) } },
+  },
+  "/api/staff/housekeepings/{id}/inspection/items/{itemId}/photos/{photoId}": {
+    delete: { tags: inspectionTag, security: bearerSecurity, description: protectedDescription("HOUSEKEEPING_TASK_UPDATE"), parameters: [taskId, itemId, { name: "photoId", in: "path", required: true, schema: { type: "integer", minimum: 1 }, example: 1 }], responses: { ...inspectionOk, ...inspectionErrors() } },
+  },
   "/api/staff/housekeepings": collectionOperations(),
   "/api/staff/housekeepings/me": mineOperation(),
   "/api/staff/housekeepings/{id}": detailOperations(),

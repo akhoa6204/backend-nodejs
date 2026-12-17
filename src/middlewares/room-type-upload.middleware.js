@@ -52,6 +52,14 @@ export const uploadMaintenancePhotos = multer({
   },
 }).array("photos", 5);
 
+export const uploadInspectionPhotos = multer({
+  storage: multer.memoryStorage(),
+  fileFilter: IMAGE_FILTER,
+  limits: {
+    fileSize: MAX_IMAGE_SIZE_BYTES,
+  },
+}).array("photos", 3);
+
 export const handleUploadError = (err, req, res, next) => {
   if (!err) {
     return next();
