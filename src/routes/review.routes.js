@@ -74,11 +74,3 @@ staffReviewsRouter.put(
   requirePermission("REVIEW_UPDATE"),
   reviewController.reply,
 );
-
-staffReviewsRouter.get(
-  "/stats",
-  auth(true),
-  requireRoles(["ADMIN", "MANAGER", "RECEPTIONIST", "HOUSEKEEPING"]),
-  requirePermission("REVIEW_READ"),
-  reviewController.staffStats,
-);

@@ -321,9 +321,8 @@ liveTest("Phase 14.4 live MySQL proves Dashboard aggregates, boundaries, securit
   assert.equal((await request("/api/staff/stats/overview", tokens.user)).status, 403);
   assert.equal((await request("/api/staff/stats/overview")).status, 401);
   const reviewCanonical = await request("/api/staff/stats/reviews", tokens.admin);
-  const reviewOriginal = await request("/api/staff/reviews/stats", tokens.admin);
   assert.equal(reviewCanonical.status, 200);
-  assert.deepEqual(reviewCanonical.body.data, reviewOriginal.body.data);
+  assert.equal((await request("/api/staff/reviews/stats", tokens.admin)).status, 404);
   for (const path of ["overview", "occupancy", "revenue", "bookings?month=2042-09", "reviews"])
     assert.equal(JSON.stringify((await request(`/api/staff/stats/${path}`, tokens.admin)).body).includes(prefix), false);
 

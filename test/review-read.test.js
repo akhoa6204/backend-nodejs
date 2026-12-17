@@ -173,7 +173,7 @@ test("canonical public, owned and staff routes use safe shared handlers", () => 
   assert.equal(finalHandler(reviewsRouter, "get", "/"), listMine);
   assert.equal(finalHandler(reviewsRouter, "get", "/:id"), getMine);
   assert.equal(finalHandler(staffReviewsRouter, "get", "/"), listStaff);
-  assert.equal(finalHandler(staffReviewsRouter, "get", "/stats"), staffStats);
+  assert.equal(finalHandler(staffReviewsRouter, "get", "/stats"), undefined);
   assert.equal(finalHandler(reviewsRouter, "get", "/stats"), undefined);
 });
 
@@ -185,7 +185,7 @@ test("canonical owned and staff routes enforce REVIEW_READ policy", () => {
     assert.ok(handles.some((handle) => handle.requiredRoles?.includes(role)));
     assert.ok(handles.some((handle) => handle.requiredPermission === "REVIEW_READ"));
   }
-  for (const [router, path] of [[staffReviewsRouter, "/"], [staffReviewsRouter, "/stats"]]) {
+  for (const [router, path] of [[staffReviewsRouter, "/"]]) {
     const handles = route(router, "get", path).route.stack.map((entry) => entry.handle);
     const roleGate = handles.find((handle) => handle.requiredRoles);
     assert.deepEqual(roleGate.requiredRoles, ["ADMIN", "MANAGER", "RECEPTIONIST", "HOUSEKEEPING"]);
@@ -196,11 +196,11 @@ test("canonical owned and staff routes enforce REVIEW_READ policy", () => {
 test("Swagger exposes canonical Review reads and omits deprecated aliases", () => {
   for (const path of ["/api/room-types/{roomTypeId}/reviews", "/api/room-types/{roomTypeId}/reviews/overview"])
     assert.equal(swaggerSpec.paths[path].get.security, undefined);
-  for (const path of ["/api/reviews", "/api/reviews/{id}", "/api/staff/reviews", "/api/staff/reviews/stats"])
+  for (const path of ["/api/reviews", "/api/reviews/{id}", "/api/staff/reviews", "/api/staff/stats/reviews"])
     assert.deepEqual(swaggerSpec.paths[path].get.security, [{ bearerAuth: [] }]);
   for (const path of ["/api/reviews", "/api/reviews/{id}"])
     assert.notEqual(swaggerSpec.paths[path].get.deprecated, true);
-  for (const path of ["/api/me/reviews", "/api/me/reviews/{id}", "/api/reviews/stats", "/api/room-types/{id}/review-stats"])
+  for (const path of ["/api/me/reviews", "/api/me/reviews/{id}", "/api/reviews/stats", "/api/staff/reviews/stats", "/api/room-types/{id}/review-stats"])
     assert.equal(swaggerSpec.paths[path], undefined);
   const list = swaggerSpec.paths["/api/staff/reviews"].get.responses[200]
     .content["application/json"].schema;

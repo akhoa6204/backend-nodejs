@@ -173,19 +173,6 @@ test("public/staff detail and lists retain complete fields with canonical pagina
   assertCanonicalPagination(staffList);
 });
 
-test("safe availability blocks occupied bookings and requires active VACANT_CLEAN Room", async () => {
-  prisma.roomType.findFirst = async () => complete;
-  let receivedWhere;
-  prisma.room.findFirst = async ({ where }) => { receivedWhere = where; return { id: 5 }; };
-  const result = await invoke(publicRoomTypes.getRoomAvailable, {
-    params: { id: "1" }, query: { checkIn: "2026-09-01", checkOut: "2026-09-02" },
-  });
-  assert.equal(result.status, 200);
-  assert.equal(receivedWhere.isActive, true);
-  assert.equal(receivedWhere.status, "VACANT_CLEAN");
-  assert.deepEqual(receivedWhere.bookings.none.status.in, ["CONFIRMED", "OVERDUE", "CHECKED_IN"]);
-});
-
 test("DB failure after upload compensates the new Cloudinary asset", async () => {
   prisma.roomType.findFirst = async () => null;
   prisma.amenity.count = async () => 0;
@@ -273,7 +260,7 @@ test("RoomType admin and staff routes have separate responsibilities", () => {
   assert.equal(find("put", "/:id"), undefined);
   assert.equal(find("patch", "/:id/active"), undefined);
   assert.equal(roomTypeRoute.stack.some((l) => l.route?.path === "/:id/avaibility"), false);
-  assert.ok(roomTypeRoute.stack.some((l) => l.route?.path === "/:id/availability"));
+  assert.equal(roomTypeRoute.stack.some((l) => l.route?.path === "/:id/availability"), false);
   assert.equal(roomTypeStaffRoute.stack.filter((l) => l.route).length, 2);
   assert.equal(roomTypeStaffRoute.stack.every((l) => !l.route || l.route.methods.get), true);
 });
@@ -281,15 +268,17 @@ test("RoomType admin and staff routes have separate responsibilities", () => {
 test("Swagger documents Room and RoomType endpoints", () => {
   for (const path of [
     "/api/rooms", "/api/rooms/{id}", "/api/staff/rooms",
-    "/api/staff/rooms/{id}", "/api/staff/rooms/{id}/status",
+    "/api/staff/rooms/{id}",
     "/api/room-types", "/api/room-types/{id}",
     "/api/staff/room-types", "/api/staff/room-types/{id}",
-    "/api/admin/rooms/{id}/status", "/api/room-types/{id}/availability",
+    "/api/admin/rooms/{id}/status",
   ]) assert.ok(swaggerSpec.paths[path], `missing ${path}`);
   assert.notEqual(swaggerSpec.paths["/api/admin/rooms"].get.deprecated, true);
   assert.notEqual(swaggerSpec.paths["/api/admin/room-types/{id}"].patch.deprecated, true);
   assert.equal(swaggerSpec.paths["/api/staff/room-types/{id}"].put, undefined);
   assert.equal(swaggerSpec.paths["/api/room-types/{id}/avaibility"], undefined);
+  assert.equal(swaggerSpec.paths["/api/room-types/{id}/availability"], undefined);
+  assert.equal(swaggerSpec.paths["/api/staff/rooms/{id}/status"], undefined);
   assert.equal(swaggerSpec.paths["/api/admin/rooms/{id}/active"], undefined);
   assert.ok(swaggerSpec.paths["/api/admin/room-types"].post.requestBody.content["multipart/form-data"]);
   assert.ok(swaggerSpec.paths["/api/admin/room-types/{id}"].patch.requestBody.content["multipart/form-data"]);
