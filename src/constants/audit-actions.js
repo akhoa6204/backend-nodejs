@@ -25,6 +25,7 @@ const RULES = [
   ["DELETE", "/api/staff/invoices/invoice-items/:itemId", "INVOICE_ITEM_REMOVED", "PAYMENT", "INVOICE_ITEM", "itemId"],
   ["POST", "/api/staff/cashier/shift-close", "CASH_SHIFT_CLOSED", "PAYMENT", "CASH_SHIFT", null],
   ["POST", "/api/staff/cashier/e-invoices", "E_INVOICE_ISSUED", "PAYMENT", "INVOICE", null],
+  ["POST", "/api/staff/invoices/:invoiceId/email", "INVOICE_EMAILED", "PAYMENT", "INVOICE", "invoiceId"],
 
   ["PUT", "/api/staff/pricing/rates", "RATES_CHANGED", "PRICING", "ROOM_RATE", null],
   ["POST", "/api/staff/pricing/rates/bulk", "RATES_BULK_CHANGED", "PRICING", "ROOM_RATE", null],

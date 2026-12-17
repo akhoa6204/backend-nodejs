@@ -27,6 +27,14 @@ staffInvoiceRoutes.get(
   invoicePrintController.print,
 );
 
+/** Email the invoice to the guest (or to the address in the body). */
+staffInvoiceRoutes.post(
+  "/:invoiceId/email",
+  auth(true),
+  requirePermission("INVOICE_READ"),
+  invoicePrintController.email,
+);
+
 staffInvoiceRoutes.post(
   "/:invoiceId/invoice-items",
   auth(true),
