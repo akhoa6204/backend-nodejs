@@ -21,6 +21,7 @@ import {
   cancelShiftRequest,
   createShiftRequest,
   listShiftRequests,
+  listSwapColleagues,
   parseShiftRequestCreate,
   parseShiftRequestId,
   respondToShiftRequest,
@@ -108,4 +109,8 @@ export const reviewRequest = asyncHandler(async function reviewRequest(req, res)
     if (error?.code === "P2002") throw new ShiftRequestError(409, "Lịch ca đã thay đổi, không thể áp dụng yêu cầu");
     throw error;
   }
+});
+
+export const listColleagues = asyncHandler(async function listColleagues(req, res) {
+  return success(res, await listSwapColleagues(prisma, { userId: req.user.id }), "OK", 200);
 });

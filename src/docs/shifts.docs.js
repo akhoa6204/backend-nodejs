@@ -129,6 +129,9 @@ export const shiftPaths = {
     parameters: [dateParameter("startDate"), dateParameter("endDate")],
     responses: { 200: { description: "Own staff schedule" }, 400: errors[400], 401: errors[401], 403: errors[403], 404: errorResponse("Staff not found"), 500: errors[500] } } },
   "/api/staff/shifts/definitions": { get: definitionsGet() },
+  "/api/staff/shifts/requests/colleagues": { get: { tags: ["Staff - Shifts"], security: bearerSecurity,
+    description: protectedDescription("SHIFT_READ", "Active colleagues with the same position and their assignments for the next 31 days, for building a SWAP request."),
+    responses: { 200: { description: "Colleagues and their upcoming assignments" }, ...errors } } },
   "/api/staff/shifts/requests": {
     get: { tags: ["Staff - Shifts"], security: bearerSecurity,
       description: protectedDescription("SHIFT_READ", "Managers see every request; other staff see their own requests and swaps offered to them. Optional status filter."),

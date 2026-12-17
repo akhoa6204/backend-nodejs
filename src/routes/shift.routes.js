@@ -32,6 +32,7 @@ staffShiftsRouter.get(
 definitions(staffShiftsRouter);
 
 /** Self-service: register for a shift or swap one with a colleague; managers approve. */
+staffShiftsRouter.get("/requests/colleagues", auth(true), requirePermission("SHIFT_READ"), shiftController.listColleagues);
 staffShiftsRouter.get("/requests", auth(true), requirePermission("SHIFT_READ"), shiftController.listRequests);
 staffShiftsRouter.post("/requests", auth(true), requirePermission("SHIFT_READ"), shiftController.createRequest);
 staffShiftsRouter.patch("/requests/:requestId/respond", auth(true), requirePermission("SHIFT_READ"), shiftController.respondRequest);
