@@ -3,13 +3,15 @@ import { bearerSecurity, errorResponse, idParameter, jsonBody, limitParameter, p
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
 const writable = {
   name: { type: "string", minLength: 1 }, description: { type: "string", minLength: 1 }, code: { type: "string", nullable: true },
-  discountType: { type: "string", enum: ["PERCENTAGE", "FIXED_AMOUNT"] }, discountValue: { type: "number", minimum: 0, exclusiveMinimum: true }, startDate: { type: "string", format: "date" }, endDate: { type: "string", format: "date" },
+  discountType: { type: "string", enum: ["PERCENTAGE", "FIXED_AMOUNT", "FREE_NIGHTS", "FIXED_PRICE", "FREE_SERVICE"], description: "FREE_NIGHTS: discountValue là số đêm miễn phí; FIXED_PRICE: giá cố định mỗi đêm; FREE_SERVICE: discountValue là số lượng dịch vụ tặng (giftServiceId)" }, discountValue: { type: "number", minimum: 0, exclusiveMinimum: true }, startDate: { type: "string", format: "date" }, endDate: { type: "string", format: "date" },
   autoApplied: { type: "boolean" }, priority: { type: "integer", minimum: 1, maximum: 100 }, stackable: { type: "boolean" }, quotaTotal: { type: "integer", minimum: 1 },
   scope: { type: "string", enum: ["ROOM", "SERVICE", "INVOICE"] }, minTotal: { type: "number", minimum: 0, nullable: true }, maxDiscountAmount: { type: "number", minimum: 0, nullable: true },
+  roomTypeIds: { type: "array", items: { type: "integer", minimum: 1 }, nullable: true }, minNights: { type: "integer", minimum: 1, nullable: true },
+  minAdvanceDays: { type: "integer", minimum: 0, nullable: true }, maxAdvanceDays: { type: "integer", minimum: 0, nullable: true }, giftServiceId: { type: "integer", minimum: 1, nullable: true },
 };
 
 export const promotionSchemas = {
-  Promotion: { type: "object", required: ["id", "name", "description", "discountType", "discountValue", "startDate", "endDate", "active", "autoApplied", "priority", "stackable", "quotaUsed", "quotaTotal", "scope"], properties: { id: { type: "integer", minimum: 1 }, ...writable, active: { type: "boolean", readOnly: true }, quotaUsed: { type: "integer", minimum: 0, readOnly: true } } },
+  Promotion: { type: "object", required: ["id", "name", "description", "discountType", "discountValue", "startDate", "endDate", "active", "autoApplied", "priority", "stackable", "quotaUsed", "quotaTotal", "scope"], properties: { id: { type: "integer", minimum: 1 }, ...writable, active: { type: "boolean", readOnly: true }, quotaUsed: { type: "integer", minimum: 0, readOnly: true }, status: { type: "string", enum: ["ACTIVE", "UPCOMING", "SOLD_OUT", "EXPIRED", "DISABLED"], readOnly: true } } },
   PromotionCreateRequest: { type: "object", required: ["name", "description", "discountType", "discountValue", "startDate", "endDate", "priority", "quotaTotal", "scope"], additionalProperties: false, properties: writable },
   PromotionPatchRequest: { type: "object", additionalProperties: false, properties: writable },
 };

@@ -5,13 +5,42 @@ import { AppError } from "../utils/app-error.js";
 import { buildOffsetMeta } from "../utils/pagination.js";
 
 const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-export function calculatePromotionDiscount(promotion, subtotal, { roomTypeDisplay = false } = {}) {
+const DAY_MS = 86_400_000;
+
+/**
+ * Whether a promotion's stay conditions hold: room type, minimum nights and how far
+ * ahead the booking is made. `stay` = { roomTypeId, nights, checkIn, bookedAt }.
+ * Without a stay (room-type price display) only conditions that need no stay apply.
+ */
+export function promotionAppliesToStay(promotion, stay) {
+  if (!promotion) return false;
+  if (!stay) return true;
+  const roomTypes = Array.isArray(promotion.roomTypeIds) ? promotion.roomTypeIds.map(Number) : null;
+  if (roomTypes?.length && stay.roomTypeId != null && !roomTypes.includes(Number(stay.roomTypeId))) return false;
+  if (promotion.minNights != null && stay.nights != null && stay.nights < promotion.minNights) return false;
+  if (stay.checkIn && (promotion.minAdvanceDays != null || promotion.maxAdvanceDays != null)) {
+    const bookedDay = Date.parse(new Date(stay.bookedAt ?? Date.now()).toISOString().slice(0, 10));
+    const days = Math.round((Date.parse(new Date(stay.checkIn).toISOString().slice(0, 10)) - bookedDay) / DAY_MS);
+    if (promotion.minAdvanceDays != null && days < promotion.minAdvanceDays) return false;
+    if (promotion.maxAdvanceDays != null && days > promotion.maxAdvanceDays) return false;
+  }
+  return true;
+}
+
+export function calculatePromotionDiscount(promotion, subtotal, { roomTypeDisplay = false, stay = null } = {}) {
   const total = Number(subtotal);
   if (!promotion || !Number.isFinite(total) || total <= 0) return 0;
   const value = Number(promotion.discountValue);
-  let discount = promotion.discountType === "PERCENTAGE"
-    ? roundMoney((total * value) / 100)
-    : value;
+  const nights = Number(stay?.nights) || 0;
+  const nightly = nights > 0 ? total / nights : 0;
+  let discount;
+  switch (promotion.discountType) {
+    case "PERCENTAGE": discount = roundMoney((total * value) / 100); break;
+    case "FREE_NIGHTS": discount = nights > value ? roundMoney(nightly * value) : 0; break;
+    case "FIXED_PRICE": discount = nights > 0 ? roundMoney(Math.max(0, total - value * nights)) : 0; break;
+    case "FREE_SERVICE": discount = 0; break;
+    default: discount = value;
+  }
   const maximum = Number(promotion.maxDiscountAmount);
   if (
     promotion.maxDiscountAmount != null &&
@@ -39,7 +68,7 @@ export async function findManualPromotion(code, now = new Date(), client = prism
   ) ?? null;
 }
 
-export async function findBookingAutoPromotion(now = new Date(), client = prisma) {
+export async function findBookingAutoPromotion(now = new Date(), client = prisma, stay = null) {
   const candidates = await client.promotion.findMany({
     where: {
       active: true,
@@ -50,7 +79,7 @@ export async function findBookingAutoPromotion(now = new Date(), client = prisma
     orderBy: [{ priority: "desc" }, { id: "asc" }],
   });
   return candidates.find(
-    (item) => item.quotaTotal <= 0 || item.quotaUsed < item.quotaTotal,
+    (item) => (item.quotaTotal <= 0 || item.quotaUsed < item.quotaTotal) && promotionAppliesToStay(item, stay),
   ) ?? null;
 }
 
@@ -59,6 +88,7 @@ export async function resolvePromotionForBooking({
   promoCode,
   now = new Date(),
   client = prisma,
+  stay = null,
 }) {
   const subtotal = Number(totalBefore);
   const code = String(promoCode || "").trim();
@@ -72,11 +102,25 @@ export async function resolvePromotionForBooking({
       appliedPromoIds: [], reason: "Promotion has expired",
     };
   }
+  if (manualPromotion && !promotionAppliesToStay(manualPromotion, stay)) {
+    return {
+      promoApplied: null, manualPromotion: null, autoPromotion: null,
+      promotionDiscount: 0, autoDiscount: 0, discountAmount: 0,
+      appliedPromoIds: [], reason: "Mã khuyến mãi không áp dụng cho loại phòng, số đêm hoặc ngày đặt này",
+    };
+  }
+  if (manualPromotion?.minTotal != null && subtotal < Number(manualPromotion.minTotal)) {
+    return {
+      promoApplied: null, manualPromotion: null, autoPromotion: null,
+      promotionDiscount: 0, autoDiscount: 0, discountAmount: 0,
+      appliedPromoIds: [], reason: "Đặt phòng chưa đạt giá trị tối thiểu của mã",
+    };
+  }
   const autoPromotion = !manualPromotion || manualPromotion.stackable
-    ? await findBookingAutoPromotion(now, client)
+    ? await findBookingAutoPromotion(now, client, stay)
     : null;
-  const promotionDiscount = calculatePromotionDiscount(manualPromotion, subtotal);
-  const autoDiscount = calculatePromotionDiscount(autoPromotion, subtotal);
+  const promotionDiscount = calculatePromotionDiscount(manualPromotion, subtotal, { stay });
+  const autoDiscount = calculatePromotionDiscount(autoPromotion, subtotal, { stay });
   const discountAmount = roundMoney(Math.min(subtotal, promotionDiscount + autoDiscount));
   const appliedPromoIds = [manualPromotion?.id, autoPromotion?.id].filter(Boolean);
   return {

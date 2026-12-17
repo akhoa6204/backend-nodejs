@@ -99,6 +99,16 @@ model Promotion {
   updatedAt         DateTime      @updatedAt @map("updated_at")
   maxDiscountAmount Decimal?      @db.Decimal(10, 2)
   minTotal          Decimal?      @db.Decimal(10, 2)
+  /// Room types the promotion applies to; null means all.
+  roomTypeIds       Json?         @map("room_type_ids")
+  /// Minimum nights in the stay.
+  minNights         Int?          @map("min_nights")
+  /// Book at least this many days before arrival (early bird).
+  minAdvanceDays    Int?          @map("min_advance_days")
+  /// Book at most this many days before arrival (last minute).
+  maxAdvanceDays    Int?          @map("max_advance_days")
+  /// FREE_SERVICE: the service given (discountValue = quantity).
+  giftServiceId     Int?          @map("gift_service_id")
   InvoiceItem       InvoiceItem[]
 
   @@index([code])
@@ -514,6 +524,12 @@ enum InvoiceItemType {
 enum DiscountType {
   PERCENTAGE
   FIXED_AMOUNT
+  /// discountValue nights free (the cheapest, at the average nightly rate).
+  FREE_NIGHTS
+  /// discountValue is the price per night for the stay.
+  FIXED_PRICE
+  /// discountValue units of giftServiceId added free.
+  FREE_SERVICE
 }
 
 enum DiscountScope {

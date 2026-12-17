@@ -2,6 +2,16 @@ const localDate = (value) => value instanceof Date
   ? value.toISOString().slice(0, 10)
   : String(value).slice(0, 10);
 
+/** Display status: ACTIVE, UPCOMING, SOLD_OUT, EXPIRED or DISABLED. */
+export function promotionStatus(promotion, now = new Date()) {
+  if (promotion.active === false) return "DISABLED";
+  const today = now.toISOString().slice(0, 10);
+  if (localDate(promotion.endDate) < today) return "EXPIRED";
+  if (localDate(promotion.startDate) > today) return "UPCOMING";
+  if (promotion.quotaTotal > 0 && promotion.quotaUsed >= promotion.quotaTotal) return "SOLD_OUT";
+  return "ACTIVE";
+}
+
 export function promotionResponse(promotion) {
   if (!promotion) return null;
   return {
@@ -24,5 +34,11 @@ export function promotionResponse(promotion) {
     maxDiscountAmount: promotion.maxDiscountAmount == null
       ? null
       : Number(promotion.maxDiscountAmount),
+    roomTypeIds: Array.isArray(promotion.roomTypeIds) ? promotion.roomTypeIds : null,
+    minNights: promotion.minNights ?? null,
+    minAdvanceDays: promotion.minAdvanceDays ?? null,
+    maxAdvanceDays: promotion.maxAdvanceDays ?? null,
+    giftServiceId: promotion.giftServiceId ?? null,
+    status: promotionStatus(promotion),
   };
 }
