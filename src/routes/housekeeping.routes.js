@@ -41,6 +41,7 @@ houseKeepingRoutes.get(
   requirePermission("HOUSEKEEPING_TASK_READ"),
   housekeepingController.listMine,
 );
+houseKeepingRoutes.post("/auto-assign", auth(true), requirePermission("HOUSEKEEPING_TASK_CREATE"), housekeepingController.autoAssign);
 // Check-out inspection checklist (minibar, equipment, linen, bathroom, lost items).
 houseKeepingRoutes.get("/:id/inspection", auth(true), requirePermission("HOUSEKEEPING_TASK_READ"), inspectionController.get);
 houseKeepingRoutes.put("/:id/inspection", auth(true), requirePermission("HOUSEKEEPING_TASK_UPDATE"), inspectionController.save);

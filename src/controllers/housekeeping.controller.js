@@ -8,6 +8,7 @@ import {
 } from "../validators/housekeeping.validator.js";
 import { publishRoomInspected } from "../integrations/realtime/room-inspection.realtime.js";
 import {
+  autoAssignHousekeepingTasks,
   createHousekeepingTask,
   getHousekeepingTask,
   listHousekeepingTasks,
@@ -65,4 +66,9 @@ export const update = asyncHandler(async function update(req, res) {
     }
   }
   return success(res, presentHousekeepingTask(result.task), "OK", 200);
+}, options);
+
+export const autoAssign = asyncHandler(async function autoAssign(req, res) {
+  const result = await autoAssignHousekeepingTasks(prisma, new Date());
+  return success(res, result, result.assigned ? `Đã phân công ${result.assigned} việc` : "Không có việc nào cần phân công", 200);
 }, options);
