@@ -167,6 +167,16 @@ test("SERVICE and FEE quantity update uses stored unitPrice", async () => {
   }
 });
 
+test("minibar bills as a service and compensation as a tax-exempt fee", async () => {
+  for (const [serviceType, type, taxExempt] of [["MINIBAR", "SERVICE", false], ["COMPENSATION", "FEE", true]]) {
+    const { client, state } = harness({ serviceType });
+    await createInvoiceItem(client, { invoiceId: 10, serviceId: 5 });
+    const item = state.items.find((value) => value.serviceId === 5);
+    assert.equal(item.type, type);
+    assert.equal(item.taxExempt, taxExempt);
+  }
+});
+
 test("ROOM/TAX updates and deletes are explicit conflicts", async () => {
   for (const type of ["ROOM", "TAX"]) {
     const { client, state } = harness();

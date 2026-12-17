@@ -45,7 +45,7 @@ export async function createCustomerDeposit(body = {}) {
 
   const invoice = await prisma.invoice.findUnique({
     where: { id: Number(invoiceId) },
-    select: { id: true, discountAmount: true, taxRates: true, items: { select: { quantity: true, unitPrice: true } } },
+    select: { id: true, discountAmount: true, taxRates: true, items: { select: { quantity: true, unitPrice: true, taxExempt: true } } },
   });
   if (!invoice) throw invalid("Không tồn tại hóa đơn");
   const { payableAmount } = calculateInvoiceTotals({

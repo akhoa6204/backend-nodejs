@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `Service` MODIFY `type` ENUM('SERVICE', 'EXTRA_FEE', 'MINIBAR', 'COMPENSATION') NOT NULL DEFAULT 'SERVICE';
+
+-- AlterTable
+ALTER TABLE `InvoiceItem` ADD COLUMN `tax_exempt` BOOLEAN NOT NULL DEFAULT false;
