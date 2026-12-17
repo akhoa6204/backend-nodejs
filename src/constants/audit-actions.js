@@ -26,6 +26,8 @@ const RULES = [
   ["POST", "/api/staff/cashier/shift-close", "CASH_SHIFT_CLOSED", "PAYMENT", "CASH_SHIFT", null],
   ["POST", "/api/staff/cashier/e-invoices", "E_INVOICE_ISSUED", "PAYMENT", "INVOICE", null],
   ["POST", "/api/staff/invoices/:invoiceId/email", "INVOICE_EMAILED", "PAYMENT", "INVOICE", "invoiceId"],
+  ["POST", "/api/staff/guest-requests", "GUEST_REQUEST_CREATED", "BOOKING", "GUEST_REQUEST", null],
+  ["PATCH", "/api/staff/guest-requests/:id", "GUEST_REQUEST_UPDATED", "BOOKING", "GUEST_REQUEST", "id"],
 
   ["PUT", "/api/staff/pricing/rates", "RATES_CHANGED", "PRICING", "ROOM_RATE", null],
   ["POST", "/api/staff/pricing/rates/bulk", "RATES_BULK_CHANGED", "PRICING", "ROOM_RATE", null],

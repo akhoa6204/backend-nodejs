@@ -9,6 +9,7 @@ import {
 } from "./payment.routes.js";
 import { webhookRouter } from "./webhook.routes.js";
 import { maintenanceRouter } from "./maintenance.routes.js";
+import { guestRequestRouter } from "./guest-request.routes.js";
 import { guestRouter } from "./guest.routes.js";
 import { cashierRouter } from "./cashier.routes.js";
 import { pricingRouter } from "./pricing.routes.js";
@@ -69,6 +70,7 @@ export const apiRouteMounts = Object.freeze([
   ["/api/staff/amenities", amenitiesRouter],
   ["/api/staff/settings", staffSettingsRouter],
   ["/api/staff/maintenance", maintenanceRouter],
+  ["/api/staff/guest-requests", guestRequestRouter],
   ["/api/staff/guests", guestRouter],
   ["/api/staff/cashier", cashierRouter],
   ["/api/staff/pricing", pricingRouter],

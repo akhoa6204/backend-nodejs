@@ -69,6 +69,7 @@ model Room {
   roomType           RoomType            @relation(fields: [roomTypeId], references: [id])
   housekeepingTasks  HousekeepingTask[]
   maintenanceTickets MaintenanceTicket[]
+  guestRequests      GuestRequest[]
 
   @@index([roomTypeId])
   @@index([status])
@@ -102,21 +103,22 @@ model Promotion {
 }
 
 model User {
-  id              Int                  @id @default(autoincrement())
-  fullName        String               @map("full_name")
-  email           String               @unique
-  phone           String?
-  dob             DateTime?            @db.Date
-  passwordHash    String               @map("password_hash")
-  type            UserType             @default(CUSTOMER)
-  createdAt       DateTime             @default(now()) @map("created_at")
-  updatedAt       DateTime             @updatedAt @map("updated_at")
-  isActive        Boolean              @default(true) @map("is_active")
-  customer        Customer?
-  resetTokens     PasswordResetToken[]
-  staff           Staff?
-  cancellations   CancelReason[]
-  createdPayments Payment[]            @relation("PaymentCreatedBy")
+  id                   Int                  @id @default(autoincrement())
+  fullName             String               @map("full_name")
+  email                String               @unique
+  phone                String?
+  dob                  DateTime?            @db.Date
+  passwordHash         String               @map("password_hash")
+  type                 UserType             @default(CUSTOMER)
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  isActive             Boolean              @default(true) @map("is_active")
+  customer             Customer?
+  resetTokens          PasswordResetToken[]
+  staff                Staff?
+  cancellations        CancelReason[]
+  createdPayments      Payment[]            @relation("PaymentCreatedBy")
+  handledGuestRequests GuestRequest[]       @relation("GuestRequestHandledBy")
 }
 
 model InvalidatedToken {
@@ -187,6 +189,7 @@ model Booking {
   review            Review?
   invoice           Invoice?
   housekeepingTasks HousekeepingTask[]
+  guestRequests     GuestRequest[]
 
   @@index([roomId, checkIn, checkOut])
   @@index([status, createdAt])
@@ -592,6 +595,50 @@ model MaintenanceTicket {
 
   @@index([status, createdAt])
   @@index([roomId, status])
+}
+
+/// A guest's request during the stay (extra towels, room cleaning, repair, food...).
+model GuestRequest {
+  id          Int                @id @default(autoincrement())
+  bookingId   Int                @map("booking_id")
+  roomId      Int?               @map("room_id")
+  type        GuestRequestType
+  content     String             @db.VarChar(500)
+  status      GuestRequestStatus @default(OPEN)
+  source      GuestRequestSource @default(GUEST)
+  note        String?            @db.VarChar(255)
+  createdById Int?               @map("created_by_id")
+  handledById Int?               @map("handled_by_id")
+  resolvedAt  DateTime?          @map("resolved_at")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  room      Room?   @relation(fields: [roomId], references: [id])
+  handledBy User?   @relation("GuestRequestHandledBy", fields: [handledById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([bookingId])
+}
+
+enum GuestRequestType {
+  HOUSEKEEPING
+  AMENITY
+  MAINTENANCE
+  FOOD
+  OTHER
+}
+
+enum GuestRequestStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum GuestRequestSource {
+  GUEST
+  STAFF
 }
 
 enum MaintenancePriority {

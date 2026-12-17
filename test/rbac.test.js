@@ -90,6 +90,7 @@ test("Housekeeping has only its task, shift, user, assignment and issue-report p
     "HOUSEKEEPING_TASK_UPDATE", "SHIFT_READ", "USER_READ",
     "STAFF_SHIFT_ASSIGNMENT_READ",
     "MAINTENANCE_CREATE", "MAINTENANCE_READ",
+    "GUEST_REQUEST_READ", "GUEST_REQUEST_UPDATE",
   ]);
   for (const permission of [
     "BOOKING_READ", "MAINTENANCE_UPDATE", "PAYMENT_CREATE", "INVOICE_READ",

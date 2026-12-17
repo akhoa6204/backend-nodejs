@@ -19,6 +19,7 @@ import {
   extendStaffBookingStay,
   getStaffRoomCalendar,
 } from "../controllers/booking.controller.js";
+import * as GuestRequestController from "../controllers/guest-request.controller.js";
 
 export const bookingsRouter = Router();
 bookingsRouter.get("/", auth(true), listCustomerBookings);
@@ -26,6 +27,9 @@ bookingsRouter.post("/", auth(), createCustomerBooking);
 registerBookingReviewRoutes(bookingsRouter);
 bookingsRouter.get("/:id", auth(true), getCustomerBookingById);
 bookingsRouter.patch("/:id/cancel", auth(true), cancelCustomerBooking);
+bookingsRouter.get("/:id/requests", auth(true), GuestRequestController.listMine);
+bookingsRouter.post("/:id/requests", auth(true), GuestRequestController.createMine);
+bookingsRouter.patch("/:id/requests/:requestId/cancel", auth(true), GuestRequestController.cancelMine);
 
 export const adminBookingsRouter = Router();
 adminBookingsRouter.get("/", auth(true), requirePermission("BOOKING_READ"), listStaffBookings);

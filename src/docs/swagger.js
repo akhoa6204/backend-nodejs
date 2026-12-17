@@ -15,6 +15,7 @@ import { servicePaths, serviceSchemas } from "./services.docs.js";
 import { amenityPaths, amenitySchemas } from "./amenities.docs.js";
 import { settingPaths, settingSchemas } from "./settings.docs.js";
 import { maintenancePaths, maintenanceSchemas } from "./maintenance.docs.js";
+import { guestRequestPaths, guestRequestSchemas } from "./guest-requests.docs.js";
 import { guestPaths, guestSchemas } from "./guest.docs.js";
 import { cashierPaths, cashierSchemas } from "./cashier.docs.js";
 import { ratePaths, rateSchemas } from "./rate.docs.js";
@@ -122,7 +123,7 @@ export const swaggerSpec = swaggerJsdoc({
         ...commonSchemas, ...authSchemas, ...roomSchemas, ...promotionSchemas,
         ...pricingSchemas, ...bookingSchemas, ...reviewSchemas, ...paymentSchemas,
         ...invoiceSchemas, ...employeeSchemas, ...housekeepingSchemas,
-        ...shiftSchemas, ...serviceSchemas, ...amenitySchemas, ...settingSchemas, ...maintenanceSchemas, ...guestSchemas, ...cashierSchemas, ...rateSchemas, ...auditSchemas, ...attendanceSchemas, ...reportSchemas, ...dashboardSchemas,
+        ...shiftSchemas, ...serviceSchemas, ...amenitySchemas, ...settingSchemas, ...maintenanceSchemas, ...guestRequestSchemas, ...guestSchemas, ...cashierSchemas, ...rateSchemas, ...auditSchemas, ...attendanceSchemas, ...reportSchemas, ...dashboardSchemas,
         ...webhookSchemas,
       },
     },
@@ -150,7 +151,7 @@ export const swaggerSpec = swaggerJsdoc({
       ...authPaths, ...roomPaths, ...promotionPaths, ...pricingPaths,
       ...bookingPaths, ...reviewPaths, ...paymentPaths, ...invoicePaths,
       ...employeePaths, ...housekeepingPaths, ...shiftPaths, ...servicePaths,
-      ...amenityPaths, ...settingPaths, ...maintenancePaths, ...guestPaths, ...cashierPaths, ...ratePaths, ...auditPaths, ...attendancePaths, ...reportPaths, ...dashboardPaths, ...webhookPaths,
+      ...amenityPaths, ...settingPaths, ...maintenancePaths, ...guestRequestPaths, ...guestPaths, ...cashierPaths, ...ratePaths, ...auditPaths, ...attendancePaths, ...reportPaths, ...dashboardPaths, ...webhookPaths,
     },
   },
   apis: [],
