@@ -223,7 +223,7 @@ test("export is a CSV with a BOM and quoted cells", async () => {
 
 test("routes and permissions: reception reads and edits guests, housekeeping cannot", () => {
   const routes = guestRouter.stack.map((layer) => `${Object.keys(layer.route.methods)[0].toUpperCase()} ${layer.route.path}`);
-  assert.deepEqual(routes, ["GET /", "GET /summary", "GET /lookup", "GET /export", "GET /:id", "POST /", "PATCH /:id"]);
+  assert.deepEqual(routes, ["GET /", "GET /summary", "GET /lookup", "GET /export", "GET /by-booking/:bookingId", "GET /:id", "POST /", "PATCH /:id"]);
   const reception = permissionsForRole("RECEPTIONIST");
   for (const permission of ["GUEST_READ", "GUEST_CREATE", "GUEST_UPDATE"]) assert.ok(reception.includes(permission));
   assert.ok(!reception.includes("GUEST_DELETE"));

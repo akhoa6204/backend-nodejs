@@ -33,6 +33,7 @@ import { staffStatsRoutes } from "./dashboard.routes.js";
 import { amenitiesRouter } from "./amenity.routes.js";
 import { staffEmployeesRouter } from "./employee.routes.js";
 import { staffShiftsRouter } from "./shift.routes.js";
+import { staffSearchRouter } from "./search.routes.js";
 import { houseKeepingRoutes } from "./housekeeping.routes.js";
 import {
   customerInvoiceRoutes,
@@ -72,6 +73,7 @@ export const apiRouteMounts = Object.freeze([
   ["/api/staff/maintenance", maintenanceRouter],
   ["/api/staff/guest-requests", guestRequestRouter],
   ["/api/staff/guests", guestRouter],
+  ["/api/staff/search", staffSearchRouter],
   ["/api/staff/cashier", cashierRouter],
   ["/api/staff/pricing", pricingRouter],
   ["/api/staff/audit-logs", auditRouter],
