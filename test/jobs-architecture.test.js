@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test, { afterEach } from "node:test";
+import { startMaintenanceScheduleScheduler } from "../src/jobs/maintenance-schedule.job.js";
 import {
   resetBookingNoShowSchedulerForTests,
   runBookingNoShowSweep,
@@ -96,6 +97,7 @@ test("server is the sole explicit scheduler bootstrap and app import is timer-fr
     "startBookingNoShowScheduler",
     "startBookingOverdueScheduler",
     "startPaymentExpirationScheduler",
+    "startMaintenanceScheduleScheduler",
   ]) {
     assert.equal(server.match(new RegExp(`${start}\\(\\)`, "g"))?.length, 1, start);
     assert.equal(app.includes(start), false, start);
@@ -112,11 +114,12 @@ test("starting each scheduler twice registers exactly one cron task", () => {
     startBookingNoShowScheduler,
     startBookingOverdueScheduler,
     startPaymentExpirationScheduler,
+    startMaintenanceScheduleScheduler,
   ]) {
     assert.equal(start(options), task);
     assert.equal(start(options), task);
   }
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
 });
 
 test("jobs delegate to owning features and feature modules never import jobs", async () => {
@@ -125,7 +128,8 @@ test("jobs delegate to owning features and feature modules never import jobs", a
   const jobSources = await Promise.all(
     jobFiles.map((name) => readFile(new URL(name, jobsDirectory), "utf8")),
   );
-  assert.equal(jobSources.length, 3);
+  assert.equal(jobSources.length, 4);
+  assert.match(jobSources.join("\n"), /\.\.\/services\/maintenance-schedule\.service\.js/);
   assert.match(jobSources.join("\n"), /\.\.\/services\/booking\/expiration\.service\.js/);
   assert.match(jobSources.join("\n"), /\.\.\/services\/payment\/expiration\.service\.js/);
   for (const source of jobSources) {

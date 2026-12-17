@@ -51,6 +51,10 @@ const RULES = [
   ["POST", "/api/staff/maintenance", "MAINTENANCE_REPORTED", "ROOM", "MAINTENANCE", null],
   ["PATCH", "/api/staff/maintenance/:id", "MAINTENANCE_UPDATED", "ROOM", "MAINTENANCE", "id"],
   ["POST", "/api/staff/maintenance/:id/reopen-room", "MAINTENANCE_ROOM_REOPENED", "ROOM", "MAINTENANCE", "id"],
+  ["POST", "/api/staff/maintenance/:id/photos", "MAINTENANCE_PHOTOS_ADDED", "ROOM", "MAINTENANCE", "id"],
+  ["DELETE", "/api/staff/maintenance/:id/photos/:photoId", "MAINTENANCE_PHOTO_REMOVED", "ROOM", "MAINTENANCE", "id"],
+  ["POST", "/api/staff/maintenance/schedules", "MAINTENANCE_SCHEDULE_CREATED", "ROOM", "MAINTENANCE_SCHEDULE", null],
+  ["PATCH", "/api/staff/maintenance/schedules/:id", "MAINTENANCE_SCHEDULE_UPDATED", "ROOM", "MAINTENANCE_SCHEDULE", "id"],
 
   ["POST", "/api/staff/guests", "GUEST_CREATED", "GUEST", "GUEST", null],
   ["PATCH", "/api/staff/guests/:id", "GUEST_UPDATED", "GUEST", "GUEST", "id"],

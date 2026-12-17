@@ -44,6 +44,14 @@ export const uploadRoomTypeImages = multer({
   },
 }).array("images", 10);
 
+export const uploadMaintenancePhotos = multer({
+  storage: multer.memoryStorage(),
+  fileFilter: IMAGE_FILTER,
+  limits: {
+    fileSize: MAX_IMAGE_SIZE_BYTES,
+  },
+}).array("photos", 5);
+
 export const handleUploadError = (err, req, res, next) => {
   if (!err) {
     return next();

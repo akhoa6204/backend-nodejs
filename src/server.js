@@ -5,6 +5,7 @@ import { initSocket } from "./integrations/realtime/socket.js";
 import http from "http";
 import { startBookingNoShowScheduler } from "./jobs/booking-no-show.job.js";
 import { startBookingOverdueScheduler } from "./jobs/booking-overdue.job.js";
+import { startMaintenanceScheduleScheduler } from "./jobs/maintenance-schedule.job.js";
 import { startPaymentExpirationScheduler } from "./jobs/payment-expiration.job.js";
 import logger from "./utils/logger.js";
 
@@ -19,6 +20,7 @@ async function main() {
   server.listen(PORT, () => {
     startBookingNoShowScheduler();
     startBookingOverdueScheduler();
+    startMaintenanceScheduleScheduler();
     startPaymentExpirationScheduler();
     logger.info(`Hotel API listening on http://localhost:${PORT}`);
   });
