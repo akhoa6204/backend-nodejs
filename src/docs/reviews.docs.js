@@ -17,6 +17,7 @@ const reviewFields = {
   valueForMoney: rating,
   hygiene: rating,
   comment: { type: "string", nullable: true },
+  reply: { type: "object", nullable: true, required: ["content", "repliedAt"], properties: { content: { type: "string" }, repliedAt: { type: "string", format: "date-time", nullable: true } }, additionalProperties: false, description: "Hotel reply shown under the review." },
   createdAt: { type: "string", format: "date-time" },
   updatedAt: { type: "string", format: "date-time" },
 };
@@ -24,7 +25,7 @@ const reviewFields = {
 export const reviewSchemas = {
   PublicReview: {
     type: "object",
-    required: ["id", "overall", "amenities", "cleanliness", "comfort", "locationScore", "valueForMoney", "hygiene", "comment", "createdAt", "updatedAt", "displayName"],
+    required: ["id", "overall", "amenities", "cleanliness", "comfort", "locationScore", "valueForMoney", "hygiene", "comment", "reply", "createdAt", "updatedAt", "displayName"],
     properties: { ...reviewFields, displayName: { type: "string", description: "Masked reviewer display name; never email or phone." } },
     additionalProperties: false,
   },
@@ -85,6 +86,7 @@ export const reviewSchemas = {
       comment: { type: "string", minLength: 1 },
     },
   },
+  ReviewReplyRequest: { type: "object", required: ["reply"], additionalProperties: false, properties: { reply: { type: "string", nullable: true, maxLength: 2000, description: "null removes the reply." } } },
   ReviewActiveRequest: { type: "object", required: ["active"], additionalProperties: false, properties: { active: { type: "boolean" } } },
 };
 
@@ -123,6 +125,14 @@ export const reviewPaths = {
       tags: ["Reviews — Staff"], security: bearerSecurity,
       description: protectedDescription("REVIEW_UPDATE", "Sets only active visibility. Reapplying the current value is idempotent."),
       parameters: [reviewId], requestBody: jsonBody("ReviewActiveRequest", { active: false }),
+      responses: responses({ data: ref("StaffReview"), errors: [400, 401, 403, 404, 500] }),
+    },
+  },
+  "/api/staff/reviews/{id}/reply": {
+    put: {
+      tags: ["Reviews — Staff"], security: bearerSecurity,
+      description: protectedDescription("REVIEW_UPDATE", "Sets or removes (reply: null) the hotel's public reply. Admin, manager and receptionist only."),
+      parameters: [reviewId], requestBody: jsonBody("ReviewReplyRequest", { reply: "Cảm ơn quý khách đã lưu trú." }),
       responses: responses({ data: ref("StaffReview"), errors: [400, 401, 403, 404, 500] }),
     },
   },

@@ -67,6 +67,14 @@ staffReviewsRouter.patch(
   reviewController.updateActive,
 );
 
+staffReviewsRouter.put(
+  "/:id/reply",
+  auth(true),
+  requireRoles(["ADMIN", "MANAGER", "RECEPTIONIST"]),
+  requirePermission("REVIEW_UPDATE"),
+  reviewController.reply,
+);
+
 staffReviewsRouter.get(
   "/stats",
   auth(true),

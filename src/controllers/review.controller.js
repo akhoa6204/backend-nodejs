@@ -6,7 +6,7 @@ import {
   createOwnedReview, getOwnedReview, getPublicReviewOverview, getStaffReviewStats,
   listOwnedReviews, listPublicReviews, listStaffReviews,
   mapReviewReadError, mapReviewWriteError,
-  parseReviewActiveBody, parseReviewCreateBody, parseReviewId,
+  parseReviewActiveBody, parseReviewCreateBody, parseReviewId, parseReviewReplyBody, replyToReview,
   parseReviewPagination, presentOwnedReview, presentPublicReview,
   presentStaffReview, updateReviewActive,
 } from "../services/review.service.js";
@@ -131,7 +131,19 @@ export function createReviewWriteHandlers(client = prisma, log = logger) {
         }, "Update Review visibility failed", mapReviewWriteError);
       }
     },
+    async reply(req, res) {
+      try {
+        const reviewId = parseReviewId(req.params?.id);
+        const { reply } = parseReviewReplyBody(req.body);
+        const review = await replyToReview(client, { reviewId, reply, actorId: req.user?.id ?? null });
+        return success(res, presentStaffReview(review), "OK", 200);
+      } catch (error) {
+        return failure(res, error, log, {
+          userId: req.user?.id, reviewId: req.params?.id,
+        }, "Reply to Review failed", mapReviewWriteError);
+      }
+    },
   };
 }
 
-export const { create, updateActive } = createReviewWriteHandlers();
+export const { create, updateActive, reply } = createReviewWriteHandlers();

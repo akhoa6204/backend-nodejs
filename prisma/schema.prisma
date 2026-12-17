@@ -232,6 +232,10 @@ model Review {
   comment       String?      @db.Text
   isActive      Boolean      @default(true) @map("is_active")
   status        ReviewStatus @default(PUBLISHED)
+  /// Hotel's public answer to the review.
+  reply         String?      @db.Text
+  repliedAt     DateTime?    @map("replied_at")
+  repliedById   Int?         @map("replied_by_id")
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @updatedAt @map("updated_at")
   booking       Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)

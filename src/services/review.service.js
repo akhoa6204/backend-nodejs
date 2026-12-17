@@ -20,6 +20,8 @@ const REVIEW_FIELDS = Object.freeze({
   hygiene: true,
   comment: true,
   isActive: true,
+  reply: true,
+  repliedAt: true,
   createdAt: true,
   updatedAt: true,
 });
@@ -149,6 +151,33 @@ export function parseReviewCreateBody(body) {
   return parsed;
 }
 
+export const REVIEW_REPLY_MAX_LENGTH = 2000;
+
+/** Body for PUT reply: { reply: string } sets it, { reply: null } removes it. */
+export function parseReviewReplyBody(body) {
+  assertExactFields(body, ["reply"], ["reply"]);
+  if (body.reply === null) return { reply: null };
+  if (typeof body.reply !== "string" || !body.reply.trim()) {
+    throw new ReviewWriteError("INVALID_REPLY", "Nội dung phản hồi không được để trống", 400);
+  }
+  if (body.reply.trim().length > REVIEW_REPLY_MAX_LENGTH) {
+    throw new ReviewWriteError("INVALID_REPLY", `Nội dung phản hồi tối đa ${REVIEW_REPLY_MAX_LENGTH} ký tự`, 400);
+  }
+  return { reply: body.reply.trim() };
+}
+
+export async function replyToReview(client, { reviewId, reply, actorId = null, now = new Date() }) {
+  const existing = await client.review.findUnique({ where: { id: reviewId }, select: { id: true } });
+  if (!existing) throw new ReviewWriteError("REVIEW_NOT_FOUND", "Review not found", 404);
+  return client.review.update({
+    where: { id: reviewId },
+    data: reply == null
+      ? { reply: null, repliedAt: null, repliedById: null }
+      : { reply, repliedAt: now, repliedById: actorId },
+    select: STAFF_REVIEW_SELECT,
+  });
+}
+
 export function parseReviewActiveBody(body) {
   assertExactFields(body, ["active"], ["active"]);
   if (typeof body.active !== "boolean") {
@@ -162,6 +191,7 @@ function commonReview(review) {
     ["id", review.id],
     ...RATING_FIELDS.map((field) => [field, review[field] ?? null]),
     ["comment", review.comment ?? null],
+    ["reply", review.reply ? { content: review.reply, repliedAt: review.repliedAt ?? null } : null],
     ["createdAt", review.createdAt],
     ["updatedAt", review.updatedAt],
   ]);
