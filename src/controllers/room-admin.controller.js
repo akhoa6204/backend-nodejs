@@ -20,8 +20,10 @@ export const list = asyncHandler(async function list(req, res) {
   if (dates.error) throw new AppError("INVALID_DATES", dates.error, 400);
   const { page, limit, skip } = parsePageLimit(req, { defaultLimit: 10 });
 
+  const floor = req.query.floor === undefined || req.query.floor === "" ? null : Number(req.query.floor);
+  if (floor != null && !Number.isInteger(floor)) throw new AppError("INVALID_FLOOR", "floor must be an integer", 400);
   const { items, pagination } = await roomService.listRooms({
-    search: String(q).trim(), roomTypeId: parsedRoomTypeId, dates, page, limit, skip,
+    search: String(q).trim(), roomTypeId: parsedRoomTypeId, dates, floor, page, limit, skip,
   });
   return success(res, items, "OK", 200, pagination);
 });

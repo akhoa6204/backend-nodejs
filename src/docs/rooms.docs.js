@@ -11,7 +11,8 @@ const roomTypeFilter = { name: "roomTypeId", in: "query", description: "Filter b
 const datePair = [dateQuery("startDate", "Calendar check-in date. Must be supplied together with endDate."), dateQuery("endDate", "Calendar check-out date. Must be supplied together with startDate.")];
 const protectedErrors = [400, 401, 403, 404, 500];
 
-const roomListParameters = (limit) => [pageParameter, limitParameter(limit), qParameter("Searches Room.name only."), roomTypeFilter, ...datePair];
+const floorFilter = { name: "floor", in: "query", required: false, description: "Only rooms on this floor (staff lists).", schema: { type: "integer" } };
+const roomListParameters = (limit) => [pageParameter, limitParameter(limit), qParameter("Searches Room.name only."), roomTypeFilter, ...datePair, floorFilter];
 const roomTypeAdminParameters = [pageParameter, limitParameter(10), qParameter("Searches Room Type name and description.")];
 
 const roomTypeMultipartBody = (schema, required = true) => ({
@@ -42,9 +43,9 @@ export const roomSchemas = {
       createdAt: { type: "string", format: "date-time" }, updatedAt: { type: "string", format: "date-time" },
     },
   },
-  Room: { type: "object", required: ["id", "status", "isActive", "roomType"], properties: { id: { type: "integer" }, name: { type: "string", nullable: true }, roomTypeId: { type: "integer" }, status: schemaRef("RoomStatus"), isActive: { type: "boolean" }, roomType: schemaRef("RoomType"), createdAt: { type: "string", format: "date-time" }, updatedAt: { type: "string", format: "date-time" } } },
-  RoomCreateRequest: { type: "object", required: ["name", "roomTypeId"], additionalProperties: false, properties: { name: { type: "string", minLength: 1 }, roomTypeId: { type: "integer", minimum: 1 } } },
-  RoomPatchRequest: { type: "object", additionalProperties: false, properties: { name: { type: "string", minLength: 1 }, roomTypeId: { type: "integer", minimum: 1 } } },
+  Room: { type: "object", required: ["id", "status", "isActive", "roomType"], properties: { id: { type: "integer" }, name: { type: "string", nullable: true }, floor: { type: "integer", nullable: true, description: "Floor number; filled from numeric room names (301 -> 3) when not given." }, roomTypeId: { type: "integer" }, status: schemaRef("RoomStatus"), isActive: { type: "boolean" }, roomType: schemaRef("RoomType"), createdAt: { type: "string", format: "date-time" }, updatedAt: { type: "string", format: "date-time" } } },
+  RoomCreateRequest: { type: "object", required: ["name", "roomTypeId"], additionalProperties: false, properties: { name: { type: "string", minLength: 1 }, roomTypeId: { type: "integer", minimum: 1 }, floor: { type: "integer", minimum: -5, maximum: 200, nullable: true } } },
+  RoomPatchRequest: { type: "object", additionalProperties: false, properties: { name: { type: "string", minLength: 1 }, roomTypeId: { type: "integer", minimum: 1 }, floor: { type: "integer", minimum: -5, maximum: 200, nullable: true } } },
   RoomStatusRequest: { type: "object", required: ["status"], additionalProperties: false, properties: { status: schemaRef("RoomStatus") } },
   RoomTypeCreateRequest: { type: "object", required: ["name", "description", "basePrice"], properties: { name: { type: "string", minLength: 1 }, description: { type: "string", minLength: 1 }, capacity: { type: "integer", minimum: 1, default: 2 }, basePrice: { type: "number" }, amenities: { oneOf: [{ type: "array", items: { type: "integer" } }, { type: "string", description: "JSON-array string, for example [1,2]." }], description: "Accepted as repeated multipart fields or a JSON-array string." } } },
   RoomTypePatchRequest: { type: "object", properties: { name: { type: "string", minLength: 1 }, description: { type: "string", minLength: 1 }, capacity: { type: "integer", minimum: 1 }, basePrice: { type: "number" }, amenities: { oneOf: [{ type: "array", items: { type: "integer" } }, { type: "string" }], description: "When present, replaces all current amenities. Repeated fields and JSON-array strings are accepted." }, imageIds: { oneOf: [{ type: "array", items: { type: "integer" } }, { type: "string" }], description: "Existing image IDs to retain. When supplied, omitted existing images are removed; new uploads participate in the replacement lifecycle." } } },
