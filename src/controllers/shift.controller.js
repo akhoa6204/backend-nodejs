@@ -17,6 +17,16 @@ import {
   parseShiftAssignmentCreate,
   parseShiftAssignmentId,
 } from "../services/shift.service.js";
+import {
+  cancelShiftRequest,
+  createShiftRequest,
+  listShiftRequests,
+  parseShiftRequestCreate,
+  parseShiftRequestId,
+  respondToShiftRequest,
+  reviewShiftRequest,
+  ShiftRequestError,
+} from "../services/shift-request.service.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { buildOffsetMeta } from "../utils/pagination.js";
 import { success } from "../utils/response.js";
@@ -68,4 +78,34 @@ export const confirmImport = asyncHandler(async function confirmImport(req, res)
 
 export const listShift = asyncHandler(async function listShift(req, res) {
   return success(res, await listShiftDefinitions(prisma), "OK", 200);
+});
+
+export const listRequests = asyncHandler(async function listRequests(req, res) {
+  return success(res, await listShiftRequests(prisma, { user: req.user, status: req.query?.status || null }), "OK", 200);
+});
+
+export const createRequest = asyncHandler(async function createRequest(req, res) {
+  const input = parseShiftRequestCreate(req.body);
+  return success(res, await createShiftRequest(prisma, { userId: req.user.id, input }), "Shift request created", 201);
+});
+
+export const respondRequest = asyncHandler(async function respondRequest(req, res) {
+  const id = parseShiftRequestId(req.params.requestId);
+  return success(res, await respondToShiftRequest(prisma, { id, userId: req.user.id, accept: req.body?.accept }), "OK", 200);
+});
+
+export const cancelRequest = asyncHandler(async function cancelRequest(req, res) {
+  const id = parseShiftRequestId(req.params.requestId);
+  return success(res, await cancelShiftRequest(prisma, { id, userId: req.user.id }), "OK", 200);
+});
+
+export const reviewRequest = asyncHandler(async function reviewRequest(req, res) {
+  const id = parseShiftRequestId(req.params.requestId);
+  try {
+    const result = await reviewShiftRequest(prisma, { id, reviewerId: req.user.id, approve: req.body?.approve, note: req.body?.note });
+    return success(res, result, "OK", 200);
+  } catch (error) {
+    if (error?.code === "P2002") throw new ShiftRequestError(409, "Lịch ca đã thay đổi, không thể áp dụng yêu cầu");
+    throw error;
+  }
 });

@@ -17,6 +17,17 @@ const writeErrors = {
 };
 
 export const shiftSchemas = {
+  ShiftRequestCreate: { type: "object", required: ["type"], properties: {
+    type: { type: "string", enum: ["REGISTER", "SWAP"] },
+    shiftId: { type: "integer", minimum: 1, description: "REGISTER only" },
+    workDate: { type: "string", format: "date", description: "REGISTER only" },
+    assignmentId: { type: "integer", minimum: 1, description: "SWAP only: the requester's own assignment" },
+    targetStaffId: { type: "integer", minimum: 1, description: "SWAP only: colleague with the same position" },
+    targetAssignmentId: { type: "integer", minimum: 1, nullable: true, description: "SWAP only: exchange for this assignment of the colleague; omit to give the shift away" },
+    note: { type: "string", maxLength: 255, nullable: true },
+  } },
+  ShiftRequestRespond: { type: "object", required: ["accept"], properties: { accept: { type: "boolean" } } },
+  ShiftRequestReview: { type: "object", required: ["approve"], properties: { approve: { type: "boolean" }, note: { type: "string", maxLength: 255, nullable: true } } },
   ShiftDefinition: { type: "object", additionalProperties: false,
     required: ["id", "code", "name", "startTime", "endTime"], properties: {
       id: { type: "integer" }, code: { type: "string" }, name: { type: "string" },
@@ -118,4 +129,26 @@ export const shiftPaths = {
     parameters: [dateParameter("startDate"), dateParameter("endDate")],
     responses: { 200: { description: "Own staff schedule" }, 400: errors[400], 401: errors[401], 403: errors[403], 404: errorResponse("Staff not found"), 500: errors[500] } } },
   "/api/staff/shifts/definitions": { get: definitionsGet() },
+  "/api/staff/shifts/requests": {
+    get: { tags: ["Staff - Shifts"], security: bearerSecurity,
+      description: protectedDescription("SHIFT_READ", "Managers see every request; other staff see their own requests and swaps offered to them. Optional status filter."),
+      parameters: [{ name: "status", in: "query", required: false, schema: { type: "string", enum: ["PENDING", "ACCEPTED", "APPROVED", "REJECTED", "CANCELLED"] } }],
+      responses: { 200: { description: "Shift requests" }, ...errors } },
+    post: { tags: ["Staff - Shifts"], security: bearerSecurity,
+      description: protectedDescription("SHIFT_READ", "REGISTER asks for a shift on a future day; SWAP offers an own future assignment to a colleague, optionally in exchange for theirs."),
+      requestBody: jsonBody("ShiftRequestCreate", { type: "REGISTER", shiftId: 1, workDate: "2027-01-10" }),
+      responses: { 201: { description: "Created request" }, ...writeErrors } },
+  },
+  "/api/staff/shifts/requests/{requestId}/respond": { patch: { tags: ["Staff - Shifts"], security: bearerSecurity,
+    description: protectedDescription("SHIFT_READ", "The colleague named in a SWAP accepts or declines it."),
+    parameters: [{ ...idParameter("requestId", "Shift request identifier."), example: 1 }], requestBody: jsonBody("ShiftRequestRespond", { accept: true }),
+    responses: { 200: { description: "Updated request" }, ...writeErrors } } },
+  "/api/staff/shifts/requests/{requestId}/cancel": { patch: { tags: ["Staff - Shifts"], security: bearerSecurity,
+    description: protectedDescription("SHIFT_READ", "The requester withdraws a pending or accepted request."),
+    parameters: [{ ...idParameter("requestId", "Shift request identifier."), example: 1 }],
+    responses: { 200: { description: "Cancelled request" }, ...writeErrors } } },
+  "/api/staff/shifts/requests/{requestId}/review": { patch: { tags: ["Staff - Shifts"], security: bearerSecurity,
+    description: protectedDescription("SHIFT_CREATE", "ADMIN or MANAGER approves or rejects. REGISTER is reviewed while PENDING, SWAP after the colleague accepted. Approval updates the schedule."),
+    parameters: [{ ...idParameter("requestId", "Shift request identifier."), example: 1 }], requestBody: jsonBody("ShiftRequestReview", { approve: true }),
+    responses: { 200: { description: "Reviewed request" }, ...writeErrors } } },
 };
