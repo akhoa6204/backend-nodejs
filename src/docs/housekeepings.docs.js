@@ -123,5 +123,8 @@ export const housekeepingPaths = {
   },
   "/api/staff/housekeepings": collectionOperations(),
   "/api/staff/housekeepings/me": mineOperation(),
+  "/api/staff/housekeepings/auto-assign": {
+    post: { tags: ["Staff - Housekeeping"], security: bearerSecurity, description: protectedDescription("HOUSEKEEPING_TASK_CREATE", "Assigns every unassigned PENDING task due today or earlier to the housekeeping staff on shift now. Inspections first, least busy first, keeping a person on the same floor when loads are close. Returns { assigned, unassigned, staffOnShift, byStaff[] }."), responses: { 200: { description: "Assignment summary" }, 401: errorResponse("Unauthenticated"), 403: errorResponse("Forbidden"), 500: errorResponse("Internal server error") } },
+  },
   "/api/staff/housekeepings/{id}": detailOperations(),
 };

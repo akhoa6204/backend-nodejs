@@ -381,3 +381,50 @@ export async function getHousekeepingTask(client, rawId) {
   if (!task) throw new HousekeepingDomainError("TASK_NOT_FOUND", "Housekeeping task not found");
   return presentHousekeepingTask(task);
 }
+
+/**
+ * "Tự động phân công": gives every unassigned, pending task of today (and earlier)
+ * to the housekeeping staff on shift now, least busy first. Inspections go first.
+ * When loads are close, a person keeps to the floor they already work on.
+ */
+export async function autoAssignHousekeepingTasks(client, now = new Date()) {
+  return client.$transaction(async (tx) => {
+    const { workDate, timeOfDay } = housekeepingHotelClock(now);
+    const staffIds = await eligibleHousekeepingAssignments(tx, workDate, timeOfDay);
+    const tasks = await tx.housekeepingTask.findMany({
+      where: { staffId: null, status: "PENDING", workDate: { lte: workDate } },
+      select: { id: true, type: true, room: { select: { floor: true } } },
+      orderBy: [{ workDate: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+    });
+    if (!staffIds.length || !tasks.length)
+      return { assigned: 0, unassigned: tasks.length, staffOnShift: staffIds.length, byStaff: [] };
+    await lockHousekeepingStaffRows(tx, staffIds);
+    const load = new Map();
+    for (const staffId of staffIds)
+      load.set(staffId, await tx.housekeepingTask.count({ where: { staffId, status: { in: ["PENDING", "IN_PROGRESS"] } } }));
+    const floorOf = new Map();
+    const ordered = [...tasks].sort((a, b) => (a.type === "INSPECTION" ? 0 : 1) - (b.type === "INSPECTION" ? 0 : 1));
+    const assignedCount = new Map();
+    for (const task of ordered) {
+      const floor = task.room?.floor ?? null;
+      const min = Math.min(...load.values());
+      // Among the least busy (within one task), prefer someone already on this floor.
+      const candidates = staffIds.filter((id) => load.get(id) <= min + 1);
+      const sameFloor = floor == null ? [] : candidates.filter((id) => floorOf.get(id) === floor);
+      const pick = (sameFloor.length ? sameFloor : candidates.filter((id) => load.get(id) === min))
+        .sort((a, b) => load.get(a) - load.get(b) || a - b)[0];
+      await tx.housekeepingTask.update({ where: { id: task.id }, data: { staffId: pick } });
+      load.set(pick, load.get(pick) + 1);
+      assignedCount.set(pick, (assignedCount.get(pick) ?? 0) + 1);
+      if (floor != null) floorOf.set(pick, floor);
+    }
+    const names = await tx.staff.findMany({ where: { id: { in: [...assignedCount.keys()] } }, select: { id: true, user: { select: { fullName: true } } } });
+    const nameOf = new Map(names.map((staff) => [staff.id, staff.user?.fullName ?? null]));
+    return {
+      assigned: tasks.length,
+      unassigned: 0,
+      staffOnShift: staffIds.length,
+      byStaff: [...assignedCount.entries()].map(([staffId, count]) => ({ staffId, fullName: nameOf.get(staffId) ?? null, count })),
+    };
+  });
+}
