@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { selectAvailableHousekeepingStaff } from "../housekeeping.service.js";
 import {
+  calculateInvoiceTaxes,
   calculateInvoiceTotals,
   getSuccessfulPaidAmountByTypes,
   toMoney,
@@ -27,10 +28,14 @@ export function calculateCheckInFinancials(invoice) {
       toMoney(0),
     )
     .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
-  const requiredRoomAmount = Prisma.Decimal.max(
-    roomAmount.minus(toMoney(invoice.discountAmount, "invoice.discountAmount")),
-    0,
-  ).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  // Room charge after discounts, plus the service charge and VAT on it.
+  const requiredRoomAmount = calculateInvoiceTaxes(
+    Prisma.Decimal.max(
+      roomAmount.minus(toMoney(invoice.discountAmount, "invoice.discountAmount")),
+      0,
+    ).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
+    invoice.taxRates ?? null,
+  ).total;
   const successfulRoomPayment = getSuccessfulPaidAmountByTypes(
     invoice.payments || [],
     ["DEPOSIT", "ROOM_PAYMENT"],
@@ -140,6 +145,7 @@ export function calculateCheckOutFinancials(invoice) {
     items: invoice.items || [],
     discountAmount: invoice.discountAmount,
     payments: invoice.payments || [],
+    taxRates: invoice.taxRates ?? null,
   });
   return {
     ...totals,

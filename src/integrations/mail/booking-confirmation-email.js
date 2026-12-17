@@ -39,6 +39,8 @@ export const BOOKING_CONFIRMATION_EMAIL_SELECT = Object.freeze({
     select: {
       subtotal: true,
       discountAmount: true,
+      serviceCharge: true,
+      tax: true,
       items: {
         select: {
           type: true,
@@ -170,7 +172,10 @@ export function buildBookingConfirmationEmailData(booking, { origin } = {}) {
     subtotal.minus(roomSubtotal).minus(servicesSubtotal),
     money(0),
   );
-  const totalAmount = Prisma.Decimal.max(subtotal.minus(discountAmount), money(0));
+  const serviceChargeAmount = money(booking.invoice.serviceCharge ?? 0);
+  const taxAmount = money(booking.invoice.tax ?? 0);
+  const totalAmount = Prisma.Decimal.max(subtotal.minus(discountAmount), money(0))
+    .plus(serviceChargeAmount).plus(taxAmount);
   const successfulPayments = booking.invoice.payments.filter(({ status }) => status === "SUCCESS");
   const confirmationPayment = successfulPayments.reduce((latest, payment) => {
     if (!latest) return payment;
@@ -204,6 +209,8 @@ export function buildBookingConfirmationEmailData(booking, { origin } = {}) {
     otherChargesSubtotal,
     discountAmount,
     promotionName,
+    serviceChargeAmount,
+    taxAmount,
     totalAmount,
     amountPaid: successfulPayments.reduce((total, payment) => total.plus(money(payment.amount)), money(0)),
     paymentMethod: confirmationPayment?.method ?? null,
@@ -237,7 +244,7 @@ const COPY = Object.freeze({
     stay: "Thông tin lưu trú", checkIn: "Nhận phòng", checkOut: "Trả phòng", nights: "Số đêm",
     guest: "Thông tin khách", name: "Họ và tên", email: "Email", phone: "Điện thoại",
     services: "Dịch vụ bổ sung", costs: "Chi tiết chi phí", roomSubtotal: "Tiền phòng",
-    servicesSubtotal: "Dịch vụ", other: "Chi phí khác", discount: "Ưu đãi", total: "Tổng cộng",
+    servicesSubtotal: "Dịch vụ", other: "Chi phí khác", discount: "Ưu đãi", serviceCharge: "Phí phục vụ", vat: "Thuế VAT", total: "Tổng cộng",
     payment: "Thông tin thanh toán", method: "Phương thức", paymentStatus: "Trạng thái thanh toán",
     paid: "Đã thanh toán", bookingStatus: "Trạng thái đặt phòng", cta: "Xem đặt phòng",
     footer: "Đây là email xác nhận đặt phòng tự động. Vui lòng không trả lời email này.",
@@ -248,7 +255,7 @@ const COPY = Object.freeze({
     stay: "Stay details", checkIn: "Check-in", checkOut: "Check-out", nights: "Nights",
     guest: "Guest details", name: "Name", email: "Email", phone: "Phone",
     services: "Additional services", costs: "Price summary", roomSubtotal: "Room subtotal",
-    servicesSubtotal: "Services", other: "Other charges", discount: "Discount", total: "Total",
+    servicesSubtotal: "Services", other: "Other charges", discount: "Discount", serviceCharge: "Service charge", vat: "VAT", total: "Total",
     payment: "Payment details", method: "Method", paymentStatus: "Payment status",
     paid: "Amount paid", bookingStatus: "Booking status", cta: "View booking",
     footer: "This is an automated booking confirmation email. Please do not reply to this message.",
@@ -305,6 +312,8 @@ export function renderBookingConfirmationEmail(data) {
     `${copy.discount}${data.promotionName ? ` · ${data.promotionName}` : ""}`,
     `− ${formatEmailMoney(data.discountAmount, locale)}`,
   ));
+  if (money(data.serviceChargeAmount ?? 0).gt(0)) costRows.push(row(copy.serviceCharge, formatEmailMoney(data.serviceChargeAmount, locale)));
+  if (money(data.taxAmount ?? 0).gt(0)) costRows.push(row(copy.vat, formatEmailMoney(data.taxAmount, locale)));
   costRows.push(row(copy.total, formatEmailMoney(data.totalAmount, locale)));
   const paymentRows = [];
   if (data.paymentMethod) paymentRows.push(row(copy.method, PAYMENT_METHOD[locale][data.paymentMethod] ?? data.paymentMethod));

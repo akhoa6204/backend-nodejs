@@ -36,13 +36,13 @@ const bookingSelect = {
   createdAt: true,
   staffId: true,
   room: { select: { id: true, name: true, roomType: { select: { id: true, name: true } } } },
-  invoice: { select: { subtotal: true, discountAmount: true, tax: true } },
+  invoice: { select: { subtotal: true, discountAmount: true, serviceCharge: true, tax: true } },
   review: { select: { overall: true, comment: true, createdAt: true, isActive: true } },
 };
 
 const money = (value) => Number(value ?? 0);
 const nightsOf = (booking) => Math.max(1, Math.round((booking.checkOut - booking.checkIn) / DAY_MS));
-const invoiceTotal = (invoice) => (invoice ? money(invoice.subtotal) - money(invoice.discountAmount) + money(invoice.tax) : 0);
+const invoiceTotal = (invoice) => (invoice ? Math.max(0, money(invoice.subtotal) - money(invoice.discountAmount)) + money(invoice.serviceCharge) + money(invoice.tax) : 0);
 const tagsOf = (profile) => (Array.isArray(profile.tags) ? profile.tags : []);
 const startOfUtcDay = (now) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 

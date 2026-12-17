@@ -1,3 +1,4 @@
+import { getSettingGroup } from "../setting.service.js";
 import { reserveCancellationRefundsInTransaction } from "../payment/refund.service.js";
 import { bookingReadInclude } from "../../presenters/booking.presenter.js";
 import { BookingDomainError, parseBookingId } from "../../validators/booking.validator.js";
@@ -19,12 +20,21 @@ export function mapBookingCancellationRequest(body = {}) {
   if (!reason) throw new BookingDomainError("REQUIRED_FIELD", "reason is required");
   return { reason };
 }
-export function authoritativeCheckInInstant(checkIn) {
+const DEFAULT_POLICY = Object.freeze({ checkInTime: HOTEL_CHECK_IN_TIME, freeCancellationHours: 24 });
+const HOUR_MS = 3600000;
+
+export function authoritativeCheckInInstant(checkIn, checkInTime = HOTEL_CHECK_IN_TIME) {
   const day = new Date(checkIn).toISOString().slice(0, 10);
-  return new Date(`${day}T14:00:00+07:00`);
+  const time = /^\d{2}:\d{2}$/.test(checkInTime ?? "") ? checkInTime : HOTEL_CHECK_IN_TIME;
+  return new Date(`${day}T${time}:00+07:00`);
 }
-export function isAutomaticRefundEligible(checkIn, cancelledAt) {
-  return cancelledAt.getTime() <= authoritativeCheckInInstant(checkIn).getTime() - 86400000;
+/**
+ * Full automatic refund when the booking is cancelled at least
+ * `freeCancellationHours` before check-in time (both from the booking policy settings).
+ */
+export function isAutomaticRefundEligible(checkIn, cancelledAt, policy = DEFAULT_POLICY) {
+  const hours = Number.isFinite(Number(policy?.freeCancellationHours)) ? Number(policy.freeCancellationHours) : DEFAULT_POLICY.freeCancellationHours;
+  return cancelledAt.getTime() <= authoritativeCheckInInstant(checkIn, policy?.checkInTime).getTime() - hours * HOUR_MS;
 }
 
 export async function cancelBookingInTransaction(tx, { bookingId, actorId, reason, staffCancel = false, now = new Date() }) {
@@ -41,8 +51,10 @@ export async function cancelBookingInTransaction(tx, { bookingId, actorId, reaso
   if (!await tx.user.findUnique({ where: { id: userId }, select: { id: true } })) throw new BookingCancellationError("UNAUTHENTICATED", "Unauthenticated");
   await tx.invoice.update({ where: { id: invoiceId }, data: { status: "CANCELLED" } });
   await tx.cancelReason.create({ data: { bookingId: id, userId, content: reason, staffCancel: Boolean(staffCancel) } });
-  const result = await tx.booking.update({ where: { id }, data: { status: "CANCELLED", refundable: isAutomaticRefundEligible(booking.checkIn, now) }, include: bookingReadInclude });
-  if (isAutomaticRefundEligible(booking.checkIn, now)) await reserveCancellationRefundsInTransaction(tx, { invoiceId, createdByUserId: userId, reason, now });
+  const policy = await getSettingGroup("bookingPolicy", tx);
+  const refundable = isAutomaticRefundEligible(booking.checkIn, now, policy);
+  const result = await tx.booking.update({ where: { id }, data: { status: "CANCELLED", refundable }, include: bookingReadInclude });
+  if (refundable) await reserveCancellationRefundsInTransaction(tx, { invoiceId, createdByUserId: userId, reason, now });
   return result;
 }
 

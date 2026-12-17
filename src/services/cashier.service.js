@@ -16,6 +16,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const invalid = (message) => new AppError("INVALID_CASHIER_REQUEST", message, 400);
 const money = (value) => Math.round(Number(value ?? 0));
+const invoiceGrandTotal = (invoice) =>
+  Math.max(0, money(invoice.subtotal) - money(invoice.discountAmount)) + money(invoice.serviceCharge) + money(invoice.tax);
 
 /** Business day in hotel time: "2026-12-12" -> [00:00, 24:00) +07:00. */
 export function businessDay(value, now = new Date()) {
@@ -206,6 +208,7 @@ export async function lookupCashierBooking(query = {}, { client = prisma } = {})
           subtotal: true,
           discountAmount: true,
           tax: true,
+          serviceCharge: true,
           paidAmount: true,
           remainingAmount: true,
           eInvoice: { select: { number: true } },
@@ -230,7 +233,7 @@ export async function lookupCashierBooking(query = {}, { client = prisma } = {})
       invoiceId: invoice.id,
       invoiceCode: invoice.invoiceCode,
       invoiceStatus: invoice.status,
-      total: money(invoice.subtotal) - money(invoice.discountAmount) + money(invoice.tax),
+      total: invoiceGrandTotal(invoice),
       paid: money(invoice.paidAmount),
       remaining: money(invoice.remainingAmount),
       eInvoiceNumber: invoice.eInvoice?.number ?? null,
@@ -329,7 +332,7 @@ export async function issueEInvoice(body, { client = prisma, userId = null } = {
   return client.$transaction(async (tx) => {
     const invoice = await tx.invoice.findUnique({
       where: { id: data.invoiceId },
-      select: { id: true, status: true, subtotal: true, discountAmount: true, tax: true, booking: { select: { fullName: true } }, eInvoice: { select: { id: true } } },
+      select: { id: true, status: true, subtotal: true, discountAmount: true, tax: true, serviceCharge: true, booking: { select: { fullName: true } }, eInvoice: { select: { id: true } } },
     });
     if (!invoice) throw new AppError("INVOICE_NOT_FOUND", "Invoice not found", 404);
     if (invoice.eInvoice) throw new AppError("E_INVOICE_EXISTS", "This invoice already has a VAT invoice", 409);
@@ -342,7 +345,7 @@ export async function issueEInvoice(body, { client = prisma, userId = null } = {
         buyerName: data.buyerName ?? invoice.booking.fullName,
         number,
         series: E_INVOICE_SERIES,
-        amount: money(invoice.subtotal) - money(invoice.discountAmount) + money(invoice.tax),
+        amount: invoiceGrandTotal(invoice),
         issuedById: userId,
       },
     });

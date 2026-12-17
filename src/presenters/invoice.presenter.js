@@ -36,6 +36,8 @@ export const INVOICE_DETAIL_SELECT = Object.freeze({
   issuedAt: true,
   paidAt: true,
   tax: true,
+  serviceCharge: true,
+  taxRates: true,
   paidAmount: true,
   createdAt: true,
   updatedAt: true,
@@ -73,6 +75,7 @@ export function presentInvoice(invoice) {
   const subtotal = Number(invoice.subtotal ?? 0);
   const discountAmount = Number(invoice.discountAmount ?? 0);
   const taxAmount = Number(invoice.tax ?? 0);
+  const serviceChargeAmount = Number(invoice.serviceCharge ?? 0);
   const paidAmount = Number(invoice.paidAmount ?? 0);
   const remainingAmount = Number(invoice.remainingAmount ?? 0);
 
@@ -84,6 +87,8 @@ export function presentInvoice(invoice) {
     subtotal,
     discountAmount,
     taxAmount,
+    serviceChargeAmount,
+    taxRates: invoice.taxRates ?? null,
     paidAmount,
     remainingAmount,
     issuedAt: invoice.issuedAt,
@@ -96,6 +101,6 @@ export function presentInvoice(invoice) {
     invoiceId: invoice.id,
     discount: discountAmount,
     tax: taxAmount,
-    total: subtotal - discountAmount + taxAmount,
+    total: Math.max(0, subtotal - discountAmount) + serviceChargeAmount + taxAmount,
   };
 }

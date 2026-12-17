@@ -75,6 +75,7 @@ function cancellationTx({
       findMany: async (args) => { calls.push(["payment.findMany", args]); return []; },
       create: async (args) => { calls.push(["payment.create", args]); return args.data; },
     },
+    setting: { findUnique: async () => null },
   };
   return { tx, calls };
 }

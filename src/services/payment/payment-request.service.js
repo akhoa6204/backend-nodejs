@@ -3,6 +3,21 @@ import { PAYMENT_DETAIL_SELECT, presentPayment } from "../../presenters/payment.
 import { parsePaymentId } from "../../validators/payment.validator.js";
 import { AppError } from "../../utils/app-error.js";
 import { paymentExpiresAt } from "./expiration.service.js";
+import { calculateInvoiceTotals } from "../invoice.service.js";
+import { getSettingGroup } from "../setting.service.js";
+
+const DEPOSIT_ROUNDING_UNIT = 1000;
+
+/**
+ * Online deposit = depositPercent (booking policy setting) of the amount the
+ * guest owes, rounded up to the nearest 1.000 đ and never more than that amount.
+ */
+export function calculateDepositAmount(payableAmount, depositPercent) {
+  const payable = Math.max(0, Number(payableAmount) || 0);
+  const percent = Math.min(100, Math.max(0, Number(depositPercent) || 0));
+  const raw = Math.ceil((payable * percent) / 100 / DEPOSIT_ROUNDING_UNIT) * DEPOSIT_ROUNDING_UNIT;
+  return Math.min(payable, raw);
+}
 import {
   assertSePayTransferCheckoutEligible,
   buildSePayBankTransferCheckout,
@@ -23,16 +38,24 @@ function parsePaymentIdOrThrow(rawId) {
 
 /** Customer creates the online deposit for their booking invoice. */
 export async function createCustomerDeposit(body = {}) {
-  const { invoiceId, type = "DEPOSIT", amount = 150000, method = "TRANSFER" } = body;
+  const { invoiceId, type = "DEPOSIT", method = "TRANSFER" } = body;
   if (!invoiceId) throw invalid("Thiếu thông tin ID");
   if (type !== "DEPOSIT") throw invalid("Loại thanh toán không hợp lệ");
   if (method !== "TRANSFER") throw invalid("Loại thanh toán không hợp lệ");
 
   const invoice = await prisma.invoice.findUnique({
     where: { id: Number(invoiceId) },
-    select: { id: true },
+    select: { id: true, discountAmount: true, taxRates: true, items: { select: { quantity: true, unitPrice: true } } },
   });
   if (!invoice) throw invalid("Không tồn tại hóa đơn");
+  const { payableAmount } = calculateInvoiceTotals({
+    items: invoice.items,
+    discountAmount: invoice.discountAmount,
+    taxRates: invoice.taxRates ?? null,
+  });
+  const { depositPercent } = await getSettingGroup("bookingPolicy");
+  const amount = calculateDepositAmount(payableAmount, depositPercent);
+  if (amount <= 0) throw invalid("Đơn đặt phòng này không cần đặt cọc");
 
   const existedPayment = await prisma.payment.findFirst({
     where: { invoiceId: invoice.id, type: "DEPOSIT", status: "SUCCESS" },
@@ -43,13 +66,13 @@ export async function createCustomerDeposit(body = {}) {
     data: {
       invoiceId: Number(invoiceId),
       type,
-      amount: Number(amount),
+      amount,
       method,
       expiredAt: paymentExpiresAt({ type }),
     },
     select: { id: true },
   });
-  return { paymentId: payment.id };
+  return { paymentId: payment.id, amount };
 }
 
 export async function getCustomerPayment(userId, rawPaymentId) {
