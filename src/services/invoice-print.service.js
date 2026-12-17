@@ -80,3 +80,16 @@ export async function getInvoicePrint(invoiceIdValue, { client = prisma, cashier
     cashier: cashier?.fullName ?? null,
   };
 }
+
+/** The invoice of a booking owned by the signed-in customer, in print form. */
+export async function getCustomerBookingInvoicePrint(userId, bookingIdValue, { client = prisma } = {}) {
+  const bookingId = Number(bookingIdValue);
+  if (!Number.isSafeInteger(bookingId) || bookingId <= 0) throw new AppError("INVALID_BOOKING_ID", "Booking id must be a positive integer", 400);
+  const invoice = await client.invoice.findFirst({
+    where: { bookingId, booking: { status: { not: "NO_SHOW" }, customer: { is: { userId: Number(userId) } } } },
+    select: { id: true },
+  });
+  if (!invoice) throw new AppError("INVOICE_NOT_FOUND", "Không tìm thấy hoá đơn", 404);
+  const doc = await getInvoicePrint(invoice.id, { client });
+  return { ...doc, cashier: null };
+}
