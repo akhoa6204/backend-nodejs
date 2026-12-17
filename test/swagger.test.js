@@ -107,7 +107,7 @@ test("external enums and focused PATCH schemas stay aligned", () => {
   assert.deepEqual(swaggerSpec.components.schemas.InvoiceStatus.enum, ["PENDING", "ACTIVE", "DONE", "CANCELLED"]);
   assert.deepEqual(swaggerSpec.components.schemas.RoomStatus.enum, ["VACANT_CLEAN", "VACANT_DIRTY", "OCCUPIED_CLEAN", "OCCUPIED_DIRTY", "OUT_OF_SERVICE"]);
   assert.deepEqual(swaggerSpec.components.schemas.PromotionPatchRequest.required, undefined);
-  assert.deepEqual(Object.keys(swaggerSpec.components.schemas.RoomPatchRequest.properties).sort(), ["name", "roomTypeId"]);
+  assert.deepEqual(Object.keys(swaggerSpec.components.schemas.RoomPatchRequest.properties).sort(), ["floor", "name", "roomTypeId"]);
   assert.deepEqual(Object.keys(swaggerSpec.components.schemas.RoomStatusRequest.properties), ["status"]);
   for (const field of ["id", "active", "quotaUsed"])
     assert.equal(swaggerSpec.components.schemas.PromotionPatchRequest.properties[field], undefined);
