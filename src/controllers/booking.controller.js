@@ -13,6 +13,9 @@ import {
   checkOutBooking,
   mapBookingCheckInError,
   mapBookingCheckOutError,
+  applyLateCheckOutFee,
+  mapLateCheckOutError,
+  previewLateCheckOut,
 } from "../services/booking/stay.service.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import baseLogger from "../utils/logger.js";
@@ -76,8 +79,16 @@ export const extendStaffBookingStay = asyncHandler(async function extendStaffBoo
   return success(res, presentBooking(booking), "Stay extended successfully", 200);
 }, { mapError: mapStayExtensionError });
 
+export const previewStaffLateCheckOut = asyncHandler(async function previewStaffLateCheckOut(req, res) {
+  return success(res, await previewLateCheckOut(prisma, req.params.id), "OK", 200);
+}, { mapError: mapLateCheckOutError });
+
+export const applyStaffLateCheckOutFee = asyncHandler(async function applyStaffLateCheckOutFee(req, res) {
+  return success(res, await applyLateCheckOutFee(prisma, req.params.id), "Late check-out fee added", 200);
+}, { mapError: mapLateCheckOutError });
+
 export const markStaffBookingNoShow = asyncHandler(async function markStaffBookingNoShow(req, res) {
-  const booking = await resolveOverdueBookingNoShow(prisma, req.params.id);
+  const booking = await resolveOverdueBookingNoShow(prisma, req.params.id, { actorId: req.user?.id ?? null });
   logger.info({ bookingId: booking.id, outcome: "OVERDUE_TO_NO_SHOW" }, "Overdue Booking manually resolved");
   return success(res, presentBooking(booking), "Booking marked as no-show", 200);
 }, { mapError: mapBookingNoShowResolutionError });

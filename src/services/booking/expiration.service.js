@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { COLLECTION_PAYMENT_TYPES } from "../../constants/payment.constants.js";
+import { holdWithoutDepositDeadline, loadBookingPolicy, noShowDeadline } from "./policy.service.js";
 
 export const BOOKING_EXPIRATION_TIME_ZONE = "Asia/Ho_Chi_Minh";
 
@@ -26,7 +27,7 @@ export function bookingPaymentCutoff(now, timeoutMinutes) {
 
 export async function transitionExpiredPendingBooking(
   tx,
-  { bookingId, cutoff, now = new Date() },
+  { bookingId, cutoff, now = new Date(), policy = null },
 ) {
   if (!tx?.$queryRaw || !tx?.booking?.findUnique || !tx?.booking?.updateMany || !tx?.payment?.findFirst)
     throw new TypeError("Transaction client cannot process Booking no-show");
@@ -36,10 +37,16 @@ export async function transitionExpiredPendingBooking(
   `);
   const booking = await tx.booking.findUnique({
     where: { id: bookingId },
-    select: { id: true, status: true, createdAt: true },
+    select: { id: true, status: true, createdAt: true, staffId: true, checkIn: true },
   });
   if (!booking || booking.status !== "PENDING" || booking.createdAt > cutoff)
     return { transitioned: false, reason: "INELIGIBLE" };
+  // Bookings taken by staff (phone, email) are held without deposit per the booking policy.
+  if (policy && booking.staffId != null && booking.checkIn) {
+    if (!policy.autoCancelUnpaidHold) return { transitioned: false, reason: "HOLD_KEPT" };
+    if (now < holdWithoutDepositDeadline(booking.checkIn, policy))
+      return { transitioned: false, reason: "HOLD_ACTIVE" };
+  }
 
   const successfulPayment = await tx.payment.findFirst({
     where: {
@@ -74,7 +81,12 @@ export async function transitionExpiredPendingBooking(
     : { transitioned: false, reason: "STATE_CHANGED" };
 }
 
-export async function transitionPaidConfirmedBookingOverdue(tx, { bookingId, hotelToday }) {
+/**
+ * A paid, confirmed booking that has not checked in becomes OVERDUE (awaiting the
+ * front desk's no-show decision) once the policy's no-show time passes on the arrival
+ * day, or at the latest once its check-out date is in the past.
+ */
+export async function transitionPaidConfirmedBookingOverdue(tx, { bookingId, hotelToday, now = null, policy = null }) {
   if (!tx?.$queryRaw || !tx?.booking?.findUnique || !tx?.booking?.updateMany || !tx?.payment?.findFirst)
     throw new TypeError("Transaction client cannot process overdue Booking");
   await tx.$queryRaw(Prisma.sql`
@@ -82,9 +94,10 @@ export async function transitionPaidConfirmedBookingOverdue(tx, { bookingId, hot
   `);
   const booking = await tx.booking.findUnique({
     where: { id: bookingId },
-    select: { id: true, status: true, checkOut: true },
+    select: { id: true, status: true, checkIn: true, checkOut: true },
   });
-  if (!booking || booking.status !== "CONFIRMED" || booking.checkOut >= hotelToday)
+  const pastNoShowTime = Boolean(now && policy && booking?.checkIn && now >= noShowDeadline(booking.checkIn, policy));
+  if (!booking || booking.status !== "CONFIRMED" || (booking.checkOut >= hotelToday && !pastNoShowTime))
     return { transitioned: false, reason: "INELIGIBLE" };
   const successfulCollection = await tx.payment.findFirst({
     where: {
@@ -97,7 +110,7 @@ export async function transitionPaidConfirmedBookingOverdue(tx, { bookingId, hot
   if (!successfulCollection)
     return { transitioned: false, reason: "NO_SUCCESS_COLLECTION_PAYMENT" };
   const result = await tx.booking.updateMany({
-    where: { id: bookingId, status: "CONFIRMED", checkOut: { lt: hotelToday } },
+    where: { id: bookingId, status: "CONFIRMED" },
     data: { status: "OVERDUE" },
   });
   return result.count === 1
@@ -107,6 +120,7 @@ export async function transitionPaidConfirmedBookingOverdue(tx, { bookingId, hot
 
 export async function expirePendingBookings({ client, now, graceMinutes, log }) {
   const cutoff = bookingPaymentCutoff(now, graceMinutes);
+  const policy = await loadBookingPolicy(client);
   const candidates = await client.booking.findMany({
     where: {
       status: "PENDING",
@@ -131,6 +145,7 @@ export async function expirePendingBookings({ client, now, graceMinutes, log }) 
         bookingId: candidate.id,
         cutoff,
         now,
+        policy,
       }));
       if (result.transitioned) transitioned += 1;
       else skipped += 1;
@@ -149,10 +164,12 @@ export async function expirePendingBookings({ client, now, graceMinutes, log }) 
 
 export async function markPaidBookingsOverdue({ client, now, log }) {
   const hotelToday = overdueHotelToday(now);
+  const policy = await loadBookingPolicy(client);
   const candidates = await client.booking.findMany({
     where: {
       status: "CONFIRMED",
-      checkOut: { lt: hotelToday },
+      // Arrival day reached; the exact no-show time is checked per booking.
+      checkIn: { lte: hotelToday },
       invoice: { is: { payments: { some: {
         status: "SUCCESS",
         type: { in: [...COLLECTION_PAYMENT_TYPES] },
@@ -169,6 +186,8 @@ export async function markPaidBookingsOverdue({ client, now, log }) {
       const result = await client.$transaction((tx) => transitionPaidConfirmedBookingOverdue(tx, {
         bookingId: candidate.id,
         hotelToday,
+        now,
+        policy,
       }));
       if (result.transitioned) {
         transitioned += 1;

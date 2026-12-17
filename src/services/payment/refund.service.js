@@ -70,7 +70,10 @@ export async function reserveCancellationRefundsInTransaction(tx, {
   createdByUserId,
   reason,
   now = new Date(),
+  maxAmount = null,
 }) {
+  // Optional cap on the total refunded (late cancellation keeps part of what was paid).
+  let budget = maxAmount == null ? null : toMoney(maxAmount, "maxAmount");
   const originals = await tx.payment.findMany({
     where: { invoiceId, type: { in: ["DEPOSIT", "ROOM_PAYMENT"] }, status: "SUCCESS" },
     orderBy: { id: "asc" },
@@ -89,7 +92,11 @@ export async function reserveCancellationRefundsInTransaction(tx, {
       || !["DEPOSIT", "ROOM_PAYMENT"].includes(original.type)
       || original.status !== "SUCCESS") continue;
     const linked = await tx.payment.findMany({ where: { originalPaymentId: original.id, type: "REFUND" } });
-    const amount = calculateOriginalPaymentRefundableBalance(original, linked);
+    let amount = calculateOriginalPaymentRefundableBalance(original, linked);
+    if (budget) {
+      amount = Prisma.Decimal.min(amount, budget);
+      budget = budget.minus(amount);
+    }
     if (amount.lessThanOrEqualTo(0)) continue;
     created.push(await tx.payment.create({ data: {
       invoiceId,

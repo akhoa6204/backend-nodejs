@@ -18,6 +18,8 @@ import {
   previewStaffBookingExtension,
   extendStaffBookingStay,
   getStaffRoomCalendar,
+  previewStaffLateCheckOut,
+  applyStaffLateCheckOutFee,
 } from "../controllers/booking.controller.js";
 import * as GuestRequestController from "../controllers/guest-request.controller.js";
 
@@ -40,6 +42,8 @@ adminBookingsRouter.patch("/:id/check-in", auth(true), requirePermission("BOOKIN
 adminBookingsRouter.patch("/:id/check-out", auth(true), requirePermission("BOOKING_UPDATE"), checkOutStaffBooking);
 adminBookingsRouter.get("/:id/extension", auth(true), requirePermission("BOOKING_READ"), previewStaffBookingExtension);
 adminBookingsRouter.patch("/:id/extend", auth(true), requirePermission("BOOKING_UPDATE"), extendStaffBookingStay);
+adminBookingsRouter.get("/:id/late-checkout", auth(true), requirePermission("BOOKING_READ"), previewStaffLateCheckOut);
+adminBookingsRouter.post("/:id/late-checkout", auth(true), requirePermission("BOOKING_UPDATE"), applyStaffLateCheckOutFee);
 adminBookingsRouter.patch("/:id/cancel", auth(true), requirePermission("BOOKING_UPDATE"), cancelStaffBooking);
 adminBookingsRouter.patch(
   "/:id/no-show",

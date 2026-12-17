@@ -37,9 +37,9 @@ function overdueTx({ status = "CONFIRMED", checkOut = "2026-09-05", payment = tr
   return { tx, calls };
 }
 
-test("OVERDUE clock uses Vietnam calendar date and daily 12:01 schedule", () => {
+test("OVERDUE clock uses Vietnam calendar date and 5-minute schedule", () => {
   assert.equal(overdueHotelToday("2026-09-05T17:30:00.000Z").toISOString(), "2026-09-06T00:00:00.000Z");
-  assert.equal(BOOKING_OVERDUE_CRON, "1 12 * * *");
+  assert.equal(BOOKING_OVERDUE_CRON, "*/5 * * * *");
   assert.equal(BOOKING_OVERDUE_TIME_ZONE, "Asia/Ho_Chi_Minh");
 });
 

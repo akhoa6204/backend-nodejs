@@ -1,6 +1,9 @@
 import { Prisma } from "@prisma/client";
 import { selectAvailableHousekeepingStaff } from "../housekeeping.service.js";
+import { calculateLateCheckOutCharge, loadBookingPolicy } from "./policy.service.js";
 import {
+  calculateStayNights,
+  recalculateInvoice,
   calculateInvoiceTaxes,
   calculateInvoiceTotals,
   getSuccessfulPaidAmountByTypes,
@@ -193,10 +196,13 @@ export async function checkOutBookingInTransaction(tx, bookingId, now = new Date
   if (!Number.isSafeInteger(invoiceId) || invoiceId <= 0)
     throw new BookingCheckOutError("INVOICE_NOT_FOUND", "Invoice not found");
 
-  const inspection = await tx.housekeepingTask.findFirst({
-    where: { bookingId: id, type: "INSPECTION", status: "DONE" },
-    select: { id: true },
-  });
+  const policy = await loadBookingPolicy(tx);
+  const inspection = policy.requireInspectionBeforeCheckout === false
+    ? { id: null }
+    : await tx.housekeepingTask.findFirst({
+      where: { bookingId: id, type: "INSPECTION", status: "DONE" },
+      select: { id: true },
+    });
   if (!inspection)
     throw new BookingCheckOutError(
       "INSPECTION_TASK_REQUIRED_FOR_CHECKOUT",
@@ -283,4 +289,97 @@ export function mapBookingCheckOutError(error) {
     status: statuses[error?.code] || 500,
     message: statuses[error?.code] ? error.message : "Internal server error",
   };
+}
+
+// ---------------------------------------------------------------------------
+// Late check-out fee (booking policy: lateCheckOut)
+// ---------------------------------------------------------------------------
+
+export const LATE_CHECKOUT_FEE_DESCRIPTION = "Phụ thu trả phòng muộn";
+
+export class LateCheckOutError extends Error {
+  constructor(code, message, status = 400) {
+    super(message);
+    this.name = "LateCheckOutError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function nightlyRoomRate(invoice, booking) {
+  const roomItems = (invoice.items || []).filter((item) => item.type === "ROOM");
+  const amount = roomItems.reduce(
+    (total, item) => total.plus(toMoney(item.unitPrice, "invoiceItem.unitPrice").times(item.quantity)),
+    toMoney(0),
+  );
+  const nights = Math.max(1, calculateStayNights(booking.checkIn, booking.checkOut));
+  return amount.dividedBy(nights).toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
+}
+
+async function loadLateCheckOutContext(tx, bookingId) {
+  const id = parseBookingId(bookingId);
+  const booking = await tx.booking.findFirst({
+    where: { id },
+    select: { id: true, status: true, checkIn: true, checkOut: true, invoice: { include: { items: true } } },
+  });
+  if (!booking) throw new LateCheckOutError("BOOKING_NOT_FOUND", "Không tìm thấy đặt phòng", 404);
+  if (!booking.invoice) throw new LateCheckOutError("INVOICE_NOT_FOUND", "Không tìm thấy hoá đơn", 404);
+  return booking;
+}
+
+function presentLateCheckOut(charge, existing) {
+  return {
+    tier: charge.tier,
+    percent: charge.percent,
+    nightlyRate: Number(charge.nightlyRate),
+    amount: Number(charge.amount),
+    checkOutAt: charge.checkOutAt,
+    feeUntil: charge.feeUntil,
+    fullNightAt: charge.fullNightAt,
+    appliedItemId: existing?.id ?? null,
+    appliedAmount: existing ? Number(existing.totalPrice) : 0,
+  };
+}
+
+/** What a check-out now would cost in late fees, and whether a fee is already on the invoice. */
+export async function previewLateCheckOut(client, bookingId, now = new Date()) {
+  const booking = await loadLateCheckOutContext(client, bookingId);
+  const policy = await loadBookingPolicy(client);
+  const charge = calculateLateCheckOutCharge({
+    checkOut: booking.checkOut, now, nightlyRate: nightlyRoomRate(booking.invoice, booking), policy,
+  });
+  const existing = booking.invoice.items.find((item) => item.type === "FEE" && item.description === LATE_CHECKOUT_FEE_DESCRIPTION);
+  return presentLateCheckOut(charge, existing);
+}
+
+/** Adds (or updates) the late check-out fee line on the invoice for a guest still in house. */
+export function applyLateCheckOutFee(client, bookingId, now = new Date()) {
+  return client.$transaction(async (tx) => {
+    const id = parseBookingId(bookingId);
+    await tx.$queryRaw`SELECT id FROM Booking WHERE id = ${id} FOR UPDATE`;
+    const booking = await loadLateCheckOutContext(tx, id);
+    if (booking.status !== "CHECKED_IN")
+      throw new LateCheckOutError("INVALID_BOOKING_STATUS", "Chỉ tính phí trả muộn cho khách đang ở");
+    const policy = await loadBookingPolicy(tx);
+    const charge = calculateLateCheckOutCharge({
+      checkOut: booking.checkOut, now, nightlyRate: nightlyRoomRate(booking.invoice, booking), policy,
+    });
+    if (charge.tier === "NONE" || charge.amount.lessThanOrEqualTo(0))
+      throw new LateCheckOutError("NO_LATE_CHECKOUT_FEE", "Chưa quá giờ trả phòng, không có phí trả muộn");
+    const existing = booking.invoice.items.find((item) => item.type === "FEE" && item.description === LATE_CHECKOUT_FEE_DESCRIPTION);
+    const data = { unitPrice: charge.amount, totalPrice: charge.amount, quantity: 1 };
+    const item = existing
+      ? await tx.invoiceItem.update({ where: { id: existing.id }, data })
+      : await tx.invoiceItem.create({
+        data: { invoiceId: booking.invoice.id, type: "FEE", description: LATE_CHECKOUT_FEE_DESCRIPTION, ...data },
+      });
+    await recalculateInvoice(tx, booking.invoice.id);
+    return presentLateCheckOut(charge, item);
+  });
+}
+
+export function mapLateCheckOutError(error) {
+  if (error instanceof LateCheckOutError) return { status: error.status, message: error.message };
+  if (error?.code === "INVALID_ID") return { status: 400, message: error.message };
+  return { status: 500, message: "Internal server error" };
 }
