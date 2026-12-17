@@ -60,6 +60,8 @@ model RoomTypeAmenity {
 model Room {
   id                   Int                   @id @default(autoincrement())
   name                 String?
+  /// Floor number, used to group the room map.
+  floor                Int?
   roomTypeId           Int                   @map("room_type_id")
   status               Room_status           @default(VACANT_CLEAN)
   isActive             Boolean               @default(true) @map("is_active")
@@ -74,6 +76,7 @@ model Room {
 
   @@index([roomTypeId])
   @@index([status])
+  @@index([floor])
 }
 
 model Promotion {

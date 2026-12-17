@@ -28,6 +28,20 @@ async function findActiveRoomOrThrow(id) {
   return room;
 }
 
+export const MAX_FLOOR = 200;
+
+/** Floor from the body, or from a numeric room name (301 -> 3, 1205 -> 12). */
+export function resolveRoomFloor(rawFloor, name) {
+  if (rawFloor === "" || rawFloor === null) return null;
+  if (rawFloor !== undefined) {
+    const floor = Number(rawFloor);
+    if (!Number.isInteger(floor) || floor < -5 || floor > MAX_FLOOR)
+      throw new AppError("INVALID_FLOOR", `floor must be an integer from -5 to ${MAX_FLOOR}`, 400);
+    return floor;
+  }
+  return /^\d{3,4}$/.test(name ?? "") ? Math.floor(Number(name) / 100) : undefined;
+}
+
 async function assertActiveRoomType(id) {
   const roomType = await prisma.roomType.findFirst({ where: { id, isActive: true } });
   if (!roomType) throw new AppError("ROOM_TYPE_NOT_FOUND", "Room type not found", 404);
@@ -47,8 +61,9 @@ export async function createRoom(body = {}) {
   if (duplicate) throw new AppError("ROOM_EXISTS", "Room already exists", 409);
   if (!roomType) throw new AppError("ROOM_TYPE_NOT_FOUND", "Room type not found", 404);
 
+  const floor = resolveRoomFloor(body.floor, normalizedName);
   const room = await prisma.room.create({
-    data: { roomTypeId: typeId, name: normalizedName, status: "VACANT_CLEAN", isActive: true },
+    data: { roomTypeId: typeId, name: normalizedName, status: "VACANT_CLEAN", isActive: true, ...(floor !== undefined ? { floor } : {}) },
     include: roomInclude,
   });
   return presentRoom(room);
@@ -59,10 +74,11 @@ export async function createRoom(body = {}) {
  * Callers validate input: `roomTypeId` is a positive integer or null,
  * `dates` comes from parseAvailabilityDates(query).
  */
-export async function listRooms({ search = "", roomTypeId = null, dates = {}, page, limit, skip }) {
+export async function listRooms({ search = "", roomTypeId = null, dates = {}, floor = null, page, limit, skip }) {
   const where = {
     isActive: true,
     roomType: { isActive: true },
+    ...(floor != null ? { floor } : {}),
     ...(search ? { name: { contains: search } } : {}),
     ...(roomTypeId ? { roomTypeId } : {}),
     ...(dates.start
@@ -80,7 +96,7 @@ export async function listRooms({ search = "", roomTypeId = null, dates = {}, pa
   };
 
   const [items, total] = await Promise.all([
-    prisma.room.findMany({ where, include: roomInclude, orderBy: { id: "asc" }, skip, take: limit }),
+    prisma.room.findMany({ where, include: roomInclude, orderBy: [{ floor: "asc" }, { name: "asc" }, { id: "asc" }], skip, take: limit }),
     prisma.room.count({ where }),
   ]);
   return { items: items.map(presentRoom), pagination: buildOffsetMeta({ page, limit, total }) };
@@ -119,9 +135,11 @@ export async function updateRoom(rawId, body = {}) {
   }
   if (typeId) await assertActiveRoomType(typeId);
 
+  const floor = body.floor !== undefined ? resolveRoomFloor(body.floor, normalizedName ?? current.name) : undefined;
   const data = {
     ...(normalizedName != null ? { name: normalizedName } : {}),
     ...(typeId != null ? { roomTypeId: typeId } : {}),
+    ...(floor !== undefined ? { floor } : {}),
   };
   if (!Object.keys(data).length) return presentRoom(current);
 
