@@ -264,6 +264,7 @@ test("RBAC, routes and OpenAPI expose only the granular staff contracts", () => 
   }));
   assert.deepEqual(layers, [
     { path: "/:invoiceId/print", methods: ["get"] },
+    { path: "/:invoiceId/email", methods: ["post"] },
     { path: "/:invoiceId/invoice-items", methods: ["post"] },
     { path: "/invoice-items/:itemId", methods: ["patch"] },
     { path: "/invoice-items/:itemId", methods: ["delete"] },
