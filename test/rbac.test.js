@@ -182,7 +182,6 @@ test("route policies use Java permissions", () => {
     [adminPaymentRouter, "post", "/", "PAYMENT_CREATE"],
     [staffPaymentRouter, "post", "/:paymentId/refunds", "REFUND_CREATE"],
     [staffReviewsRouter, "get", "/", "REVIEW_READ"],
-    [staffReviewsRouter, "get", "/stats", "REVIEW_READ"],
     [staffReviewsRouter, "patch", "/:id/active", "REVIEW_UPDATE"],
     [amenitiesRouter, "get", "/", "AMENITY_READ"],
     [staffShiftsRouter, "post", "/", "SHIFT_CREATE"],

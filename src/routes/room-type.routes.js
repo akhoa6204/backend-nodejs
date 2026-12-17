@@ -11,7 +11,6 @@ import {
 export const roomTypeRoute = Router();
 roomTypeRoute.get("/", CustomerController.list);
 roomTypeRoute.get("/:id", CustomerController.getById);
-roomTypeRoute.get("/:id/availability", CustomerController.getRoomAvailable);
 registerRoomTypeReviewRoutes(roomTypeRoute);
 
 export const roomTypeAdminRoute = Router();

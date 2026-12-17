@@ -63,13 +63,6 @@ staffRoomsRouter.get(
   AdminRoomsController.getById,
 );
 
-staffRoomsRouter.patch(
-  "/:id/status",
-  auth(true),
-  requirePermission("ROOM_UPDATE"),
-  AdminRoomsController.updateStatus,
-);
-
 roomsRouter.get("/", RoomsController.list);
 roomsRouter.get("/:id", RoomsController.getById);
 roomsRouter.post("/quote", auth(false), RoomsController.quote);

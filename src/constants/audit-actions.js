@@ -38,7 +38,6 @@ const RULES = [
   ["PATCH", "/api/admin/promotions/:id", "PROMOTION_UPDATED", "PRICING", "PROMOTION", "id"],
   ["DELETE", "/api/admin/promotions/:id", "PROMOTION_DELETED", "PRICING", "PROMOTION", "id"],
 
-  ["PATCH", "/api/staff/rooms/:id/status", "ROOM_STATUS_CHANGED", "ROOM", "ROOM", "id"],
   ["PATCH", "/api/admin/rooms/:id/status", "ROOM_STATUS_CHANGED", "ROOM", "ROOM", "id"],
   ["POST", "/api/admin/rooms", "ROOM_CREATED", "ROOM", "ROOM", null],
   ["PATCH", "/api/admin/rooms/:id", "ROOM_UPDATED", "ROOM", "ROOM", "id"],

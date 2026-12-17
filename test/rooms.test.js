@@ -150,7 +150,7 @@ test("Room admin and staff REST routes have separate responsibilities", () => {
   assert.equal(permission(adminRoomsRouter, "delete", "/:id"), "ROOM_DELETE");
   assert.equal(permission(staffRoomsRouter, "get", "/"), "ROOM_READ");
   assert.equal(permission(staffRoomsRouter, "get", "/:id"), "ROOM_READ");
-  assert.equal(permission(staffRoomsRouter, "patch", "/:id/status"), "ROOM_UPDATE");
+  assert.equal(staffRoomsRouter.stack.some((l) => l.route?.methods.patch), false);
   assert.equal(staffRoomsRouter.stack.some((l) => l.route?.methods.post), false);
   assert.equal(staffRoomsRouter.stack.some((l) => l.route?.methods.delete), false);
 });

@@ -117,9 +117,6 @@ export const reviewPaths = {
       200: topLevelPaginatedResponse(ref("StaffReview")), 400: errorResponse("Invalid pagination"), 401: errorResponse("Unauthenticated"), 403: errorResponse("Staff principal or permission required"), 500: errorResponse("Internal server error"),
     } },
   },
-  "/api/staff/reviews/stats": {
-    get: { tags: ["Reviews — Staff"], security: bearerSecurity, description: staffDescription, responses: responses({ data: ref("ReviewStaffStats"), errors: [401, 403, 500] }) },
-  },
   "/api/staff/reviews/{id}/active": {
     patch: {
       tags: ["Reviews — Staff"], security: bearerSecurity,
