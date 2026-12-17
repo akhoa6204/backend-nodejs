@@ -94,7 +94,7 @@ export const commonSchemas = {
   EmployeePosition: { type: "string", enum: ["MANAGER", "RECEPTION", "HOUSEKEEPING"], description: "Current external values accepted by employee controllers; JWT canonical alias for RECEPTION is RECEPTIONIST." },
   HousekeepingType: { type: "string", enum: ["INSPECTION", "CLEANING"] },
   HousekeepingStatus: { type: "string", enum: ["PENDING", "IN_PROGRESS", "COMPLETED"], description: "Canonical API status. The internal Prisma DONE value is never exposed." },
-  ServiceType: { type: "string", enum: ["SERVICE", "EXTRA_FEE"] },
+  ServiceType: { type: "string", enum: ["SERVICE", "EXTRA_FEE", "MINIBAR", "COMPENSATION"], description: "MINIBAR is billed like a service; COMPENSATION (damage) is billed without service charge and VAT." },
   PaymentMethod: { type: "string", enum: ["CASH", "CARD", "TRANSFER", "MOMO", "ZALOPAY", "VNPAY"] },
   PaymentType: { type: "string", enum: ["DEPOSIT", "ROOM_PAYMENT", "SERVICE_PAYMENT", "REFUND"] },
   PaymentStatus: { type: "string", enum: ["PENDING", "SUCCESS", "FAILED"] },

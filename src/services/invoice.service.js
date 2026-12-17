@@ -146,10 +146,19 @@ export function calculateInvoiceTotals({ items = [], discountAmount = 0, payment
     return total.plus(toMoney(item?.unitPrice, "invoiceItem.unitPrice").times(quantity));
   }, toMoney(0)).toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
 
+  const exemptAmount = items.filter((item) => item?.taxExempt).reduce(
+    (total, item) => total.plus(toMoney(item?.unitPrice, "invoiceItem.unitPrice").times(item?.quantity ?? 0)),
+    toMoney(0),
+  ).toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
   const normalizedDiscount = toMoney(discountAmount, "discountAmount");
   const netAmount = Prisma.Decimal.max(subtotal.minus(normalizedDiscount), 0)
     .toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
-  const { serviceCharge, taxAmount, total: payableAmount } = calculateInvoiceTaxes(netAmount, taxRates);
+  // Service charge and VAT apply to everything except tax-exempt items (compensation).
+  const taxableAmount = Prisma.Decimal.max(netAmount.minus(exemptAmount), 0);
+  const taxes = calculateInvoiceTaxes(taxableAmount, taxRates);
+  const { serviceCharge, taxAmount } = taxes;
+  const payableAmount = netAmount.plus(serviceCharge).plus(taxAmount)
+    .toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
   const accounting = calculatePaymentAccounting(payments);
   const remainingAmount = Prisma.Decimal.max(payableAmount.minus(accounting.grossCollected), 0)
     .toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
@@ -158,6 +167,7 @@ export function calculateInvoiceTotals({ items = [], discountAmount = 0, payment
     subtotal,
     discountAmount: normalizedDiscount,
     netAmount,
+    exemptAmount,
     serviceCharge,
     taxAmount,
     payableAmount,

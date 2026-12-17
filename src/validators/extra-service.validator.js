@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { parsePageLimitQuery } from "../utils/pagination.js";
 
-const EXTRA_SERVICE_TYPES = new Set(["SERVICE", "EXTRA_FEE"]);
+const EXTRA_SERVICE_TYPES = new Set(["SERVICE", "EXTRA_FEE", "MINIBAR", "COMPENSATION"]);
 
 const CREATE_FIELDS = new Set(["name", "description", "basePrice", "type"]);
 
@@ -46,7 +46,7 @@ export function parseExtraServiceListQuery(query = {}) {
   if (type !== undefined && !EXTRA_SERVICE_TYPES.has(type)) {
     throw new ExtraServiceReadError(
       "INVALID_TYPE",
-      "Extra Service type must be SERVICE or EXTRA_FEE",
+      "Extra Service type must be SERVICE, EXTRA_FEE, MINIBAR or COMPENSATION",
     );
   }
 
@@ -104,7 +104,7 @@ function parseExtraServiceType(value) {
   if (typeof value !== "string" || !EXTRA_SERVICE_TYPES.has(value)) {
     throw new ExtraServiceReadError(
       "INVALID_TYPE",
-      "type must be SERVICE or EXTRA_FEE",
+      "type must be SERVICE, EXTRA_FEE, MINIBAR or COMPENSATION",
     );
   }
   return value;

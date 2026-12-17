@@ -349,6 +349,8 @@ model InvoiceItem {
 
   unitPrice  Decimal @map("unit_price") @db.Decimal(10, 2)
   totalPrice Decimal @map("total_price") @db.Decimal(10, 2)
+  /// Charged without service charge and VAT (damage compensation).
+  taxExempt  Boolean @default(false) @map("tax_exempt")
 
   serviceId   Int? @map("service_id")
   promotionId Int? @map("promotion_id")
@@ -547,6 +549,8 @@ enum TaskStatus {
 enum ServiceType {
   SERVICE
   EXTRA_FEE
+  MINIBAR
+  COMPENSATION
 }
 
 enum PaymentType {

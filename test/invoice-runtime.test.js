@@ -277,3 +277,18 @@ test("service charge and VAT follow the invoice's tax rate snapshot", () => {
   assert.equal(totals.payableAmount.toString(), "1134000");
   assert.equal(totals.remainingAmount.toString(), "634000");
 });
+
+test("compensation items are charged without service charge and VAT", () => {
+  const rates = buildTaxRatesSnapshot({ serviceChargePercent: 5, vatPercent: 8, vatBase: "AMOUNT_PLUS_SERVICE", roundingUnit: 10 });
+  const totals = calculateInvoiceTotals({
+    items: [
+      { quantity: 1, unitPrice: "1000000" },
+      { quantity: 1, unitPrice: "300000", taxExempt: true },
+    ],
+    taxRates: rates,
+  });
+  assert.equal(totals.exemptAmount.toString(), "300000");
+  assert.equal(totals.serviceCharge.toString(), "50000");
+  assert.equal(totals.taxAmount.toString(), "84000");
+  assert.equal(totals.payableAmount.toString(), "1434000");
+});

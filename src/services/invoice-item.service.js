@@ -3,7 +3,9 @@ import { INVOICE_DETAIL_SELECT } from "../presenters/invoice.presenter.js";
 import { recalculateInvoice, toMoney } from "./invoice.service.js";
 
 const MUTABLE_ITEM_TYPES = new Set(["SERVICE", "FEE"]);
-const SERVICE_ITEM_TYPES = Object.freeze({ SERVICE: "SERVICE", EXTRA_FEE: "FEE" });
+const SERVICE_ITEM_TYPES = Object.freeze({ SERVICE: "SERVICE", EXTRA_FEE: "FEE", MINIBAR: "SERVICE", COMPENSATION: "FEE" });
+/** Damage compensation is not a sale, so no service charge or VAT is added. */
+const TAX_EXEMPT_SERVICE_TYPES = new Set(["COMPENSATION"]);
 
 export class InvoiceItemDomainError extends Error {
   constructor(code, message) {
@@ -115,6 +117,7 @@ async function addService(tx, invoiceId, serviceId) {
       data: {
         invoiceId, serviceId, type, description: service.name, quantity: 1,
         unitPrice, totalPrice: unitPrice,
+        taxExempt: TAX_EXEMPT_SERVICE_TYPES.has(service.type),
       },
     });
   }
