@@ -128,10 +128,11 @@ test("jobs delegate to owning features and feature modules never import jobs", a
   const jobSources = await Promise.all(
     jobFiles.map((name) => readFile(new URL(name, jobsDirectory), "utf8")),
   );
-  assert.equal(jobSources.length, 4);
+  assert.equal(jobSources.length, 5);
   assert.match(jobSources.join("\n"), /\.\.\/services\/maintenance-schedule\.service\.js/);
   assert.match(jobSources.join("\n"), /\.\.\/services\/booking\/expiration\.service\.js/);
   assert.match(jobSources.join("\n"), /\.\.\/services\/payment\/expiration\.service\.js/);
+  assert.match(jobSources.join("\n"), /\.\.\/services\/guest-email\.service\.js/);
   for (const source of jobSources) {
     assert.doesNotMatch(source, /(?:client|prisma)\.(?:booking|payment|invoice|room|housekeepingTask)\./);
     assert.doesNotMatch(source, /\$transaction|FOR UPDATE/);

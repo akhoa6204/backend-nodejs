@@ -1,6 +1,7 @@
 import { prisma } from "../config/prisma.js";
 import { presentBooking } from "../presenters/booking.presenter.js";
 import { cancelBooking, mapBookingCancellationError } from "../services/booking/cancel.service.js";
+import { dispatchBookingEmail } from "../services/guest-email.service.js";
 import { confirmBooking, mapBookingConfirmationError } from "../services/booking/confirm.service.js";
 import { createAtomicBooking, mapBookingCreationError } from "../services/booking/create.service.js";
 import { mapBookingNoShowResolutionError, resolveOverdueBookingNoShow } from "../services/booking/no-show.service.js";
@@ -54,6 +55,7 @@ const cancelAs = (staffCancel, name) => asyncHandler(async (req, res) => {
   const booking = await cancelBooking(prisma, {
     bookingId: req.params.id, actorId: req.user.id, body: req.body, staffCancel,
   });
+  void dispatchBookingEmail("CANCELLATION", booking.id);
   return success(res, presentBooking(booking), "Booking cancelled successfully", 200);
 }, { mapError: mapBookingCancellationError, name });
 
