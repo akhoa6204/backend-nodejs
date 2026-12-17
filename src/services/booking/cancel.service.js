@@ -1,4 +1,7 @@
 import { getSettingGroup } from "../setting.service.js";
+import { calculateCheckInFinancials } from "./stay.service.js";
+import { calculateLateCancellationRetention } from "./policy.service.js";
+import { calculateStayNights, getSuccessfulPaidAmountByTypes, toMoney } from "../invoice.service.js";
 import { reserveCancellationRefundsInTransaction } from "../payment/refund.service.js";
 import { bookingReadInclude } from "../../presenters/booking.presenter.js";
 import { BookingDomainError, parseBookingId } from "../../validators/booking.validator.js";
@@ -40,7 +43,7 @@ export function isAutomaticRefundEligible(checkIn, cancelledAt, policy = DEFAULT
 export async function cancelBookingInTransaction(tx, { bookingId, actorId, reason, staffCancel = false, now = new Date() }) {
   const id = parseBookingId(bookingId); const userId = positiveId(actorId);
   await tx.$queryRaw`SELECT id FROM Booking WHERE id = ${id} FOR UPDATE`;
-  const booking = await tx.booking.findFirst({ where: { id, status: { not: "NO_SHOW" }, ...(staffCancel ? {} : { customer: { is: { userId } } }) }, select: { id: true, status: true, checkIn: true } });
+  const booking = await tx.booking.findFirst({ where: { id, status: { not: "NO_SHOW" }, ...(staffCancel ? {} : { customer: { is: { userId } } }) }, select: { id: true, status: true, checkIn: true, checkOut: true } });
   if (!booking) throw new BookingCancellationError("BOOKING_NOT_FOUND", "Booking not found");
   if (booking.status === "CANCELLED") throw new BookingCancellationError("BOOKING_ALREADY_CANCELLED", "Booking is already cancelled");
   if (!["PENDING", "CONFIRMED", ...(staffCancel ? ["OVERDUE"] : [])].includes(booking.status)) throw new BookingCancellationError("INVALID_BOOKING_STATUS", "Invalid booking status");
@@ -55,7 +58,37 @@ export async function cancelBookingInTransaction(tx, { bookingId, actorId, reaso
   const refundable = isAutomaticRefundEligible(booking.checkIn, now, policy);
   const result = await tx.booking.update({ where: { id }, data: { status: "CANCELLED", refundable }, include: bookingReadInclude });
   if (refundable) await reserveCancellationRefundsInTransaction(tx, { invoiceId, createdByUserId: userId, reason, now });
+  else await reserveLateCancellationRefundInTransaction(tx, { invoiceId, createdByUserId: userId, reason, now, policy, booking });
   return result;
+}
+
+/**
+ * Late cancellation (inside the free-cancellation window) or no-show: the hotel keeps
+ * at most `lateCancellationMaxNights` nights of what was paid and refunds the rest.
+ */
+export async function calculateLateCancellationRefund(tx, { invoiceId, policy, booking }) {
+  if (!tx?.invoice?.findUnique) return null;
+  const invoice = await tx.invoice.findUnique({ where: { id: invoiceId }, include: { items: true, payments: true } });
+  if (!invoice) return null;
+  const nights = Math.max(1, calculateStayNights(booking.checkIn, booking.checkOut));
+  const { requiredRoomAmount } = calculateCheckInFinancials(invoice);
+  const nightlyTotal = toMoney(requiredRoomAmount).dividedBy(nights);
+  const paid = getSuccessfulPaidAmountByTypes(invoice.payments || [], ["DEPOSIT", "ROOM_PAYMENT"]);
+  const refunded = (invoice.payments || [])
+    .filter((payment) => payment.type === "REFUND" && ["PENDING", "SUCCESS"].includes(payment.status))
+    .reduce((total, payment) => total.plus(toMoney(payment.amount)), toMoney(0));
+  const net = paid.minus(refunded);
+  return calculateLateCancellationRetention({ paidAmount: net.isNegative() ? 0 : net, nightlyTotal, policy });
+}
+
+export async function reserveLateCancellationRefundInTransaction(tx, { invoiceId, createdByUserId, reason, now, policy, booking }) {
+  if (!booking?.checkIn || !booking?.checkOut) return [];
+  const retention = await calculateLateCancellationRefund(tx, { invoiceId, policy, booking });
+  if (!retention || retention.refund.lessThanOrEqualTo(0)) return [];
+  return reserveCancellationRefundsInTransaction(tx, {
+    invoiceId, createdByUserId, now, maxAmount: retention.refund,
+    reason: `${reason} (giữ ${retention.maxNights} đêm theo chính sách huỷ muộn)`,
+  });
 }
 
 export function cancelBooking(client, { bookingId, actorId, body, staffCancel = false, now = new Date() }) {
