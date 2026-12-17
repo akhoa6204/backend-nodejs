@@ -28,7 +28,7 @@ test("final Booking route inventory contains no duplicate or generic status muta
       : [],
   );
   assert.deepEqual(operations(bookingsRouter), [
-    "GET /", "POST /", "POST /:bookingId/review", "GET /:id", "PATCH /:id/cancel",
+    "GET /", "POST /", "POST /:bookingId/review", "GET /:id", "PATCH /:id/cancel", "GET /:id/invoice",
     "GET /:id/requests", "POST /:id/requests", "PATCH /:id/requests/:requestId/cancel",
   ]);
   assert.deepEqual(operations(adminBookingsRouter), [
