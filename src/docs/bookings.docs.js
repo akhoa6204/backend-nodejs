@@ -21,6 +21,17 @@ const createProperties = {
   promotionCode: { type: "string", nullable: true },
   locale: { type: "string", enum: ["VI", "EN"], default: "VI" },
 };
+const guestCountProperties = {
+  adults: { type: "integer", minimum: 1, maximum: 10, default: 1 },
+  children: { type: "integer", minimum: 0, maximum: 10, default: 0 },
+  childAges: { type: "array", items: { type: "integer", minimum: 0, maximum: 17 }, description: "One age per child. Children under bookingPolicy.children.freeUnderAge do not count toward room capacity." },
+  extraBeds: { type: "integer", minimum: 0, maximum: 2, default: 0, description: "Each bed adds bookingPolicy.extraBedPrice per night as a FEE line. Capacity = room type capacity + extra beds." },
+};
+const staffOnlyCreateProperties = {
+  source: { type: "string", enum: ["WEBSITE", "PHONE", "EMAIL", "WALK_IN", "OTHER"], description: "Defaults to PHONE for staff bookings." },
+  walkIn: { type: "boolean", description: "Walk-in: check-in must be today. The whole stay is paid with paymentMethod, then the booking is confirmed and checked in in one step." },
+  paymentMethod: { type: "string", enum: ["CASH", "CARD", "TRANSFER"], default: "CASH" },
+};
 const createRequired = ["roomId", "checkInDate", "checkOutDate", "guestName", "guestPhone"];
 
 export const bookingSchemas = {
@@ -39,8 +50,8 @@ export const bookingSchemas = {
     description: "Java BookingResponse business fields. Optional object and financial fields are omitted when their source is absent, matching NON_NULL serialization.",
   },
   Booking: ref("BookingResponse"),
-  BookingCreateRequest: { type: "object", required: createRequired, additionalProperties: false, properties: Object.fromEntries(Object.entries(createProperties).filter(([name]) => name !== "staffId")) },
-  StaffBookingCreateRequest: { type: "object", required: createRequired, additionalProperties: false, properties: createProperties },
+  BookingCreateRequest: { type: "object", required: createRequired, additionalProperties: false, properties: { ...Object.fromEntries(Object.entries(createProperties).filter(([name]) => name !== "staffId")), ...guestCountProperties } },
+  StaffBookingCreateRequest: { type: "object", required: createRequired, additionalProperties: false, properties: { ...createProperties, ...guestCountProperties, ...staffOnlyCreateProperties } },
   AdminBookingCreateRequest: ref("StaffBookingCreateRequest"),
   BookingCancelRequest: { type: "object", required: ["reason"], additionalProperties: false, properties: { reason: { type: "string", minLength: 1 } } },
   BookingReassignmentRequest: { type: "object", required: ["roomId"], additionalProperties: false, properties: { roomId: { type: "integer", minimum: 1, description: "The only field accepted by generic staff Booking PATCH." } } },
