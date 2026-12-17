@@ -22,6 +22,9 @@ staffSettingsRouter.get("/roles", auth(true), requireRoles(["ADMIN", "MANAGER"])
 /** /api/admin/settings: change configuration (admin and manager). */
 export const adminSettingsRouter = Router();
 
+/** Renders an email template draft with sample booking data for the editor. */
+adminSettingsRouter.post("/emailTemplates/preview", auth(true), requirePermission("SETTING_UPDATE"), SettingController.previewEmail);
+
 for (const group of SETTING_GROUPS) {
   staffSettingsRouter.get(`/${group}`, auth(true), requirePermission("SETTING_READ"), forGroup(group), SettingController.getGroup);
   adminSettingsRouter.patch(`/${group}`, auth(true), requirePermission("SETTING_UPDATE"), forGroup(group), SettingController.updateGroup);

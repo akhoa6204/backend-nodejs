@@ -12,6 +12,7 @@ const groupSchemaName = {
   bookingPolicy: "BookingPolicySettings",
   taxFee: "TaxFeeSettings",
   payment: "PaymentSettings",
+  emailTemplates: "EmailTemplateSettings",
 };
 
 export const settingSchemas = {
@@ -91,6 +92,30 @@ export const settingSchemas = {
       allowedCashVariance: money,
     },
     example: SETTING_DEFAULTS.payment,
+  },
+  EmailTemplateSettings: {
+    type: "object",
+    description: "Guest email templates. Subject and body accept {{guestName}}, {{bookingCode}}, {{hotelName}}, {{hotelPhone}}, {{roomType}}, {{checkIn}}, {{checkOut}}, {{checkInTime}}, {{bookingLink}}, {{reviewLink}}, {{cancelReason}}.",
+    properties: Object.fromEntries(["arrivalReminder", "cancellation", "reviewInvite"].map((key) => [key, {
+      type: "object",
+      properties: {
+        enabled: { type: "boolean" },
+        ...(key === "arrivalReminder" ? { daysBefore: { type: "integer", minimum: 1, maximum: 7 } } : {}),
+        ...(key === "reviewInvite" ? { daysAfter: { type: "integer", minimum: 0, maximum: 7 } } : {}),
+        subject: { type: "string", maxLength: 200 },
+        body: { type: "string", maxLength: 5000 },
+      },
+    }])),
+    example: SETTING_DEFAULTS.emailTemplates,
+  },
+  EmailTemplatePreviewRequest: {
+    type: "object",
+    required: ["type"],
+    properties: {
+      type: { type: "string", enum: ["ARRIVAL_REMINDER", "CANCELLATION", "REVIEW_INVITE"] },
+      subject: { type: "string", maxLength: 200 },
+      body: { type: "string", maxLength: 5000 },
+    },
   },
   AllSettings: {
     type: "object",
@@ -176,6 +201,20 @@ export const settingPaths = {
       description: "ADMIN or MANAGER. Capabilities (bookings, payments, refunds, pricing, reports, …) with FULL, READ or NONE per role, derived from the role permissions in code.",
       responses: {
         200: successResponse({ type: "object", properties: { roles: { type: "array", items: { type: "string" } }, capabilities: { type: "array", items: { type: "object", properties: { key: { type: "string" }, access: { type: "object", additionalProperties: { type: "string", enum: ["FULL", "READ", "NONE"] } } } } } } }),
+        ...protectedErrors,
+      },
+    },
+  },
+  "/api/admin/settings/emailTemplates/preview": {
+    post: {
+      tags: ["Admin - Settings"],
+      summary: "Preview a guest email template with sample booking data",
+      security: bearerSecurity,
+      description: protectedDescription("SETTING_UPDATE", "Uses subject/body from the request when given, otherwise the saved template."),
+      requestBody: jsonBody("EmailTemplatePreviewRequest", { type: "ARRIVAL_REMINDER" }),
+      responses: {
+        200: successResponse({ type: "object", properties: { subject: { type: "string" }, html: { type: "string" }, text: { type: "string" } } }),
+        400: errorResponse("INVALID_EMAIL_TYPE"),
         ...protectedErrors,
       },
     },

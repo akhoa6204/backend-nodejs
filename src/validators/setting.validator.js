@@ -100,6 +100,11 @@ export const SETTING_SPECS = Object.freeze({
     cashFloat: money,
     allowedCashVariance: money,
   },
+  emailTemplates: {
+    arrivalReminder: { enabled: bool, daysBefore: integer(1, 7), subject: text({ max: 200 }), body: text({ max: 5000 }) },
+    cancellation: { enabled: bool, subject: text({ max: 200 }), body: text({ max: 5000 }) },
+    reviewInvite: { enabled: bool, daysAfter: integer(0, 7), subject: text({ max: 200 }), body: text({ max: 5000 }) },
+  },
 });
 
 export const SETTING_DEFAULTS = Object.freeze({
@@ -140,6 +145,25 @@ export const SETTING_DEFAULTS = Object.freeze({
     methods: { CASH: true, TRANSFER: true, CARD: false, ONLINE: false },
     cashFloat: 5000000,
     allowedCashVariance: 0,
+  },
+  emailTemplates: {
+    arrivalReminder: {
+      enabled: true,
+      daysBefore: 1,
+      subject: "Nhắc lịch nhận phòng {{bookingCode}} • {{hotelName}}",
+      body: "Kính gửi {{guestName}},\n\n{{hotelName}} xin nhắc Quý khách lịch nhận phòng {{roomType}} vào {{checkIn}} (từ {{checkInTime}}), trả phòng {{checkOut}}.\nMã đặt phòng: {{bookingCode}}.\n\nXem chi tiết: {{bookingLink}}\nMọi yêu cầu xin liên hệ {{hotelPhone}}.\n\nHẹn gặp Quý khách!",
+    },
+    cancellation: {
+      enabled: true,
+      subject: "Xác nhận huỷ đặt phòng {{bookingCode}} • {{hotelName}}",
+      body: "Kính gửi {{guestName}},\n\nĐặt phòng {{bookingCode}} ({{roomType}}, {{checkIn}} – {{checkOut}}) đã được huỷ.\nLý do: {{cancelReason}}\nKhoản hoàn (nếu có) sẽ được xử lý theo chính sách huỷ của khách sạn.\n\nMọi thắc mắc xin liên hệ {{hotelPhone}}.",
+    },
+    reviewInvite: {
+      enabled: true,
+      daysAfter: 1,
+      subject: "Chia sẻ cảm nhận về kỳ nghỉ tại {{hotelName}}",
+      body: "Kính gửi {{guestName}},\n\nCảm ơn Quý khách đã lưu trú tại {{hotelName}} ({{checkIn}} – {{checkOut}}).\nQuý khách vui lòng dành một phút đánh giá kỳ nghỉ để chúng tôi phục vụ tốt hơn:\n{{reviewLink}}\n\nTrân trọng.",
+    },
   },
 });
 

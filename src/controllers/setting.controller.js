@@ -1,5 +1,6 @@
 import { capabilityMatrix } from "../constants/permissions.js";
 import * as settingService from "../services/setting.service.js";
+import { previewGuestEmail } from "../services/guest-email.service.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { success } from "../utils/response.js";
 
@@ -16,6 +17,10 @@ export const updateGroup = asyncHandler(async function updateGroup(req, res) {
     userId: req.user?.id,
   });
   return success(res, data, "Settings updated successfully", 200);
+});
+
+export const previewEmail = asyncHandler(async function previewEmail(req, res) {
+  return success(res, await previewGuestEmail(req.body), "OK", 200);
 });
 
 export const getPublic = asyncHandler(async function getPublic(req, res) {

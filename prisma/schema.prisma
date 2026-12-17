@@ -207,6 +207,7 @@ model Booking {
   staff             Staff?             @relation(fields: [staffId], references: [id])
   cancelReason      CancelReason?
   review            Review?
+  guestEmailLogs    GuestEmailLog[]
   invoice           Invoice?
   housekeepingTasks HousekeepingTask[]
   guestRequests     GuestRequest[]
@@ -605,6 +606,25 @@ enum PaymentType {
 
 /// Hotel-wide configuration, one row per settings group (hotel, bookingPolicy, taxFee, payment).
 /// `value` is the last saved group; keys added later fall back to defaults in validators/setting.validator.js.
+enum GuestEmailType {
+  ARRIVAL_REMINDER
+  CANCELLATION
+  REVIEW_INVITE
+}
+
+/// One row per automatic guest email sent for a booking, so each is sent once.
+model GuestEmailLog {
+  id        Int            @id @default(autoincrement())
+  bookingId Int            @map("booking_id")
+  type      GuestEmailType
+  to        String         @db.VarChar(191)
+  sentAt    DateTime       @default(now()) @map("sent_at")
+  booking   Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, type])
+  @@index([type, sentAt])
+}
+
 model Setting {
   key         String   @id @db.VarChar(64)
   value       Json
