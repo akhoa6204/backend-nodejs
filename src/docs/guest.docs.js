@@ -15,6 +15,13 @@ const guestFields = {
 };
 
 export const guestSchemas = {
+  BookingGuestProfile: { type: "object", nullable: true, properties: { id: { type: "integer" }, tags, vip: { type: "boolean" }, blacklisted: { type: "boolean" }, note: nullableString() } },
+  GlobalSearchResult: { type: "object", properties: {
+    bookings: { type: "array", items: { type: "object", properties: { id: { type: "integer" }, bookingCode: { type: "string" }, guestName: { type: "string" }, phone: nullableString(), status: { type: "string" }, checkIn: { type: "string", format: "date-time" }, checkOut: { type: "string", format: "date-time" }, room: { type: "object", nullable: true }, guest: { $ref: "#/components/schemas/BookingGuestProfile" } } } },
+    guests: { type: "array", items: { type: "object", properties: { id: { type: "integer" }, fullName: { type: "string" }, phone: nullableString(), email: nullableString(), tags, vip: { type: "boolean" }, blacklisted: { type: "boolean" }, note: nullableString() } } },
+    rooms: { type: "array", items: { type: "object", properties: { id: { type: "integer" }, name: nullableString(), floor: { type: "integer", nullable: true }, status: { type: "string" }, roomType: nullableString() } } },
+    invoices: { type: "array", items: { type: "object", properties: { id: { type: "integer" }, invoiceCode: { type: "string" }, status: { type: "string" }, bookingId: { type: "integer" }, bookingCode: nullableString(), guestName: nullableString() } } },
+  } },
   GuestStats: {
     type: "object",
     properties: {
@@ -64,6 +71,21 @@ export const guestPaths = {
       tags: tag, security: bearerSecurity, description: protectedDescription("GUEST_CREATE", "Refused with 409 and details.existing when the phone or email already has a profile."),
       requestBody: jsonBody("GuestCreateRequest", { fullName: "Lê Văn Hùng", phone: "0905 123 456", email: "hung.le@gmail.com", tags: ["VIP"] }),
       responses: { 201: responses({ success: 201, data: ref("GuestDetail") })[201], ...errors([[400, "Invalid body"], [409, "Guest already exists"], ...auth]) },
+    },
+  },
+  "/api/staff/guests/by-booking/{bookingId}": {
+    get: {
+      tags: tag, security: bearerSecurity, description: protectedDescription("GUEST_READ", "Guest profile behind a booking (phone first, then email): tags, VIP and blacklist flags, front-desk note. null when none matches."),
+      parameters: [{ ...idParameter("bookingId", "Booking identifier."), example: 1 }],
+      responses: { 200: responses({ data: ref("BookingGuestProfile") })[200], ...errors([[400, "Invalid id"], [404, "Booking not found"], ...auth]) },
+    },
+  },
+  "/api/staff/search": {
+    get: {
+      tags: ["Staff - Search"], security: bearerSecurity,
+      description: "Requires one of BOOKING_READ, GUEST_READ, ROOM_READ, INVOICE_READ; each section is filled only when the role can read it. Up to 6 results per section.",
+      parameters: [{ name: "q", in: "query", required: true, schema: { type: "string", minLength: 2, maxLength: 100 }, description: "Booking or invoice code, guest name, phone digits, email, room name or ID number." }],
+      responses: { 200: responses({ data: ref("GlobalSearchResult") })[200], ...errors([[400, "Query too short or too long"], ...auth]) },
     },
   },
   "/api/staff/guests/summary": {
