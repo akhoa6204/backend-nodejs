@@ -160,6 +160,13 @@ export function presentBooking(booking) {
   if (customerResponse) response.customer = customerResponse;
   if (staffResponse) response.staff = staffResponse;
   if (inspectionTask) response.inspectionTaskId = inspectionTask.id;
+  if (booking.adults != null) {
+    response.adults = booking.adults;
+    response.children = booking.children ?? 0;
+    response.childAges = Array.isArray(booking.childAges) ? booking.childAges : [];
+    response.extraBeds = booking.extraBeds ?? 0;
+  }
+  if (booking.source != null) response.source = booking.source;
   if (booking.arrivalTime != null)
     response.estimatedArrivalTime = normalizeLocalTime(booking.arrivalTime);
   if (booking.email != null) response.guestEmail = booking.email;

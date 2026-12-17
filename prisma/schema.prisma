@@ -179,6 +179,12 @@ model Booking {
   arrivalTime String?            @map("arrival_time")
   emailLocale BookingEmailLocale @default(VI) @map("email_locale")
   refundable  Boolean            @default(false)
+  adults      Int                @default(1)
+  children    Int                @default(0)
+  /// Ages of the children, used for the free / discounted child rules.
+  childAges   Json?              @map("child_ages")
+  extraBeds   Int                @default(0) @map("extra_beds")
+  source      BookingSource      @default(WEBSITE)
 
   status            BookingStatus      @default(PENDING)
   createdAt         DateTime           @default(now()) @map("created_at")
@@ -453,6 +459,14 @@ enum BookingStatus {
   CHECKED_OUT
   NO_SHOW
   OVERDUE
+}
+
+enum BookingSource {
+  WEBSITE
+  PHONE
+  EMAIL
+  WALK_IN
+  OTHER
 }
 
 enum BookingEmailLocale {

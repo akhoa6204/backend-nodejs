@@ -11,8 +11,44 @@ import { resolvePromotionForBooking } from "../promotion.service.js";
 import { quoteStay } from "../pricing.service.js";
 import { normalizeRole } from "../../constants/permissions.js";
 import { BLOCKING_BOOKING_STATUSES } from "../../constants/booking.constants.js";
-import { presentCreatedBooking } from "../../presenters/booking.presenter.js";
+import { presentBooking, presentCreatedBooking } from "../../presenters/booking.presenter.js";
 import { BookingDomainError } from "../../validators/booking.validator.js";
+import { checkInBookingInTransaction } from "./stay.service.js";
+import { confirmBookingInTransaction } from "./confirm.service.js";
+import { recalculateInvoice } from "../invoice.service.js";
+
+export const BOOKING_SOURCES = Object.freeze(["WEBSITE", "PHONE", "EMAIL", "WALK_IN", "OTHER"]);
+export const WALK_IN_PAYMENT_METHODS = Object.freeze(["CASH", "CARD", "TRANSFER"]);
+const MAX_EXTRA_BEDS = 2;
+
+function boundedInteger(value, field, { min, max, fallback }) {
+  if (value == null || value === "") return fallback;
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < min || number > max)
+    throw new BookingDomainError("INVALID_GUEST_COUNT", `${field} must be an integer from ${min} to ${max}`);
+  return number;
+}
+
+/** Adults, children (with ages) and extra beds; children under `freeUnderAge` do not use a bed. */
+export function parseGuestCounts(body = {}) {
+  const adults = boundedInteger(body.adults, "adults", { min: 1, max: 10, fallback: 1 });
+  const children = boundedInteger(body.children, "children", { min: 0, max: 10, fallback: 0 });
+  let childAges = null;
+  if (body.childAges != null) {
+    if (!Array.isArray(body.childAges) || body.childAges.length !== children)
+      throw new BookingDomainError("INVALID_CHILD_AGES", "childAges must list one age per child");
+    childAges = body.childAges.map((age) => boundedInteger(age, "childAges", { min: 0, max: 17, fallback: 0 }));
+  }
+  const extraBeds = boundedInteger(body.extraBeds, "extraBeds", { min: 0, max: MAX_EXTRA_BEDS, fallback: 0 });
+  return { adults, children, childAges, extraBeds };
+}
+
+/** Guests who need a bed: adults plus children at or above the free age (all children when ages are unknown). */
+export function assertRoomCapacity({ adults, children, childAges, extraBeds }, capacity, freeUnderAge = 6) {
+  const payingChildren = childAges ? childAges.filter((age) => age >= freeUnderAge).length : children;
+  if (adults + payingChildren > Number(capacity) + extraBeds)
+    throw new BookingDomainError("ROOM_CAPACITY_EXCEEDED", `Phòng chỉ đủ cho ${capacity} khách${extraBeds ? ` và ${extraBeds} giường phụ` : ""}`);
+}
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[0-9]{10}$/;
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?$/;
@@ -94,7 +130,19 @@ export function mapBookingCreateRequest(body = {}) {
   const locale = body.locale == null || body.locale === "" ? "VI" : body.locale;
   if (!["VI", "EN"].includes(locale))
     throw new BookingDomainError("INVALID_LOCALE", "locale must be VI or EN");
+  const source = body.source == null || body.source === "" ? null : String(body.source);
+  if (source && !BOOKING_SOURCES.includes(source))
+    throw new BookingDomainError("INVALID_SOURCE", `source must be one of ${BOOKING_SOURCES.join(", ")}`);
+  if (body.walkIn != null && typeof body.walkIn !== "boolean")
+    throw new BookingDomainError("INVALID_WALK_IN", "walkIn must be a boolean");
+  const walkInPaymentMethod = body.paymentMethod == null || body.paymentMethod === "" ? "CASH" : String(body.paymentMethod);
+  if (body.walkIn === true && !WALK_IN_PAYMENT_METHODS.includes(walkInPaymentMethod))
+    throw new BookingDomainError("INVALID_PAYMENT_METHOD", `paymentMethod must be one of ${WALK_IN_PAYMENT_METHODS.join(", ")}`);
   return {
+    ...parseGuestCounts(body),
+    source,
+    walkIn: body.walkIn === true,
+    walkInPaymentMethod,
     roomId,
     customerId: optionalId(body.customerId, "customerId"),
     staffId: optionalId(body.staffId, "staffId"),
@@ -260,8 +308,17 @@ export async function createAtomicBooking(
   if (!client?.$transaction)
     throw new BookingDomainError("INVALID_PRISMA_CLIENT", "Prisma client is required");
   const input = mapBookingCreateRequest(body);
+  if (input.walkIn) {
+    if (audience === "CUSTOMER")
+      throw new BookingDomainError("WALK_IN_FORBIDDEN", "Only the front desk can create walk-in bookings", 403);
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(now);
+    if (input.checkInDate !== today)
+      throw new BookingDomainError("WALK_IN_DATE", "Khách vãng lai phải nhận phòng trong hôm nay");
+  }
   return client.$transaction(async (tx) => {
     const room = await lockRoomForBooking(tx, input.roomId);
+    const bookingPolicy = await getSettingGroup("bookingPolicy", tx);
+    assertRoomCapacity(input, room.roomType.capacity, bookingPolicy.children?.freeUnderAge);
     await assertNoBookingOverlap(tx, input);
     const { customer, staff } = await resolveTrustedIdentity(tx, input, actor, audience);
     // Nightly rates (hand-set prices, weekend/season rules) and stay rules
@@ -323,6 +380,11 @@ export async function createAtomicBooking(
           emailLocale: input.locale,
           refundable: false,
           status: "PENDING",
+          adults: input.adults,
+          children: input.children,
+          ...(input.childAges ? { childAges: input.childAges } : {}),
+          extraBeds: input.extraBeds,
+          source: input.walkIn ? "WALK_IN" : input.source ?? (audience === "CUSTOMER" ? "WEBSITE" : "PHONE"),
         },
       });
     } catch (error) {
@@ -345,11 +407,27 @@ export async function createAtomicBooking(
       ...(invoiceCode == null ? {} : { invoiceCode }),
       roomDescription: `Room ${room.name ?? room.id} (${input.nights} night${input.nights === 1 ? "" : "s"})`,
     });
+    const extraItems = [];
+    const extraBedPrice = toMoney(bookingPolicy.extraBedPrice ?? 0);
+    if (input.extraBeds > 0 && extraBedPrice.greaterThan(0)) {
+      extraItems.push(await tx.invoiceItem.create({
+        data: {
+          invoiceId: invoiceResult.invoice.id,
+          type: "FEE",
+          description: `Giường phụ (${input.extraBeds} giường)`,
+          quantity: input.extraBeds * input.nights,
+          unitPrice: extraBedPrice,
+          totalPrice: extraBedPrice.times(input.extraBeds * input.nights),
+        },
+      }));
+      await recalculateInvoice(tx, invoiceResult.invoice.id);
+    }
+    if (input.walkIn) return completeWalkIn(tx, { booking, invoiceId: invoiceResult.invoice.id, actorId: actor?.id, method: input.walkInPaymentMethod, now });
     return presentCreatedBooking({
       booking,
       invoice: {
         ...invoiceResult.invoice,
-        items: [invoiceResult.roomItem],
+        items: [invoiceResult.roomItem, ...extraItems],
         payments: [],
         invoicePromotions: invoiceResult.promotionSnapshots,
       },
@@ -360,9 +438,34 @@ export async function createAtomicBooking(
   });
 }
 
+/**
+ * Walk-in: the guest pays the whole stay at the desk and gets the room now,
+ * so the booking is paid, confirmed and checked in in the same transaction.
+ */
+async function completeWalkIn(tx, { booking, invoiceId, actorId, method, now }) {
+  const { payableAmount } = await recalculateInvoice(tx, invoiceId);
+  await tx.payment.create({
+    data: {
+      invoiceId,
+      type: "ROOM_PAYMENT",
+      amount: payableAmount,
+      method,
+      status: "SUCCESS",
+      paidAt: now,
+      ...(actorId ? { createdByUserId: Number(actorId) } : {}),
+    },
+  });
+  await recalculateInvoice(tx, invoiceId);
+  await confirmBookingInTransaction(tx, booking.id);
+  const checkedIn = await checkInBookingInTransaction(tx, booking.id);
+  return presentBooking(checkedIn);
+}
+
 export function mapBookingCreationError(error) {
   if (error instanceof BookingDomainError)
     return { status: error.status, message: error.message };
+  if (["BookingConfirmationError", "BookingCheckInError"].includes(error?.name))
+    return { status: 400, message: error.message };
   if (error?.name === "InvoiceDomainError") {
     const status = ["INVOICE_CODE_CONFLICT"].includes(error.code) ? 409 : 400;
     return { status, message: error.message };
