@@ -53,9 +53,10 @@ test("Java Promotion field contract and enums are exposed", () => {
     "id", "name", "description", "code", "discountType", "discountValue",
     "startDate", "endDate", "active", "autoApplied", "priority", "stackable",
     "quotaUsed", "quotaTotal", "scope", "minTotal", "maxDiscountAmount",
+    "roomTypeIds", "minNights", "minAdvanceDays", "maxAdvanceDays", "giftServiceId", "status",
   ]);
   assert.equal(result.startDate, "2026-01-01");
-  assert.deepEqual(swaggerSpec.components.schemas.Promotion.properties.discountType.enum, ["PERCENTAGE", "FIXED_AMOUNT"]);
+  assert.deepEqual(swaggerSpec.components.schemas.Promotion.properties.discountType.enum, ["PERCENTAGE", "FIXED_AMOUNT", "FREE_NIGHTS", "FIXED_PRICE", "FREE_SERVICE"]);
   assert.deepEqual(swaggerSpec.components.schemas.Promotion.properties.scope.enum, ["ROOM", "SERVICE", "INVOICE"]);
 });
 

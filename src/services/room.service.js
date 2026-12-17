@@ -208,7 +208,11 @@ export async function quoteRoom({ checkIn, checkOut, promoCode, roomId } = {}) {
   const base = Number(room.roomType.basePrice);
   const stay = await quoteStay(prisma, { roomType: room.roomType, checkIn: startDate, checkOut: endDate, channel: "WEBSITE" });
   const totalBefore = stay.subtotal;
-  const pricing = await resolvePromotionForBooking({ totalBefore, promoCode, now: new Date() });
+  const now = new Date();
+  const pricing = await resolvePromotionForBooking({
+    totalBefore, promoCode, now,
+    stay: { roomTypeId: room.roomType.id, nights, checkIn: startDate, bookedAt: now },
+  });
   if (pricing.reason) throw new AppError("PROMOTION_REJECTED", pricing.reason, 400);
 
   return {

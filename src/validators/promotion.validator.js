@@ -1,4 +1,10 @@
-const DISCOUNT_TYPES = new Set(["PERCENTAGE", "FIXED_AMOUNT"]);
+const DISCOUNT_TYPES = new Set(["PERCENTAGE", "FIXED_AMOUNT", "FREE_NIGHTS", "FIXED_PRICE", "FREE_SERVICE"]);
+
+const optionalInt = (value, min, max) => {
+  if (value == null || value === "") return { value: null, ok: true };
+  const number = Number(value);
+  return { value: number, ok: Number.isInteger(number) && number >= min && number <= max };
+};
 
 const SCOPES = new Set(["ROOM", "SERVICE", "INVOICE"]);
 
@@ -35,6 +41,18 @@ export function validatePromotion(input) {
     errors.push("minTotal must be greater than or equal to 0");
   if (input.maxDiscountAmount != null && Number(input.maxDiscountAmount) < 0)
     errors.push("maxDiscountAmount must be greater than or equal to 0");
+  if (input.discountType === "PERCENTAGE" && Number(input.discountValue) > 100)
+    errors.push("discountValue must be at most 100 for PERCENTAGE");
+  if (["FREE_NIGHTS", "FREE_SERVICE"].includes(input.discountType) && !Number.isInteger(Number(input.discountValue)))
+    errors.push("discountValue must be a whole number of nights or units");
+  if (input.discountType === "FREE_SERVICE" && !(Number(input.giftServiceId) > 0))
+    errors.push("giftServiceId is required for FREE_SERVICE");
+  for (const [field, min, max] of [["minNights", 1, 60], ["minAdvanceDays", 0, 365], ["maxAdvanceDays", 0, 365]])
+    if (!optionalInt(input[field], min, max).ok) errors.push(`${field} must be an integer from ${min} to ${max}`);
+  if (input.discountType === "FREE_NIGHTS" && input.minNights != null && Number(input.discountValue) >= Number(input.minNights))
+    errors.push("free nights must be fewer than minNights");
+  if (input.roomTypeIds != null && (!Array.isArray(input.roomTypeIds) || input.roomTypeIds.some((id) => !(Number.isInteger(Number(id)) && Number(id) > 0))))
+    errors.push("roomTypeIds must be a list of room type ids");
 
   return { errors, startDate, endDate };
 }
@@ -57,5 +75,10 @@ export function promotionDataFrom(input, dates) {
     maxDiscountAmount: input.maxDiscountAmount == null
       ? null
       : Number(input.maxDiscountAmount),
+    roomTypeIds: Array.isArray(input.roomTypeIds) && input.roomTypeIds.length ? input.roomTypeIds.map(Number) : null,
+    minNights: optionalInt(input.minNights, 1, 60).value,
+    minAdvanceDays: optionalInt(input.minAdvanceDays, 0, 365).value,
+    maxAdvanceDays: optionalInt(input.maxAdvanceDays, 0, 365).value,
+    giftServiceId: input.discountType === "FREE_SERVICE" ? Number(input.giftServiceId) : null,
   };
 }

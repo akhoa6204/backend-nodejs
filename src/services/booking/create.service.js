@@ -339,6 +339,7 @@ export async function createAtomicBooking(
       promoCode: input.promotionCode,
       now,
       client: tx,
+      stay: { roomTypeId: room.roomType.id, nights: input.nights, checkIn: input.checkIn, bookedAt: now },
     });
     if (resolvedPricing.reason)
       throw new BookingDomainError("INVALID_PROMOTION", resolvedPricing.reason);
@@ -421,6 +422,23 @@ export async function createAtomicBooking(
         },
       }));
       await recalculateInvoice(tx, invoiceResult.invoice.id);
+    }
+    for (const promotion of [pricing.manualPromotion, pricing.autoPromotion]) {
+      if (promotion?.discountType !== "FREE_SERVICE" || !promotion.giftServiceId || !tx.service?.findUnique) continue;
+      const gift = await tx.service.findUnique({ where: { id: Number(promotion.giftServiceId) } });
+      if (!gift) continue;
+      extraItems.push(await tx.invoiceItem.create({
+        data: {
+          invoiceId: invoiceResult.invoice.id,
+          type: "SERVICE",
+          description: `Tặng: ${gift.name}`,
+          quantity: Math.max(1, Math.round(Number(promotion.discountValue) || 1)),
+          unitPrice: 0,
+          totalPrice: 0,
+          serviceId: gift.id,
+          promotionId: promotion.id,
+        },
+      }));
     }
     if (input.walkIn) return completeWalkIn(tx, { booking, invoiceId: invoiceResult.invoice.id, actorId: actor?.id, method: input.walkInPaymentMethod, now });
     return presentCreatedBooking({
