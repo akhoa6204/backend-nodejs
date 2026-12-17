@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildTaxRatesSnapshot,
+  calculateInvoiceTaxes,
   calculatePaymentAccounting,
   InvoiceDomainError,
   buildInvoicePromotionSnapshots,
@@ -253,4 +255,25 @@ test("recalculation preserves terminal Invoice status and paidAt", async () => {
     assert.equal(money(updateArgs.data.paidAmount), "1000.00");
     assert.equal(money(updateArgs.data.remainingAmount), "0.00");
   }
+});
+
+test("service charge and VAT follow the invoice's tax rate snapshot", () => {
+  const rates = buildTaxRatesSnapshot({ serviceChargePercent: 5, vatPercent: 8, vatBase: "AMOUNT_PLUS_SERVICE", roundingUnit: 10 });
+  const taxes = calculateInvoiceTaxes("1000000", rates);
+  assert.equal(taxes.serviceCharge.toString(), "50000");
+  assert.equal(taxes.taxAmount.toString(), "84000");
+  assert.equal(taxes.total.toString(), "1134000");
+  const vatOnAmount = calculateInvoiceTaxes("1000000", { ...rates, vatBase: "AMOUNT" });
+  assert.equal(vatOnAmount.taxAmount.toString(), "80000");
+  assert.equal(calculateInvoiceTaxes("1000000", null).total.toString(), "1000000");
+
+  const totals = calculateInvoiceTotals({
+    items: [{ quantity: 2, unitPrice: "600000" }],
+    discountAmount: "200000",
+    payments: [{ type: "ROOM_PAYMENT", status: "SUCCESS", amount: "500000" }],
+    taxRates: rates,
+  });
+  assert.equal(totals.netAmount.toString(), "1000000");
+  assert.equal(totals.payableAmount.toString(), "1134000");
+  assert.equal(totals.remainingAmount.toString(), "634000");
 });

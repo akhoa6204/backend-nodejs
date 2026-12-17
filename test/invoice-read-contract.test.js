@@ -65,7 +65,7 @@ function response() {
 
 const expectedKeys = [
   "id", "invoiceCode", "bookingId", "status", "subtotal", "discountAmount",
-  "taxAmount", "paidAmount", "remainingAmount", "issuedAt", "paidAt", "createdAt",
+  "taxAmount", "serviceChargeAmount", "taxRates", "paidAmount", "remainingAmount", "issuedAt", "paidAt", "createdAt",
   "updatedAt", "items", "promotions", "payments", "invoiceId", "discount", "tax", "total",
 ];
 

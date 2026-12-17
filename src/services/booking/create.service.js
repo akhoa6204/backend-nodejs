@@ -2,9 +2,11 @@ import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import {
   calculateStayNights,
+  buildTaxRatesSnapshot,
   createBookingInvoice,
   toMoney,
 } from "../invoice.service.js";
+import { getSettingGroup } from "../setting.service.js";
 import { resolvePromotionForBooking } from "../promotion.service.js";
 import { quoteStay } from "../pricing.service.js";
 import { normalizeRole } from "../../constants/permissions.js";
@@ -338,6 +340,7 @@ export async function createAtomicBooking(
       nights: input.nights,
       roomBasePrice: nightlyUnitPrice,
       pricing,
+      taxRates: buildTaxRatesSnapshot(await getSettingGroup("taxFee", tx)),
       issuedAt: now,
       ...(invoiceCode == null ? {} : { invoiceCode }),
       roomDescription: `Room ${room.name ?? room.id} (${input.nights} night${input.nights === 1 ? "" : "s"})`,

@@ -107,7 +107,38 @@ export function calculatePaymentAccounting(payments = []) {
   return { grossCollected, refundedAmount, reservedRefund, netPaid };
 }
 
-export function calculateInvoiceTotals({ items = [], discountAmount = 0, payments = [] }) {
+/**
+ * Rates copied from the taxFee settings when an invoice is created, so later
+ * settings changes never alter an issued invoice. Null means no service charge
+ * and no VAT (invoices created before taxes were applied).
+ */
+export function buildTaxRatesSnapshot(taxFee) {
+  if (!taxFee) return null;
+  return {
+    serviceChargePercent: Number(taxFee.serviceChargePercent) || 0,
+    vatPercent: Number(taxFee.vatPercent) || 0,
+    vatBase: taxFee.vatBase === "AMOUNT" ? "AMOUNT" : "AMOUNT_PLUS_SERVICE",
+    roundingUnit: Number(taxFee.roundingUnit) > 0 ? Number(taxFee.roundingUnit) : 1,
+  };
+}
+
+function roundToUnit(value, unit) {
+  return value.dividedBy(unit).toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP).times(unit)
+    .toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
+}
+
+/** Service charge and VAT on an amount that is already net of discounts. */
+export function calculateInvoiceTaxes(netAmount, taxRates) {
+  const base = toMoney(netAmount, "netAmount");
+  if (!taxRates) return { serviceCharge: toMoney(0), taxAmount: toMoney(0), total: base };
+  const unit = new Prisma.Decimal(taxRates.roundingUnit || 1);
+  const serviceCharge = roundToUnit(base.times(taxRates.serviceChargePercent || 0).dividedBy(100), unit);
+  const vatBase = taxRates.vatBase === "AMOUNT" ? base : base.plus(serviceCharge);
+  const taxAmount = roundToUnit(vatBase.times(taxRates.vatPercent || 0).dividedBy(100), unit);
+  return { serviceCharge, taxAmount, total: base.plus(serviceCharge).plus(taxAmount) };
+}
+
+export function calculateInvoiceTotals({ items = [], discountAmount = 0, payments = [], taxRates = null }) {
   const subtotal = items.reduce((total, item) => {
     const quantity = new Prisma.Decimal(item?.quantity ?? 0);
     if (!quantity.isInteger() || quantity.isNegative())
@@ -116,8 +147,9 @@ export function calculateInvoiceTotals({ items = [], discountAmount = 0, payment
   }, toMoney(0)).toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
 
   const normalizedDiscount = toMoney(discountAmount, "discountAmount");
-  const payableAmount = Prisma.Decimal.max(subtotal.minus(normalizedDiscount), 0)
+  const netAmount = Prisma.Decimal.max(subtotal.minus(normalizedDiscount), 0)
     .toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
+  const { serviceCharge, taxAmount, total: payableAmount } = calculateInvoiceTaxes(netAmount, taxRates);
   const accounting = calculatePaymentAccounting(payments);
   const remainingAmount = Prisma.Decimal.max(payableAmount.minus(accounting.grossCollected), 0)
     .toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
@@ -125,6 +157,9 @@ export function calculateInvoiceTotals({ items = [], discountAmount = 0, payment
   return {
     subtotal,
     discountAmount: normalizedDiscount,
+    netAmount,
+    serviceCharge,
+    taxAmount,
     payableAmount,
     ...accounting,
     // Compatibility name used by existing Booking gates. It now means gross
@@ -194,6 +229,7 @@ export async function createBookingInvoice(tx, {
   issuedAt = new Date(),
   invoiceCode = generateInvoiceCode(),
   roomDescription = null,
+  taxRates = null,
 }) {
   if (!tx?.invoice?.create)
     throw new InvoiceDomainError("INVALID_TRANSACTION_CLIENT", "Transaction client cannot create Invoice records");
@@ -202,10 +238,11 @@ export async function createBookingInvoice(tx, {
 
   const subtotal = toMoney(pricing.subtotal, "pricing.subtotal");
   const discountAmount = toMoney(pricing.totalDiscount ?? pricing.discountAmount ?? 0, "pricing.totalDiscount");
-  const remainingAmount = toMoney(
+  const netAmount = toMoney(
     pricing.finalTotal ?? Prisma.Decimal.max(subtotal.minus(discountAmount), 0),
     "pricing.finalTotal",
   );
+  const { serviceCharge, taxAmount, total: remainingAmount } = calculateInvoiceTaxes(netAmount, taxRates);
   const roomTotal = toMoney(roomBasePrice, "roomBasePrice").times(nights)
     .toDecimalPlaces(MONEY_SCALE, Prisma.Decimal.ROUND_HALF_UP);
   if (!roomTotal.equals(subtotal))
@@ -219,7 +256,8 @@ export async function createBookingInvoice(tx, {
         discountAmount, remainingAmount, issuedAt,
         // Transitional mirrors for existing Invoice consumers. Future Booking
         // calculations treat the Java-compatible fields and Payment rows as authoritative.
-        discount: discountAmount, tax: toMoney(0), paidAmount: toMoney(0),
+        discount: discountAmount, tax: taxAmount, serviceCharge, paidAmount: toMoney(0),
+        ...(taxRates ? { taxRates } : {}),
       },
     });
   } catch (error) {
@@ -250,11 +288,14 @@ export async function recalculateInvoice(tx, invoiceId) {
     items: invoice.items,
     discountAmount: invoice.discountAmount,
     payments: invoice.payments,
+    taxRates: invoice.taxRates ?? null,
   });
   const updated = await tx.invoice.update({
     where: { id: invoice.id },
     data: {
       subtotal: totals.subtotal,
+      serviceCharge: totals.serviceCharge,
+      tax: totals.taxAmount,
       remainingAmount: totals.remainingAmount,
       // Transitional cache only; Payment rows remain authoritative.
       paidAmount: totals.successfulPaidAmount,

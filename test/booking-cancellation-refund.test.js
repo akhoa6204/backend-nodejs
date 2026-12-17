@@ -20,6 +20,16 @@ test("24-hour boundary is inclusive to the second", () => {
   assert.equal(isAutomaticRefundEligible(checkIn, new Date("2026-09-19T07:00:01.000Z")), false);
 });
 
+test("free-cancellation window and check-in time come from the booking policy", () => {
+  const checkIn = new Date("2026-09-20T00:00:00.000Z");
+  const policy = { freeCancellationHours: 48, checkInTime: "14:00" };
+  assert.equal(isAutomaticRefundEligible(checkIn, new Date("2026-09-18T07:00:00.000Z"), policy), true);
+  assert.equal(isAutomaticRefundEligible(checkIn, new Date("2026-09-18T07:00:01.000Z"), policy), false);
+  const noon = { freeCancellationHours: 0, checkInTime: "12:00" };
+  assert.equal(isAutomaticRefundEligible(checkIn, new Date("2026-09-20T05:00:00.000Z"), noon), true);
+  assert.equal(isAutomaticRefundEligible(checkIn, new Date("2026-09-20T05:00:01.000Z"), noon), false);
+});
+
 test("per-original balance subtracts SUCCESS and PENDING but releases FAILED", () => {
   const original = { id: 1, amount: money(1_000_000) };
   const linked = (status, amount) => ({ type: "REFUND", originalPaymentId: 1, status, amount: money(amount) });

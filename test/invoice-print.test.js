@@ -35,7 +35,7 @@ test("builds the printed invoice with labels and money", async () => {
   assert.equal(doc.invoice.code, "HĐ0912");
   assert.deepEqual(doc.booking, { id: 95, code: "DS2612095", room: "102", roomType: "Standard", checkIn: "2026-12-12", checkOut: "2026-12-14", nights: 2 });
   assert.deepEqual(doc.lines.map((l) => [l.label, l.quantity, l.unit, l.total]), [["Tiền phòng Standard", 2, "NIGHT", 2840000], ["Bữa sáng", 4, "ITEM", 720000], ["Đền bù khăn tắm ố", 1, "ITEM", 150000]]);
-  assert.deepEqual(doc.money, { subtotal: 3710000, discount: 0, tax: 0, total: 3710000, deposit: 1000000, paid: 3710000, refunded: 0, remaining: 0 });
+  assert.deepEqual(doc.money, { subtotal: 3710000, discount: 0, serviceCharge: 0, serviceChargePercent: 0, tax: 0, vatPercent: 0, total: 3710000, deposit: 1000000, paid: 3710000, refunded: 0, remaining: 0 });
   assert.equal(doc.cashier, "Trần Thị Mai");
 });
 

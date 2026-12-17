@@ -41,11 +41,12 @@ export async function getInvoicePrint(invoiceIdValue, { client = prisma, cashier
   ]);
   const { booking } = invoice;
   const nights = Math.max(0, dayjs(dateKey(booking.checkOut)).diff(dayjs(dateKey(booking.checkIn)), "day"));
-  const totals = calculateInvoiceTotals({ items: invoice.items, discountAmount: invoice.discountAmount, payments: invoice.payments });
+  const totals = calculateInvoiceTotals({ items: invoice.items, discountAmount: invoice.discountAmount, payments: invoice.payments, taxRates: invoice.taxRates ?? null });
   const succeeded = invoice.payments.filter((payment) => payment.status === "SUCCESS");
   const deposit = succeeded.filter((payment) => payment.type === "DEPOSIT").reduce((sum, payment) => sum + num(payment.amount), 0);
-  const tax = num(invoice.tax);
-  const payable = num(totals.payableAmount) + tax;
+  const tax = num(totals.taxAmount);
+  const serviceCharge = num(totals.serviceCharge);
+  const payable = num(totals.payableAmount);
   const netPaid = num(totals.netPaid);
 
   return {
@@ -66,7 +67,10 @@ export async function getInvoicePrint(invoiceIdValue, { client = prisma, cashier
     money: {
       subtotal: num(totals.subtotal),
       discount: num(totals.discountAmount),
+      serviceCharge,
+      serviceChargePercent: invoice.taxRates?.serviceChargePercent ?? 0,
       tax,
+      vatPercent: invoice.taxRates?.vatPercent ?? 0,
       total: payable,
       deposit,
       paid: netPaid,

@@ -1,6 +1,6 @@
 import { normalizeRole } from "../constants/permissions.js";
 import { Prisma } from "@prisma/client";
-import { calculateInvoiceTotals, getSuccessfulPaidAmountByTypes, toMoney } from "../services/invoice.service.js";
+import { calculateInvoiceTaxes, calculateInvoiceTotals, getSuccessfulPaidAmountByTypes, toMoney } from "../services/invoice.service.js";
 
 function normalizeLocalTime(value) {
   if (value == null) return null;
@@ -68,6 +68,7 @@ function financialFields(invoice) {
     items,
     discountAmount: invoice.discountAmount,
     payments,
+    taxRates: invoice.taxRates ?? null,
   });
   const roomAmount = items
     .filter((item) => item.type === "ROOM")
@@ -77,10 +78,10 @@ function financialFields(invoice) {
     )
     .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
   const roomDiscountAmount = toMoney(invoice.discountAmount);
-  const roomFinalAmount = Prisma.Decimal.max(
-    roomAmount.minus(roomDiscountAmount),
-    0,
-  ).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  const roomFinalAmount = calculateInvoiceTaxes(
+    Prisma.Decimal.max(roomAmount.minus(roomDiscountAmount), 0),
+    invoice.taxRates ?? null,
+  ).total;
   const depositPaidAmount = getSuccessfulPaidAmountByTypes(payments, ["DEPOSIT"]);
   const roomPaymentPaidAmount = getSuccessfulPaidAmountByTypes(payments, [
     "DEPOSIT",
@@ -88,6 +89,8 @@ function financialFields(invoice) {
   ]);
   return {
     finalAmount: Number(totals.payableAmount),
+    serviceChargeAmount: Number(totals.serviceCharge),
+    taxAmount: Number(totals.taxAmount),
     remainingAmount: Number(toMoney(invoice.remainingAmount)),
     roomAmount: Number(roomAmount),
     roomDiscountAmount: Number(roomDiscountAmount),

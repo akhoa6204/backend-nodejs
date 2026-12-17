@@ -165,6 +165,8 @@ function harness({
         return { count: args.data.length };
       },
     },
+    // Zero rates keep these money assertions about pricing only; taxes are covered in invoice-runtime.
+    setting: { findUnique: async ({ where }) => (where.key === "taxFee" ? { value: { vatPercent: 0, serviceChargePercent: 0 } } : null) },
   };
   const client = {
     transactionCount: 0,
