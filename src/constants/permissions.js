@@ -24,6 +24,7 @@ const RESOURCES = [
   "GUEST",
   "PRICING",
   "AUDIT_LOG",
+  "GUEST_REQUEST",
 ];
 const FOCUSED_PERMISSIONS = ["REFUND_CREATE", "REFUND_UPDATE"];
 
@@ -56,6 +57,7 @@ const receptionPermissions = [
   "MAINTENANCE_CREATE", "MAINTENANCE_READ", "MAINTENANCE_UPDATE",
   "GUEST_CREATE", "GUEST_READ", "GUEST_UPDATE",
   "PRICING_READ",
+  "GUEST_REQUEST_CREATE", "GUEST_REQUEST_READ", "GUEST_REQUEST_UPDATE",
 ];
 
 const housekeepingPermissions = [
@@ -66,6 +68,7 @@ const housekeepingPermissions = [
   "USER_READ",
   "STAFF_SHIFT_ASSIGNMENT_READ",
   "MAINTENANCE_CREATE", "MAINTENANCE_READ",
+  "GUEST_REQUEST_READ", "GUEST_REQUEST_UPDATE",
 ];
 
 const userPermissions = [

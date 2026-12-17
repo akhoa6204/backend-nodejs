@@ -22,13 +22,13 @@ test("Java development seed inventory is represented exactly", () => {
   assert.equal(JAVA_SEED_AMENITIES.length, 20);
   assert.equal(JAVA_SEED_ROOM_TYPES.length, 6);
   assert.equal(JAVA_SEED_ROOM_TYPES.flatMap((item) => item.rooms).length, 18);
-  assert.equal(JAVA_SEED_SERVICES.length, 20);
+  assert.equal(JAVA_SEED_SERVICES.length, 24);
   assert.deepEqual(
     JAVA_SEED_SERVICES.reduce((counts, service) => {
       counts[service.type] = (counts[service.type] || 0) + 1;
       return counts;
     }, {}),
-    { SERVICE: 10, EXTRA_FEE: 10 },
+    { SERVICE: 10, EXTRA_FEE: 6, MINIBAR: 4, COMPENSATION: 4 },
   );
   assert.equal(JAVA_SEED_SHIFTS.length, 4);
 });
