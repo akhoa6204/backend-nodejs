@@ -153,6 +153,8 @@ model Staff {
   user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   shiftAssignments  StaffShiftAssignment[]
   housekeepingTasks HousekeepingTask[]
+  shiftRequests     ShiftRequest[]         @relation("ShiftRequester")
+  shiftSwapTargets  ShiftRequest[]         @relation("ShiftSwapTarget")
 }
 
 model Customer {
@@ -441,6 +443,47 @@ model StaffShiftAssignment {
   @@index([workDate])
   @@index([staffId])
   @@index([shiftId])
+}
+
+enum ShiftRequestType {
+  REGISTER
+  SWAP
+}
+
+enum ShiftRequestStatus {
+  PENDING
+  ACCEPTED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// Staff self-service on the schedule. REGISTER asks for a shift on a day;
+/// SWAP hands an own assignment to a colleague (or exchanges it for theirs).
+/// SWAP: PENDING -> ACCEPTED by the colleague -> APPROVED by a manager.
+/// REGISTER: PENDING -> APPROVED by a manager. Either can be REJECTED or CANCELLED.
+model ShiftRequest {
+  id                 Int                @id @default(autoincrement())
+  type               ShiftRequestType
+  status             ShiftRequestStatus @default(PENDING)
+  requesterId        Int                @map("requester_id")
+  shiftId            Int?               @map("shift_id")
+  workDate           DateTime?          @map("work_date") @db.Date
+  assignmentId       Int?               @map("assignment_id")
+  targetStaffId      Int?               @map("target_staff_id")
+  targetAssignmentId Int?               @map("target_assignment_id")
+  note               String?            @db.VarChar(255)
+  reviewNote         String?            @map("review_note") @db.VarChar(255)
+  reviewedById       Int?               @map("reviewed_by_id")
+  reviewedAt         DateTime?          @map("reviewed_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+  requester          Staff              @relation("ShiftRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  targetStaff        Staff?             @relation("ShiftSwapTarget", fields: [targetStaffId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([requesterId])
+  @@index([targetStaffId])
 }
 
 model HousekeepingTask {
